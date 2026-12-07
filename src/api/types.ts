@@ -49,7 +49,7 @@ export type GuessResult = {
   sigmaKm: number
   /** Great-circle distance between the guess and the true CoM */
   distanceKm: number
-  /** 0–1000 */
+  /** 0–100 */
   score: number
   /** One grid per group of nearby parts (e.g. mainland France, Réunion, …) */
   density: DensityGrid[]
@@ -63,9 +63,13 @@ export type CatalogEntry = {
   categories: string[]
   /** Name of the world preview map feature containing this territory */
   mapName: string | null
+  /** Time travel: today's name when the place was only renamed (Dahomey → "Benin") */
+  modernName: string | null
 }
 
 export type Catalog = {
+  /** The time-travel year, or null for the present */
+  year: number | null
   /** Category names in display order */
   categories: string[]
   /** Sorted by name */
@@ -75,6 +79,10 @@ export type Catalog = {
 /** Everything about one territory, answer included — for the catalog only. */
 export type CatalogDetail = {
   territory: Territory
+  /** See `Catalog.year` */
+  year: number | null
+  /** See `CatalogEntry.modernName` */
+  modernName: string | null
   trueCom: LatLon
   /** See `GuessResult.sigmaKm` */
   sigmaKm: number
@@ -83,13 +91,26 @@ export type CatalogDetail = {
   density: DensityGrid[]
 }
 
+/** Daily round slots: Easy → State → Medium → Hard → Misc. */
+export type DailyRoundType = 'easy' | 'state' | 'medium' | 'hard' | 'misc'
+
+/** One scheduled round in the daily game. */
+export type DailyRound = {
+  type: DailyRoundType
+  /** Player-facing label, e.g. "Easy" or "Misc · 1900" */
+  label: string
+  /** Time-travel year for historical misc rounds; null for the present */
+  year: number | null
+  territory: Territory
+}
+
 /** One day's hand-picked rounds, the same for everyone. */
 export type DailyGame = {
   /** YYYY-MM-DD */
   date: string
-  /** 1 for the first scheduled day, counting up by one per calendar day */
+  /** 0 for the first scheduled day (soft launch), then 1, 2, … */
   number: number
-  rounds: Territory[]
+  rounds: DailyRound[]
 }
 
 /** Low-detail outlines of every country, for catalog previews. */
@@ -100,19 +121,27 @@ export type TerritoryQuery = {
   id?: string
   /** A random territory within this catalog category */
   category?: string
+  /** Time travel: pick from that year's catalog */
+  year?: number | null
 }
 
 export interface GameApi {
-  /** Fetch a territory to play: a specific one, or a random one (optionally within a category). */
+  /** Fetch a territory to play: a specific one, or a random one (optionally within a category / year). */
   getTerritory(query?: TerritoryQuery): Promise<Territory>
-  /** Submit a guess for a territory and get the scored result. */
-  submitGuess(territoryId: string, guess: LatLon): Promise<GuessResult>
-  /** List every territory, grouped into categories. */
-  getCatalog(): Promise<Catalog>
-  /** One territory with its answer and heat map. */
-  getCatalogDetail(id: string): Promise<CatalogDetail>
-  /** Low-detail world map for catalog previews. */
-  getWorld(): Promise<WorldMap>
+  /** Submit a guess for a territory and get the scored result. Pass `year` for historical rounds. */
+  submitGuess(territoryId: string, guess: LatLon, year?: number | null): Promise<GuessResult>
+  /**
+   * List every territory, grouped into categories. With a `year` (one of
+   * `getTimeTravelYears`), the catalog as it was on 1 January of that year:
+   * its countries, borders, names and population.
+   */
+  getCatalog(year?: number | null): Promise<Catalog>
+  /** One territory with its answer and heat map (in `year`, if given). */
+  getCatalogDetail(id: string, year?: number | null): Promise<CatalogDetail>
+  /** Low-detail world map for catalog previews (that year's borders, if given). */
+  getWorld(year?: number | null): Promise<WorldMap>
+  /** Past years the catalog can time travel to, oldest first. */
+  getTimeTravelYears(): Promise<number[]>
   /** Low-detail continent outlines for the Continents catalog preview. */
   getContinents(): Promise<WorldMap>
   /** The daily game for a local calendar date (YYYY-MM-DD). */

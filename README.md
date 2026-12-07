@@ -2,7 +2,7 @@
 
 **Countries.COM** (Countries. Center of Mass) is a map game: you see a territory, click where you think the population-weighted center of mass is, and get scored on how close you land.
 
-There are 284 playable territories: all 50 US states plus 234 countries and territories. Borders come from [us-atlas](https://github.com/topojson/us-atlas) (US states) and [world-atlas](https://github.com/topojson/world-atlas) (countries, 1:50m). Answers are precomputed from the [GHS-POP](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) 2025 population grid (~1 km, European Commission JRC, CC BY 4.0).
+There are 304 playable territories: 231 countries and territories, the 50 US states, Canada's 13 provinces and territories, the UK's 4 nations, and the 6 continents. Borders come from [us-atlas](https://github.com/topojson/us-atlas) (US states), [world-atlas](https://github.com/topojson/world-atlas) (countries, 1:50m), and [Natural Earth](https://www.naturalearthdata.com/) 1:50m (Canada and the UK, via `build_subdivisions.py`). Answers are precomputed from the [GHS-POP](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) 2025 population grid (~1 km, European Commission JRC, CC BY 4.0).
 
 ## Run locally
 
@@ -33,7 +33,7 @@ The precomputed answers are committed in `backend/data/answers.json`, so you don
 src/            frontend (never sees population data or answers up front)
   App.tsx       header menu + page switch (hash routes, see router.ts)
   pages/        DailyGame, RandomGame, Catalog, CatalogTerritory
-  components/   GuessRound (one guess + score), TerritoryMap (outline, heat map, guess X, CoM dot), RegionCard
+  components/   GuessRound (one guess + score), TerritoryMap (outline, heat map, guess X, CoM dot), RegionCard, TimeTravel
   daily.ts      daily game: local date, saved progress, share text
   regions.ts    catalog region cards (title, category, preview bounds)
   api/types.ts  the API contract shared with the server
@@ -45,6 +45,8 @@ backend/        Python
   data/countries.csv  which world-atlas shapes are countries: display name + continent
   data/daily.csv      hand-picked daily rounds (see below)
   compute_com.py  offline: population raster -> data/answers.json + data/density/*.json
+  build_history.py  offline: time-travel snapshots -> data/history/ (see Time travel)
+  history.py      serves those snapshots
   main.py         FastAPI app
 ```
 
@@ -53,9 +55,10 @@ API (all lat/lon; errors return `{ "error": "message" }`):
 - `GET  /api/territory[?id=|?category=]` → `{ id, name, region, shape }` (random unless `id` is given; `category` limits the pick to a catalog category or `100 Largest Countries` by area, the Random page's default), where `shape` is a GeoJSON Polygon/MultiPolygon feature (no answer included)
 - `POST /api/guess` with `{ territoryId, guess: { lat, lon } }` → `{ trueCom: { lat, lon }, sigmaKm, distanceKm, score, density }` (`sigmaKm` is the population spread, see Scoring), where `density` is a list of coarse population-density grids (≤256 cells on the long side, one per group of nearby parts, e.g. mainland France, Réunion, …) the frontend draws as a heat map
 
-- `GET  /api/catalog` → `{ categories, territories: [{ id, name, region, categories, mapName }] }` (`mapName` is the containing feature in `/api/world`)
-- `GET  /api/catalog/{id}` → `{ territory, trueCom, sigmaKm, population, areaKm2, density }` — the catalog intentionally shows the answer
-- `GET  /api/world` → low-detail world map (GeoJSON, ~50 KB gzipped) for the catalog's region previews
+- `GET  /api/catalog[?year=]` → `{ year, categories, territories: [{ id, name, region, categories, mapName, modernName }] }` (`mapName` is the containing feature in `/api/world`)
+- `GET  /api/catalog/{id}[?year=]` → `{ territory, year, modernName, trueCom, sigmaKm, population, areaKm2, density }` — the catalog intentionally shows the answer
+- `GET  /api/world[?year=]` → low-detail world map (GeoJSON, ~50 KB gzipped) for the catalog's region previews
+- `GET  /api/years` → `{ years }`, the past years the catalog can time travel to (see Time travel)
 - `GET  /api/daily?date=YYYY-MM-DD` → `{ date, number, rounds: [Territory, …] }` for the player's local date (404 if none is scheduled, 403 for dates that haven't started anywhere yet)
 
 ### Daily game
@@ -71,6 +74,10 @@ Ids are the ones used in the catalog URLs (`#/catalog/<id>`): country slugs like
 
 Set `VITE_API_URL` (see `.env.example`) to point the frontend at a server other than `/api`.
 
+### Analytics (optional)
+
+Daily visitors and plays are tracked with [GoatCounter](https://www.goatcounter.com) (free for personal / small sites, no cookies). Create a site there, then set `VITE_GOATCOUNTER_SITE` to your subdomain code (e.g. `countries-com`) in `.env` locally, or as a Docker/Fly build arg when deploying. The dashboard shows pageviews (`#/daily`, `#/random`, …) and events: `guess`, `guess-past`, `daily-start`, `daily-complete`.
+
 ### How the center of mass is computed
 
 Every ~1 km grid cell inside the territory's outline contributes its population as a point mass at the cell center. The CoM is the population-weighted mean of those points as 3D unit vectors, projected back onto the Earth's surface. That point can fall outside the territory (in the sea for archipelagos like Indonesia, or in a neighbor for Palestine), so guesses are accepted anywhere on the map. Territories crossing the 180° meridian (Alaska, Russia, Fiji, …) are shifted east before reading the raster, and territories smaller than one cell use every cell they touch. Uninhabited territories (e.g. Heard Island) and Antarctica are skipped.
@@ -79,11 +86,19 @@ The same pass writes downsampled, log-scaled density grids per territory to `dat
 
 To add or rename a country, edit `backend/data/countries.csv` (`atlas_name` must match the world-atlas shape; `continent` decides which catalog groups it appears in) and rerun `npm run data:com`. Borders come from the [us-atlas](https://github.com/topojson/us-atlas) / [world-atlas](https://github.com/topojson/world-atlas) npm packages (Natural Earth and US Census data), copied into `backend/data/borders/`.
 
+### Time travel
+
+The catalog's **Time Travel?** button shows the world on 1 January of every decade from 1890 to 2010 (`#/catalog?y=1970`). Each year lists the countries and colonies that existed that day, under the name they had then, with today's name for plain renames ("Dahomey (1970)", now Benin; search finds either), plus the six continents (today's outlines) with that year's population. US states, Canadian provinces and UK nations are present-day only, and past years are browse-only: the game always uses the present. The site turns red while you're in the past.
+
+Borders are [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (Schvitz et al. 2022, ETH Zürich), which maps independent states and dependent territories from 1886 to 2019. Population is [HYDE 3.2.1](https://doi.org/10.17026/dans-25g-gez3) (Klein Goldewijk et al. 2017, CC0), a ~9 km (5 arc-minute) historical estimate. Small places therefore look blocky, and a few atolls (Maldives, French Polynesia) have no data and are skipped. Era names live in `backend/data/history_names.csv`: a CShapes name, the year it stopped being used, the name before then, and today's name if it was only a rename.
+
+`backend/.venv/bin/python backend/build_history.py` rebuilds `backend/data/history/` (answers, borders and heat maps, ~12 MB gzipped). On the first run it downloads CShapes (~26 MB) and reads only the 13 population grids it needs (~10 MB each) out of the 5.3 GB HYDE zip, using HTTP range requests. It takes about a minute and a half.
+
 ### Scoring
 
 The offline step also finds each territory's **spread σ**, treating its population as a 2D normal distribution around the CoM: a 2D normal has 39.3% of its mass within 1σ, so σ is the distance from the CoM within which 39.3% of people live. Unlike a root-mean-square distance, a few far-off islands (France's overseas departments) can't inflate it. Rings at 1σ, 2σ and 3σ are drawn around the red dot after a guess.
 
-A guess `d` km from the CoM scores `1000 · e^(−ln2 · d / σ)`: 1000 on the dot and 2× fewer points per σ (500 at the 1σ ring, 250 at 2σ, 125 at 3σ). Judging distance by how spread out the people are, rather than by land area, keeps spread-out archipelagos (Kiribati, Hawaii) fair while still asking for precision where people are concentrated (the Bahamas around Nassau).
+A guess `d` km from the CoM scores `⌈round(1000 · e^(−ln2 · d / σ)) / 10⌉` out of 100: 100 on the dot and 2× fewer points per σ (50 at the 1σ ring, 25 at 2σ, 13 at 3σ). Judging distance by how spread out the people are, rather than by land area, keeps spread-out archipelagos (Kiribati, Hawaii) fair while still asking for precision where people are concentrated (the Bahamas around Nassau).
 
 ## Stack
 

@@ -20,6 +20,8 @@ type Props = {
   count: number
   /** Country names to emphasise on the preview (the playable ones in this region) */
   highlight: Set<string>
+  /** Time-travel year; Random keeps playing in that year */
+  year: number | null
 }
 
 /** Mercator projection framing the region's bounds in the visible part of the card. */
@@ -41,7 +43,7 @@ function regionProjection([west, south, east, north]: Region['bounds']) {
     ])
 }
 
-export function RegionCard({ region, world, count, highlight }: Props) {
+export function RegionCard({ region, world, count, highlight, year }: Props) {
   const shapes = useMemo(() => {
     if (!world) return []
     const path = geoPath(regionProjection(region.bounds))
@@ -77,11 +79,11 @@ export function RegionCard({ region, world, count, highlight }: Props) {
           </span>
         ) : (
           <>
-            <a className="region-row" href={routeHref({ page: 'catalog', category: region.category })}>
+            <a className="region-row" href={routeHref({ page: 'catalog', category: region.category, year })}>
               <span>{region.itemLabel}</span>
               <span className="region-stat">{count}</span>
             </a>
-            <a className="region-row" href={routeHref({ page: 'random', category: region.category })}>
+            <a className="region-row" href={routeHref({ page: 'random', category: region.category, year })}>
               <span>Play random</span>
               <span className="region-stat" aria-hidden="true">
                 ▶

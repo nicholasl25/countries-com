@@ -15,17 +15,22 @@ import {
  * HTTP implementation of `GameApi`. Routes the backend needs to provide
  * (all JSON, relative to `baseUrl`):
  *
- *   GET  /territory[?id=|?category=]  -> Territory (with GeoJSON `shape`)
+ *   GET  /territory[?id=|?category=|?year=]  -> Territory (with GeoJSON `shape`)
  *   POST /guess            -> GuessResult
- *        body: { territoryId: string, guess: { lat, lon } }
- *   GET  /catalog          -> Catalog
- *   GET  /catalog/{id}     -> CatalogDetail
- *   GET  /world            -> WorldMap
+ *        body: { territoryId: string, guess: { lat, lon }, year?: number }
+ *   GET  /catalog[?year=]  -> Catalog
+ *   GET  /catalog/{id}[?year=] -> CatalogDetail
+ *   GET  /world[?year=]    -> WorldMap
  *   GET  /continents       -> WorldMap (continent outlines)
+ *   GET  /years            -> { years: number[] } (time travel)
  *   GET  /daily?date=YYYY-MM-DD -> DailyGame
  *
  * Non-2xx responses may include `{ "error": "message" }`.
  */
+function yearQuery(year?: number | null): string {
+  return year ? `?year=${year}` : ''
+}
+
 export function createHttpApi(baseUrl: string): GameApi {
   const base = baseUrl.replace(/\/+$/, '')
 
@@ -52,18 +57,20 @@ export function createHttpApi(baseUrl: string): GameApi {
       const params = new URLSearchParams()
       if (query.id) params.set('id', query.id)
       if (query.category) params.set('category', query.category)
+      if (query.year) params.set('year', String(query.year))
       const qs = params.toString()
       return request<Territory>(qs ? `/territory?${qs}` : '/territory')
     },
-    submitGuess: (territoryId: string, guess: LatLon) =>
+    submitGuess: (territoryId: string, guess: LatLon, year?: number | null) =>
       request<GuessResult>('/guess', {
         method: 'POST',
-        body: JSON.stringify({ territoryId, guess }),
+        body: JSON.stringify({ territoryId, guess, ...(year != null ? { year } : {}) }),
       }),
-    getCatalog: () => request<Catalog>('/catalog'),
-    getCatalogDetail: (id: string) =>
-      request<CatalogDetail>(`/catalog/${encodeURIComponent(id)}`),
-    getWorld: () => request<WorldMap>('/world'),
+    getCatalog: (year?: number | null) => request<Catalog>(`/catalog${yearQuery(year)}`),
+    getCatalogDetail: (id: string, year?: number | null) =>
+      request<CatalogDetail>(`/catalog/${encodeURIComponent(id)}${yearQuery(year)}`),
+    getWorld: (year?: number | null) => request<WorldMap>(`/world${yearQuery(year)}`),
+    getTimeTravelYears: () => request<{ years: number[] }>('/years').then((r) => r.years),
     getContinents: () => request<WorldMap>('/continents'),
     getDaily: (date: string) => request<DailyGame>(`/daily?date=${encodeURIComponent(date)}`),
   }

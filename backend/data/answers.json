@@ -2030,6 +2030,125 @@
       "population": 436356143,
       "area_km2": 17751730,
       "sigma_km": 1831.31
+    },
+    "ca-alberta": {
+      "lat": 52.4042,
+      "lon": -113.7539,
+      "population": 5014851,
+      "area_km2": 660745,
+      "sigma_km": 137.35
+    },
+    "ca-british-columbia": {
+      "lat": 49.6821,
+      "lon": -122.4531,
+      "population": 4914674,
+      "area_km2": 938528,
+      "sigma_km": 68.25
+    },
+    "uk-england": {
+      "lat": 52.3573,
+      "lon": -1.1507,
+      "population": 55847387,
+      "area_km2": 129319,
+      "sigma_km": 116.67
+    },
+    "ca-manitoba": {
+      "lat": 50.2307,
+      "lon": -97.6352,
+      "population": 1430082,
+      "area_km2": 649439,
+      "sigma_km": 53.4
+    },
+    "ca-new-brunswick": {
+      "lat": 46.345,
+      "lon": -65.9407,
+      "population": 753099,
+      "area_km2": 72445,
+      "sigma_km": 92.23
+    },
+    "ca-newfoundland-and-labrador": {
+      "lat": 48.2722,
+      "lon": -54.5005,
+      "population": 472070,
+      "area_km2": 394584,
+      "sigma_km": 143.88
+    },
+    "uk-northern-ireland": {
+      "lat": 54.6159,
+      "lon": -6.3408,
+      "population": 1923827,
+      "area_km2": 14106,
+      "sigma_km": 28.51
+    },
+    "ca-northwest-territories": {
+      "lat": 63.4325,
+      "lon": -117.8886,
+      "population": 42359,
+      "area_km2": 1337397,
+      "sigma_km": 208.55
+    },
+    "ca-nova-scotia": {
+      "lat": 44.9991,
+      "lon": -63.4535,
+      "population": 867037,
+      "area_km2": 54127,
+      "sigma_km": 41.28
+    },
+    "ca-nunavut": {
+      "lat": 67.0063,
+      "lon": -78.0432,
+      "population": 21924,
+      "area_km2": 2053248,
+      "sigma_km": 570.65
+    },
+    "ca-ontario": {
+      "lat": 44.0213,
+      "lon": -79.5638,
+      "population": 14841928,
+      "area_km2": 1074073,
+      "sigma_km": 48.64
+    },
+    "ca-prince-edward-island": {
+      "lat": 46.3722,
+      "lon": -63.3269,
+      "population": 115933,
+      "area_km2": 5676,
+      "sigma_km": 20.61
+    },
+    "ca-quebec": {
+      "lat": 46.1555,
+      "lon": -72.9737,
+      "population": 7449387,
+      "area_km2": 1502623,
+      "sigma_km": 87.35
+    },
+    "ca-saskatchewan": {
+      "lat": 51.6612,
+      "lon": -105.6576,
+      "population": 1301822,
+      "area_km2": 648147,
+      "sigma_km": 146.56
+    },
+    "uk-scotland": {
+      "lat": 56.1616,
+      "lon": -3.6851,
+      "population": 5214207,
+      "area_km2": 75666,
+      "sigma_km": 46.8
+    },
+    "uk-wales": {
+      "lat": 51.9876,
+      "lon": -3.515,
+      "population": 3009712,
+      "area_km2": 20510,
+      "sigma_km": 51.34
+    },
+    "ca-yukon": {
+      "lat": 61.0345,
+      "lon": -135.0985,
+      "population": 46164,
+      "area_km2": 481439,
+      "sigma_km": 36.01
     }
   }
 }

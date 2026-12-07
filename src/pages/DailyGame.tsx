@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
-import { api, ApiError, type DailyGame as Daily } from '../api'
+import { trackEvent } from '../analytics'
+import { api, ApiError, type DailyGame as Daily, type DailyRound } from '../api'
 import { GuessRound, type PlayedRound } from '../components/GuessRound'
 import {
   MAX_ROUND_SCORE,
   copyText,
   formatDay,
+  formatPercent,
   loadProgress,
   localDate,
   saveProgress,
   scoreEmoji,
+  scoreFill,
   shareText,
+  totalScore,
 } from '../daily'
 import { routeHref } from '../router'
 
@@ -39,7 +43,7 @@ export function DailyGame() {
       <div className="state rise">
         <p className="state-title">No daily game today</p>
         <p className="state-body">Today’s rounds haven’t been picked yet. Check back tomorrow.</p>
-        <a className="btn" href={routeHref({ page: 'random', category: null })}>
+        <a className="btn" href={routeHref({ page: 'random', category: null, year: null })}>
           Play Random instead
         </a>
       </div>
@@ -48,12 +52,17 @@ export function DailyGame() {
 
   const rounds = game?.rounds ?? []
   const current = Math.max(0, Math.min(index, rounds.length - 1))
+  const round: DailyRound | null = rounds[current] ?? null
   const finished = game !== null && played.length >= rounds.length
 
-  function onPlayed(round: PlayedRound) {
-    const next = [...played, round]
+  function onPlayed(nextRound: PlayedRound) {
+    const next = [...played, nextRound]
     setPlayed(next)
     saveProgress(date, next)
+    if (played.length === 0) trackEvent('daily-start', `Daily started · ${date}`)
+    if (game && next.length >= game.rounds.length) {
+      trackEvent('daily-complete', `Daily finished · ${date}`)
+    }
   }
 
   const url = `${window.location.origin}${window.location.pathname}${routeHref({ page: 'daily' })}`
@@ -67,8 +76,9 @@ export function DailyGame() {
 
   return (
     <GuessRound
-      key={`${date}-${current}`}
-      territory={rounds[current] ?? null}
+      key={`${date}-${current}-${round?.territory.id ?? ''}-${round?.year ?? ''}`}
+      territory={round?.territory ?? null}
+      year={round?.year ?? null}
       loadError={error}
       onRetry={load}
       header={
@@ -78,20 +88,24 @@ export function DailyGame() {
               Daily #{game.number} · {formatDay(game.date)}
             </p>
             <ol className="daily-rounds" aria-label="Rounds">
-              {rounds.map((t, i) => {
+              {rounds.map((r, i) => {
                 const score = played[i]?.result.score
-                const label = score === undefined ? `Round ${i + 1}` : `Round ${i + 1}: ${score} points`
+                const label =
+                  score === undefined
+                    ? `Round ${i + 1}: ${r.label}`
+                    : `Round ${i + 1}: ${r.label}, ${formatPercent(score)}`
                 return (
-                  <li key={`${i}-${t.id}`}>
+                  <li key={`${i}-${r.territory.id}-${r.year ?? 'now'}`}>
                     <button
                       type="button"
                       className={`daily-round${i === current ? ' is-current' : ''}${score !== undefined ? ' is-done' : ''}`}
+                      style={score !== undefined ? { background: scoreFill(score) } : undefined}
                       aria-label={label}
                       aria-current={i === current ? 'step' : undefined}
                       disabled={!finished}
                       onClick={() => setIndex(i)}
                     >
-                      {score ?? i + 1}
+                      {score === undefined ? i + 1 : formatPercent(score)}
                     </button>
                   </li>
                 )
@@ -100,6 +114,7 @@ export function DailyGame() {
           </div>
         )
       }
+      typeLabel={round?.label ?? null}
       played={played[current] ?? null}
       onPlayed={onPlayed}
       action={
@@ -128,22 +143,25 @@ type SummaryProps = {
 }
 
 function DailySummary({ game, played, text, copied }: SummaryProps) {
-  const total = played.reduce((sum, r) => sum + r.result.score, 0)
+  const total = totalScore(played.map((r) => r.result.score))
+  const possible = game.rounds.length * MAX_ROUND_SCORE
 
   return (
     <div className="daily-summary">
       <p className="score">
-        <span className="score-value">{total.toLocaleString('en-US')}</span>
-        <span className="score-label">
-          / {(game.rounds.length * MAX_ROUND_SCORE).toLocaleString('en-US')} total
+        <span className="score-value">
+          {total}/{possible}
         </span>
       </p>
       <ol className="daily-breakdown">
         {played.map((r, i) => (
-          <li key={`${i}-${game.rounds[i].id}`}>
+          <li key={`${i}-${game.rounds[i].territory.id}-${game.rounds[i].year ?? 'now'}`}>
             <span aria-hidden="true">{scoreEmoji(r.result.score)}</span>
-            <span className="daily-breakdown-name">{game.rounds[i].name}</span>
-            <span className="daily-breakdown-score">{r.result.score}</span>
+            <span className="daily-breakdown-name">
+              <span className="daily-breakdown-type">Round #{i + 1}</span>
+              {game.rounds[i].territory.name}
+            </span>
+            <span className="daily-breakdown-score">{formatPercent(r.result.score)}</span>
           </li>
         ))}
       </ol>

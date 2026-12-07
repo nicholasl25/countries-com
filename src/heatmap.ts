@@ -1,28 +1,39 @@
 import type { DensityGrid } from './api'
 import { MAP_HEIGHT, MAP_WIDTH, type MapProjection } from './geo'
 
-/** Color stops from sparse to dense; the first matches the territory fill. */
+/** Color stops from sparse to dense; the first matches the territory fill (`--land`). */
 export const HEAT_STOPS = ['#1d5fd1', '#1fa7c9', '#8fdc5a', '#ffd23f', '#fff6d5']
+/** The same for time travel, where the territory fill is red. */
+export const PAST_HEAT_STOPS = ['#c62828', '#e8590c', '#f59f00', '#ffd23f', '#fff6d5']
 
-function buildPalette(): Uint8ClampedArray {
-  const rgb = HEAT_STOPS.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)))
-  const palette = new Uint8ClampedArray(256 * 3)
+const palettes = new Map<readonly string[], Uint8ClampedArray>()
+
+function palette(stops: readonly string[]): Uint8ClampedArray {
+  const cached = palettes.get(stops)
+  if (cached) return cached
+  const rgb = stops.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)))
+  const built = new Uint8ClampedArray(256 * 3)
   for (let v = 1; v < 256; v++) {
     const t = ((v - 1) / 254) * (rgb.length - 1)
     const i = Math.min(Math.floor(t), rgb.length - 2)
     const f = t - i
-    for (let c = 0; c < 3; c++) palette[v * 3 + c] = rgb[i][c] + (rgb[i + 1][c] - rgb[i][c]) * f
+    for (let c = 0; c < 3; c++) built[v * 3 + c] = rgb[i][c] + (rgb[i + 1][c] - rgb[i][c]) * f
   }
-  return palette
+  palettes.set(stops, built)
+  return built
 }
-
-const palette = buildPalette()
 
 /**
  * Renders the density grids into the map's projection, returning a PNG data URL
  * the size of the map times `scale`. Pixels with no people are left transparent.
  */
-export function renderHeatmap(map: MapProjection, grids: DensityGrid[], scale = 2): string {
+export function renderHeatmap(
+  map: MapProjection,
+  grids: DensityGrid[],
+  scale = 2,
+  stops: readonly string[] = HEAT_STOPS,
+): string {
+  const colors = palette(stops)
   const pixelWidth = MAP_WIDTH * scale
   const pixelHeight = MAP_HEIGHT * scale
   const decoded = grids.map((grid) => ({
@@ -52,9 +63,9 @@ export function renderHeatmap(map: MapProjection, grids: DensityGrid[], scale = 
         const v = values[row * grid.width + col]
         if (!v) continue
         const o = (py * pixelWidth + px) * 4
-        image.data[o] = palette[v * 3]
-        image.data[o + 1] = palette[v * 3 + 1]
-        image.data[o + 2] = palette[v * 3 + 2]
+        image.data[o] = colors[v * 3]
+        image.data[o + 1] = colors[v * 3 + 1]
+        image.data[o + 2] = colors[v * 3 + 2]
         image.data[o + 3] = 255
         break
       }

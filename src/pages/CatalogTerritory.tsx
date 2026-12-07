@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { api, type CatalogDetail } from '../api'
+import { PlaceHeading } from '../components/PlaceHeading'
 import { HeatLegend, TerritoryMap } from '../components/TerritoryMap'
+import { populationIsApproximate } from '../components/TimeTravel'
 import { formatKm, formatLatLon } from '../geo'
+import { HEAT_STOPS, PAST_HEAT_STOPS } from '../heatmap'
 import { regionForCategory } from '../regions'
 import { routeHref } from '../router'
 
@@ -9,9 +12,11 @@ type Props = {
   id: string
   /** Category the user came from, for the back link */
   category: string | null
+  /** Time travel: this territory as it was on 1 January of this year */
+  year: number | null
 }
 
-export function CatalogTerritory({ id, category }: Props) {
+export function CatalogTerritory({ id, category, year }: Props) {
   const [detail, setDetail] = useState<CatalogDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -19,27 +24,23 @@ export function CatalogTerritory({ id, category }: Props) {
     setDetail(null)
     setError(null)
     api
-      .getCatalogDetail(id)
+      .getCatalogDetail(id, year)
       .then(setDetail)
       .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Something went wrong.'))
-  }, [id])
+  }, [id, year])
 
   const { territory } = detail ?? {}
+  const name = territory && (year ? `${territory.name} (${year})` : territory.name)
+  const heatStops = year ? PAST_HEAT_STOPS : HEAT_STOPS
 
   return (
     <div className="catalog-detail rise">
-      <a className="back-link" href={routeHref({ page: 'catalog', category })}>
+      <a className="back-link" href={routeHref({ page: 'catalog', category, year })}>
         ← {category ? (regionForCategory(category)?.title ?? category) : 'Catalog'}
       </a>
 
-      <p className="place">
-        {territory && (
-          <>
-            {territory.name}
-            <span className="place-region">, {territory.region}</span>
-          </>
-        )}
-      </p>
+      {territory && name && <PlaceHeading name={name} region={territory.region} />}
+      {detail?.modernName && <p className="place-modern">Now {detail.modernName}</p>}
 
       <div className={`board${detail ? '' : ' is-loading'}`}>
         {error && (
@@ -53,22 +54,23 @@ export function CatalogTerritory({ id, category }: Props) {
             <div className="skeleton-map" />
           </div>
         )}
-        {detail && territory && (
+        {detail && territory && name && (
           <TerritoryMap
-            key={territory.id}
+            key={`${territory.id}-${year ?? 'present'}`}
             shape={territory.shape}
-            placeName={territory.name}
-            label={`Population heat map of ${territory.name}`}
+            placeName={name}
+            label={`Population heat map of ${name}`}
             trueCom={detail.trueCom}
             sigmaKm={detail.sigmaKm}
             density={detail.density}
+            heatStops={heatStops}
           />
         )}
       </div>
 
       {detail && territory && (
         <div className="meta">
-          <HeatLegend />
+          <HeatLegend stops={heatStops} />
           <dl className="facts">
             <div>
               <dt>Center of mass</dt>
@@ -94,8 +96,17 @@ export function CatalogTerritory({ id, category }: Props) {
               <dd>{formatKm(detail.sigmaKm)}</dd>
             </div>
           </dl>
-          <a className="btn btn-primary" href={routeHref({ page: 'play', id: territory.id })}>
-            Play {territory.name}
+          {year && (
+            <p className="source-note">
+              Borders on 1 January {year}.{' '}
+              {populationIsApproximate(year)
+                ? 'Population is approximate: the measured grid (GHS-POP) only covers 1975–2030, every 5 years. '
+                : 'Population is a historical estimate. '}
+              It’s drawn on a ~9 km grid, so small places look blocky.
+            </p>
+          )}
+          <a className="btn btn-primary" href={routeHref({ page: 'play', id: territory.id, year })}>
+            Play {year ? `${territory.name} (${year})` : territory.name}
           </a>
         </div>
       )}

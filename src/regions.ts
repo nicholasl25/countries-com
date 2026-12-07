@@ -27,6 +27,8 @@ export const REGIONS: Region[] = [
   { title: 'Oceania', category: 'Oceania', section: 'By continent', itemLabel: 'Countries', bounds: [110, -48, 180, -5] },
   { title: 'South America', category: 'South America', section: 'By continent', itemLabel: 'Countries', bounds: [-84, -45, -34, 12] },
   { title: 'The U.S.', category: 'US States', section: 'States & Territories', itemLabel: 'States', bounds: [-125, 24, -66, 50] },
+  { title: 'Canada', category: 'Canadian Provinces', section: 'States & Territories', itemLabel: 'Provinces & Territories', bounds: [-140, 41, -52, 72] },
+  { title: 'The U.K.', category: 'UK Nations', section: 'States & Territories', itemLabel: 'Nations', bounds: [-8.5, 49.8, 2, 59] },
 ]
 
 export function regionForCategory(category: string): Region | undefined {

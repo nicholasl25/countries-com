@@ -16,6 +16,8 @@ type Props = {
   sigmaKm?: number | null
   /** Population heat map drawn inside the border */
   density?: DensityGrid[] | null
+  /** Heat map colors, sparse to dense (see `HEAT_STOPS`) */
+  heatStops?: readonly string[]
   /** Called on click with the clicked location. It can be outside the border,
    * since a center of mass can land in the sea or a neighboring country. */
   onPick?: (point: LatLon) => void
@@ -113,7 +115,17 @@ function ComPopup({ point, placeName, left, top, onClose }: ComPopupProps) {
 }
 
 /** Remount (with a `key`) to reset the zoom when showing a different territory. */
-export function TerritoryMap({ shape, label, placeName, guess, trueCom, sigmaKm, density, onPick }: Props) {
+export function TerritoryMap({
+  shape,
+  label,
+  placeName,
+  guess,
+  trueCom,
+  sigmaKm,
+  density,
+  heatStops = HEAT_STOPS,
+  onPick,
+}: Props) {
   const clipId = `land-${useId().replace(/:/g, '')}`
   const map = useMemo(() => createMapProjection(shape), [shape])
   const svgRef = useRef<SVGSVGElement>(null)
@@ -141,7 +153,10 @@ export function TerritoryMap({ shape, label, placeName, guess, trueCom, sigmaKm,
     return () => observer.disconnect()
   }, [])
 
-  const heatmap = useMemo(() => (density ? renderHeatmap(map, density, HEATMAP_SCALE) : null), [map, density])
+  const heatmap = useMemo(
+    () => (density ? renderHeatmap(map, density, HEATMAP_SCALE, heatStops) : null),
+    [map, density, heatStops],
+  )
   const rings = useMemo(
     () => (trueCom && sigmaKm ? [1, 2, 3].map((n) => map.circle(trueCom, n * sigmaKm)) : []),
     [map, trueCom, sigmaKm],
@@ -366,13 +381,13 @@ export function TerritoryMap({ shape, label, placeName, guess, trueCom, sigmaKm,
   )
 }
 
-export function HeatLegend() {
+export function HeatLegend({ stops = HEAT_STOPS }: { stops?: readonly string[] }) {
   return (
     <div className="legend" aria-hidden="true">
       <span>Fewer people</span>
       <span
         className="legend-bar"
-        style={{ background: `linear-gradient(90deg, ${HEAT_STOPS.join(', ')})` }}
+        style={{ background: `linear-gradient(90deg, ${stops.join(', ')})` }}
       />
       <span>More</span>
     </div>

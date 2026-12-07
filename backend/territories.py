@@ -9,6 +9,8 @@ or remove it. That continent column is only the catalog group: several
 countries sit on two continents, so the playable continent shapes are the
 country outlines cut along the real boundaries (`data/borders/continents.geojson`,
 built by `build_continents.py`). US states are all 50 states in the us-atlas file.
+Canada's provinces and territories and the UK's nations are Natural Earth
+shapes in `data/borders/subdivisions.geojson`, built by `build_subdivisions.py`.
 """
 
 import csv
@@ -30,16 +32,23 @@ SOURCES = {
     "world-preview": ("world-countries-110m.json", "countries"),
 }
 
+# Parts of a country, from subdivisions.geojson:
+# source -> (id prefix, catalog group, country in subdivisions.geojson and the world preview)
+SUBDIVISIONS = {
+    "canada": ("ca", "Canadian Provinces", "Canada"),
+    "uk": ("uk", "UK Nations", "United Kingdom"),
+}
+
 # Order catalog groups are listed in.
 CONTINENT_NAMES = ["Africa", "Asia", "Europe", "North America", "Oceania", "South America"]
-CATEGORIES = ["Countries", "US States", "Continents", *CONTINENT_NAMES]
+CATEGORIES = ["Countries", "US States", "Canadian Provinces", "UK Nations", "Continents", *CONTINENT_NAMES]
 
 
 @dataclass(frozen=True)
 class Territory:
     id: str
     name: str
-    source: str  # key of SOURCES
+    source: str  # key of SOURCES or SUBDIVISIONS, or "continent"
     atlas_name: str  # name in the border file
     continent: str | None = None  # countries only
 
@@ -50,6 +59,8 @@ class Territory:
             return "United States"
         if self.source == "continent":
             return "Continent"
+        if self.source in SUBDIVISIONS:
+            return SUBDIVISIONS[self.source][2]
         return self.continent or ""
 
     @property
@@ -59,7 +70,20 @@ class Territory:
             return ["US States"]
         if self.source == "continent":
             return ["Continents"]
+        if self.source in SUBDIVISIONS:
+            return [SUBDIVISIONS[self.source][1]]
         return ["Countries", self.continent] if self.continent else ["Countries"]
+
+    @property
+    def preview_name(self) -> str | None:
+        """Country to highlight on the catalog's world preview."""
+        if self.source == "countries":
+            return self.atlas_name
+        if self.source == "states":
+            return "United States of America"
+        if self.source in SUBDIVISIONS:
+            return SUBDIVISIONS[self.source][2]
+        return None
 
 
 @cache
@@ -96,7 +120,23 @@ def _continents() -> list[Territory]:
     return [Territory(f"continent-{_slug(name)}", name, "continent", name, name) for name in CONTINENT_NAMES]
 
 
-TERRITORIES = sorted(_us_states() + _countries() + _continents(), key=lambda t: t.name)
+@cache
+def _subdivision_features() -> dict[tuple[str, str], dict]:
+    data = json.loads((BORDERS_DIR / "subdivisions.geojson").read_text())
+    return {(f["properties"]["country"], f["properties"]["name"]): f for f in data["features"]}
+
+
+def _subdivisions() -> list[Territory]:
+    by_country = {country: source for source, (_, _, country) in SUBDIVISIONS.items()}
+    territories = []
+    for country, name in _subdivision_features():
+        source = by_country[country]
+        prefix = SUBDIVISIONS[source][0]
+        territories.append(Territory(f"{prefix}-{_slug(name)}", name, source, name))
+    return territories
+
+
+TERRITORIES = sorted(_us_states() + _countries() + _continents() + _subdivisions(), key=lambda t: t.name)
 TERRITORIES_BY_ID = {t.id: t for t in TERRITORIES}
 assert len(TERRITORIES_BY_ID) == len(TERRITORIES), "Territory ids must be unique"
 
@@ -149,6 +189,9 @@ def get_shape(territory_id: str) -> dict:
     t = TERRITORIES_BY_ID[territory_id]
     if t.source == "continent":
         feature = _continent_features()[t.name]
+        return {"type": "Feature", "properties": {"name": t.name}, "geometry": feature["geometry"]}
+    if t.source in SUBDIVISIONS:
+        feature = _subdivision_features()[(SUBDIVISIONS[t.source][2], t.atlas_name)]
         return {"type": "Feature", "properties": {"name": t.name}, "geometry": feature["geometry"]}
     topology = _load_topology(t.source)
     _, object_name = SOURCES[t.source]

@@ -182,8 +182,11 @@ def density_grids(pop: np.ndarray, area: np.ndarray, transform, geometry: dict) 
     return out
 
 
-def center_of_mass(src: rasterio.DatasetReader, shape: dict) -> tuple[dict, list[dict]] | None:
-    """Returns (answer, density grids), or None if nobody lives there."""
+def center_of_mass(
+    src: rasterio.DatasetReader, shape: dict, min_sigma_km: float = MIN_SIGMA_KM
+) -> tuple[dict, list[dict]] | None:
+    """Returns (answer, density grids), or None if nobody lives there.
+    `min_sigma_km` should be about half the raster's cell size."""
     geometry = shape["geometry"]
     west, south, east, north = bounds(geometry)
     if east - west > 180:
@@ -228,7 +231,7 @@ def center_of_mass(src: rasterio.DatasetReader, shape: dict) -> tuple[dict, list
     order = np.argsort(dist_km)
     share = np.cumsum(pop[rr, cc][order]) / pop.sum()
     # Every cell's people sit at its center, so σ can't be finer than a cell.
-    sigma_km = max(float(dist_km[order][np.searchsorted(share, SIGMA_SHARE)]), MIN_SIGMA_KM)
+    sigma_km = max(float(dist_km[order][np.searchsorted(share, SIGMA_SHARE)]), min_sigma_km)
 
     answer = {
         "lat": round(float(np.degrees(com_lat)), 4),

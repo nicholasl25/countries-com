@@ -9,9 +9,22 @@
   --com: #ff4d1a;
   --frame: #fff;
   --danger: #c01818;
+  --region-sky: #f5f8fc;
+  --region-sea: #dde7f3;
+  --region-land: #b8c9e6;
   --font-brand: 'Fraunces', 'Times New Roman', serif;
   --font-body: 'Figtree', 'Segoe UI', sans-serif;
   color-scheme: light;
+}
+
+/* Time travel: red instead of blue, so the past never passes for the present.
+   The heat map switches palette too (PAST_HEAT_STOPS starts at this --land). */
+.is-past {
+  --land: #c62828;
+  --com: #111;
+  --region-sky: #fcf6f5;
+  --region-sea: #f3dedb;
+  --region-land: #e8bdb8;
 }
 
 *,
@@ -129,11 +142,11 @@ button {
 .stage {
   width: min(920px, 100%);
   margin: 0 auto;
-  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(0.85rem, 3vw, 2.25rem) 0;
+  padding: clamp(1rem, 2.5vw, 1.75rem) clamp(0.65rem, 2.5vw, 1.75rem) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.7rem;
 }
 
 .instruction {
@@ -358,17 +371,58 @@ button {
   width: min(100%, 28rem);
 }
 
+.board-wrap {
+  width: 100%;
+  position: relative;
+}
+
+/* Sit the map tight under the place name; the difficulty tag hangs outside above-left. */
+.place + .board-wrap {
+  margin-top: -0.45rem;
+}
+
+.round-type {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 2;
+  margin: 0 0 0.2rem;
+  padding: 0.15rem 0.65rem;
+  border: 2px solid #000;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-brand);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
 .place {
   margin: 0;
-  min-height: 1.65rem;
+  width: min(100%, 34rem);
+  min-height: 2.45rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+}
+
+.place-name {
+  max-width: 100%;
   font-family: var(--font-brand);
   font-size: 1.35rem;
-  line-height: 1.2;
+  /* Fixed rem line box so a shrunk name never moves the region. */
+  line-height: 1.55rem;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .place-region {
   color: var(--ink-soft);
+  font-family: var(--font-brand);
+  font-size: 1rem;
+  line-height: 1.2rem;
 }
 
 .board-summary {
@@ -484,6 +538,11 @@ button {
     padding: 0.2rem 0.35rem;
     font-size: 0.62rem;
   }
+
+  /* The score is already shown under the map. */
+  .board-summary .summary-wide-only {
+    display: none;
+  }
 }
 
 .summary-icon {
@@ -507,6 +566,10 @@ button {
   right: 0.6rem;
   bottom: 0.6rem;
   animation: rise 480ms 200ms ease both;
+}
+
+.board-action .btn {
+  border-radius: 999px;
 }
 
 .hint {
@@ -738,7 +801,7 @@ a.btn {
   border: 2px solid #000;
   border-radius: 14px;
   overflow: hidden;
-  background: linear-gradient(180deg, #f5f8fc 0%, #dde7f3 100%);
+  background: linear-gradient(180deg, var(--region-sky) 0%, var(--region-sea) 100%);
 }
 
 .region-card::after {
@@ -758,7 +821,7 @@ a.btn {
 }
 
 .region-map path {
-  fill: #b8c9e6;
+  fill: var(--region-land);
   stroke: #fff;
   stroke-width: 0.6;
 }
@@ -887,6 +950,32 @@ a.region-row:hover .region-stat {
   outline-offset: 2px;
 }
 
+.catalog-toolbar {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 34rem;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.catalog-search {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.catalog-search:focus-visible {
+  outline: 2px solid var(--com);
+  outline-offset: 2px;
+}
+
 .catalog-grid {
   width: 100%;
   margin: 0;
@@ -894,14 +983,22 @@ a.region-row:hover .region-stat {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  /* Every row as tall as the tallest, so long names don't make odd-sized cards. */
+  grid-auto-rows: 1fr;
   gap: 0.6rem;
 }
 
+.catalog-grid li {
+  display: flex;
+}
+
 .catalog-card {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  padding: 0.8rem 1rem;
+  padding: 0.8rem 0.7rem;
   border: 2px solid #000;
   color: var(--ink);
   text-decoration: none;
@@ -916,6 +1013,11 @@ a.region-row:hover .region-stat {
 .catalog-name {
   font-family: var(--font-brand);
   font-size: 1.15rem;
+  /* In rem, so a shrunk name keeps the same line box and the region line doesn't move. */
+  line-height: 1.45rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .catalog-region {
@@ -987,28 +1089,24 @@ a.region-row:hover .region-stat {
 
 .daily-round {
   appearance: none;
-  min-width: 2.6rem;
-  padding: 0.2rem 0.5rem;
+  min-width: 3.4rem;
+  padding: 0.2rem 0.45rem;
   border: 2px solid #000;
   background: #fff;
   color: var(--ink-soft);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
 .daily-round.is-done {
-  background: #000;
+  /* Fill set inline: black (0%) → blue (100%). */
   color: #fff;
 }
 
 .daily-round.is-current {
-  border-color: var(--land);
-  box-shadow: 0 0 0 2px var(--land);
-}
-
-.daily-round.is-done.is-current {
-  background: var(--land);
+  border-color: #ffd400;
+  box-shadow: 0 0 0 1px #ffd400;
 }
 
 .daily-round:not(:disabled) {
@@ -1037,6 +1135,20 @@ a.region-row:hover .region-stat {
   text-align: left;
 }
 
+.daily-breakdown-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.daily-breakdown-type {
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .daily-breakdown-score {
   font-variant-numeric: tabular-nums;
 }
@@ -1056,4 +1168,214 @@ a.region-row:hover .region-stat {
   margin: 0.8rem 0 0;
   font-size: 0.85rem;
   color: var(--ink-soft);
+}
+
+.place-modern {
+  margin: -0.6rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.source-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* Time travel */
+
+.tt-icon {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tt-picker {
+  position: relative;
+  flex: none;
+}
+
+/* Secondary on purpose: findable next to search, but quieter than it. */
+.tt-button {
+  appearance: none;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid #d6d6d6;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.tt-button:hover,
+.tt-button.is-open {
+  border-color: #000;
+  color: var(--ink);
+}
+
+.tt-button:focus-visible,
+.tt-year:focus-visible,
+.tt-exit:focus-visible {
+  outline: 2px solid var(--com);
+  outline-offset: 2px;
+}
+
+.tt-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 20;
+  width: 17.5rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.8rem;
+  border: 2px solid #000;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+  text-align: left;
+  animation: rise 220ms ease both;
+}
+
+.tt-panel-title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-brand);
+  font-size: 1rem;
+}
+
+.tt-panel-note {
+  margin: 0.6rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.tt-years {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.3rem;
+}
+
+.tt-year {
+  display: block;
+  padding: 0.35rem 0;
+  border: 1px solid #d6d6d6;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+/* A preview of where each choice leads: red for the past, blue for today. */
+.tt-year:hover {
+  border-color: #c62828;
+  background: #c62828;
+  color: #fff;
+}
+
+.tt-year[aria-current='true'] {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+.tt-banner {
+  /* Its year picker opens over the page below, which animates in its own layer. */
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.6rem 0.6rem 0.6rem 0.9rem;
+  border: 2px solid var(--land);
+  background: color-mix(in srgb, var(--land) 7%, white);
+}
+
+.tt-banner-text {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.tt-banner-note {
+  color: var(--ink-soft);
+}
+
+.tt-banner-text .tt-icon {
+  color: var(--land);
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.tt-banner-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+/* Open under the banner's right edge, so the panel stays on screen on phones. */
+.tt-banner .tt-picker {
+  position: static;
+}
+
+.tt-banner .tt-button {
+  border-color: color-mix(in srgb, var(--land) 45%, white);
+  color: var(--ink);
+}
+
+.tt-banner .tt-button:hover,
+.tt-banner .tt-button.is-open {
+  border-color: var(--land);
+}
+
+.tt-exit {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.85rem;
+  border: 2px solid #1d5fd1;
+  background: #1d5fd1;
+  color: #fff;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.tt-exit:hover {
+  border-color: #174ea9;
+  background: #174ea9;
+}
+
+@media (max-width: 640px) {
+  .catalog-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .catalog-toolbar .tt-picker {
+    margin-left: auto;
+  }
+
+  .tt-banner-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
