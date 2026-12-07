@@ -1,0 +1,2133 @@
+{
+  "source": "VIIRS Nighttime Lights VNL v2.2 2023 average_masked (Earth Observation Group / Payne Institute; via data-geo)",
+  "answers": {
+    "afghanistan": {
+      "lat": 34.7809,
+      "lon": 67.0639,
+      "mass": 88430,
+      "area_km2": 642073,
+      "sigma_km": 211.67
+    },
+    "continent-africa": {
+      "lat": 18.7292,
+      "lon": 15.367,
+      "mass": 18002616,
+      "area_km2": 29942031,
+      "sigma_km": 2019.39
+    },
+    "us-alabama": {
+      "lat": 32.9767,
+      "lon": -86.7882,
+      "mass": 1024707,
+      "area_km2": 134019,
+      "sigma_km": 117.56
+    },
+    "us-alaska": {
+      "lat": 64.4084,
+      "lon": -149.1364,
+      "mass": 820412,
+      "area_km2": 1518899,
+      "sigma_km": 352.22
+    },
+    "albania": {
+      "lat": 41.143,
+      "lon": 19.8133,
+      "mass": 141613,
+      "area_km2": 28339,
+      "sigma_km": 32.63
+    },
+    "ca-alberta": {
+      "lat": 53.5865,
+      "lon": -113.9409,
+      "mass": 1544062,
+      "area_km2": 661015,
+      "sigma_km": 208.68
+    },
+    "algeria": {
+      "lat": 33.7321,
+      "lon": 4.5893,
+      "mass": 3981827,
+      "area_km2": 2322818,
+      "sigma_km": 312.53
+    },
+    "american-samoa": {
+      "lat": -14.3151,
+      "lon": -170.7198,
+      "mass": 1407,
+      "area_km2": 119,
+      "sigma_km": 3.11
+    },
+    "andorra": {
+      "lat": 42.5213,
+      "lon": 1.5471,
+      "mass": 5217,
+      "area_km2": 441,
+      "sigma_km": 3.18
+    },
+    "angola": {
+      "lat": -10.1023,
+      "lon": 13.999,
+      "mass": 261861,
+      "area_km2": 1249462,
+      "sigma_km": 158.82
+    },
+    "anguilla": {
+      "lat": 18.2187,
+      "lon": -63.0558,
+      "mass": 931,
+      "area_km2": 84,
+      "sigma_km": 1.94
+    },
+    "antigua-and-barbuda": {
+      "lat": 17.1142,
+      "lon": -61.8067,
+      "mass": 5892,
+      "area_km2": 432,
+      "sigma_km": 3.91
+    },
+    "argentina": {
+      "lat": -33.8539,
+      "lon": -62.4428,
+      "mass": 4620375,
+      "area_km2": 2782674,
+      "sigma_km": 371.98
+    },
+    "us-arizona": {
+      "lat": 33.4258,
+      "lon": -111.9526,
+      "mass": 1048180,
+      "area_km2": 295462,
+      "sigma_km": 27.77
+    },
+    "us-arkansas": {
+      "lat": 35.1061,
+      "lon": -92.4531,
+      "mass": 688293,
+      "area_km2": 137680,
+      "sigma_km": 106.23
+    },
+    "armenia": {
+      "lat": 40.2397,
+      "lon": 44.5927,
+      "mass": 84094,
+      "area_km2": 29568,
+      "sigma_km": 16.36
+    },
+    "aruba": {
+      "lat": 12.5227,
+      "lon": -70.0016,
+      "mass": 6524,
+      "area_km2": 158,
+      "sigma_km": 4.2
+    },
+    "continent-asia": {
+      "lat": 37.0309,
+      "lon": 81.006,
+      "mass": 126925501,
+      "area_km2": 43377317,
+      "sigma_km": 2948.6
+    },
+    "australia": {
+      "lat": -32.3964,
+      "lon": 141.227,
+      "mass": 1781690,
+      "area_km2": 7705974,
+      "sigma_km": 911.47
+    },
+    "austria": {
+      "lat": 47.8443,
+      "lon": 14.7766,
+      "mass": 434749,
+      "area_km2": 83896,
+      "sigma_km": 111.25
+    },
+    "azerbaijan": {
+      "lat": 40.3594,
+      "lon": 48.6841,
+      "mass": 370040,
+      "area_km2": 86401,
+      "sigma_km": 98.8
+    },
+    "bahamas": {
+      "lat": 25.2791,
+      "lon": -77.4341,
+      "mass": 29417,
+      "area_km2": 12665,
+      "sigma_km": 28.06
+    },
+    "bahrain": {
+      "lat": 26.1105,
+      "lon": 50.5409,
+      "mass": 181330,
+      "area_km2": 544,
+      "sigma_km": 6.13
+    },
+    "bangladesh": {
+      "lat": 23.8711,
+      "lon": 90.2822,
+      "mass": 341055,
+      "area_km2": 135684,
+      "sigma_km": 83.45
+    },
+    "barbados": {
+      "lat": 13.1507,
+      "lon": -59.5757,
+      "mass": 7451,
+      "area_km2": 387,
+      "sigma_km": 5.68
+    },
+    "belarus": {
+      "lat": 53.7061,
+      "lon": 28.0054,
+      "mass": 517736,
+      "area_km2": 206702,
+      "sigma_km": 119.27
+    },
+    "belgium": {
+      "lat": 50.9228,
+      "lon": 4.3583,
+      "mass": 824406,
+      "area_km2": 30626,
+      "sigma_km": 43.43
+    },
+    "belize": {
+      "lat": 17.5119,
+      "lon": -88.5905,
+      "mass": 17562,
+      "area_km2": 22773,
+      "sigma_km": 50.11
+    },
+    "benin": {
+      "lat": 7.2484,
+      "lon": 2.3112,
+      "mass": 41653,
+      "area_km2": 116533,
+      "sigma_km": 91.16
+    },
+    "bermuda": {
+      "lat": 32.3099,
+      "lon": -64.7576,
+      "mass": 1822,
+      "area_km2": 66,
+      "sigma_km": 2.98
+    },
+    "bhutan": {
+      "lat": 27.2406,
+      "lon": 90.0144,
+      "mass": 14030,
+      "area_km2": 39869,
+      "sigma_km": 49.94
+    },
+    "bolivia": {
+      "lat": -17.7165,
+      "lon": -65.6752,
+      "mass": 455840,
+      "area_km2": 1090253,
+      "sigma_km": 247.68
+    },
+    "bosnia-and-herzegovina": {
+      "lat": 44.2697,
+      "lon": 17.9092,
+      "mass": 227740,
+      "area_km2": 51693,
+      "sigma_km": 69.06
+    },
+    "botswana": {
+      "lat": -23.1499,
+      "lon": 25.8908,
+      "mass": 88970,
+      "area_km2": 580614,
+      "sigma_km": 168.2
+    },
+    "brazil": {
+      "lat": -18.1475,
+      "lon": -46.4511,
+      "mass": 10488538,
+      "area_km2": 8499427,
+      "sigma_km": 618.03
+    },
+    "ca-british-columbia": {
+      "lat": 51.5135,
+      "lon": -122.6832,
+      "mass": 701587,
+      "area_km2": 938532,
+      "sigma_km": 265.9
+    },
+    "british-virgin-islands": {
+      "lat": 18.4331,
+      "lon": -64.5932,
+      "mass": 1123,
+      "area_km2": 135,
+      "sigma_km": 2.51
+    },
+    "brunei": {
+      "lat": 4.8203,
+      "lon": 114.7583,
+      "mass": 47366,
+      "area_km2": 5666,
+      "sigma_km": 21.31
+    },
+    "bulgaria": {
+      "lat": 42.7689,
+      "lon": 25.1387,
+      "mass": 412912,
+      "area_km2": 112422,
+      "sigma_km": 118.01
+    },
+    "burkina-faso": {
+      "lat": 12.1191,
+      "lon": -2.0533,
+      "mass": 61754,
+      "area_km2": 273683,
+      "sigma_km": 67.88
+    },
+    "burundi": {
+      "lat": -3.3091,
+      "lon": 29.5585,
+      "mass": 8644,
+      "area_km2": 27220,
+      "sigma_km": 23.27
+    },
+    "cabo-verde": {
+      "lat": 16.0493,
+      "lon": -24.0009,
+      "mass": 6918,
+      "area_km2": 3587,
+      "sigma_km": 133.89
+    },
+    "us-california": {
+      "lat": 35.4755,
+      "lon": -119.1257,
+      "mass": 3625913,
+      "area_km2": 409768,
+      "sigma_km": 206.34
+    },
+    "cambodia": {
+      "lat": 11.9074,
+      "lon": 104.576,
+      "mass": 89544,
+      "area_km2": 181376,
+      "sigma_km": 55.95
+    },
+    "cameroon": {
+      "lat": 5.1632,
+      "lon": 11.3849,
+      "mass": 63047,
+      "area_km2": 465878,
+      "sigma_km": 155.56
+    },
+    "canada": {
+      "lat": 50.537,
+      "lon": -91.1529,
+      "mass": 6757181,
+      "area_km2": 9484711,
+      "sigma_km": 1294.14
+    },
+    "cayman-islands": {
+      "lat": 19.3215,
+      "lon": -81.3003,
+      "mass": 6334,
+      "area_km2": 303,
+      "sigma_km": 7.42
+    },
+    "central-african-republic": {
+      "lat": 5.0487,
+      "lon": 18.6974,
+      "mass": 3521,
+      "area_km2": 620988,
+      "sigma_km": 76.57
+    },
+    "chad": {
+      "lat": 11.0528,
+      "lon": 16.3168,
+      "mass": 37864,
+      "area_km2": 1270895,
+      "sigma_km": 170.68
+    },
+    "chile": {
+      "lat": -33.9968,
+      "lon": -71.1469,
+      "mass": 1209696,
+      "area_km2": 737439,
+      "sigma_km": 91.28
+    },
+    "china": {
+      "lat": 33.6705,
+      "lon": 113.7952,
+      "mass": 29016321,
+      "area_km2": 9371228,
+      "sigma_km": 677.42
+    },
+    "colombia": {
+      "lat": 6.3125,
+      "lon": -74.6599,
+      "mass": 1148348,
+      "area_km2": 1139418,
+      "sigma_km": 212.85
+    },
+    "us-colorado": {
+      "lat": 39.5557,
+      "lon": -105.0752,
+      "mass": 833575,
+      "area_km2": 269423,
+      "sigma_km": 38.49
+    },
+    "comoros": {
+      "lat": -11.803,
+      "lon": 43.5171,
+      "mass": 758,
+      "area_km2": 1584,
+      "sigma_km": 30.77
+    },
+    "congo": {
+      "lat": -4.5627,
+      "lon": 12.5351,
+      "mass": 148986,
+      "area_km2": 346861,
+      "sigma_km": 64.99
+    },
+    "us-connecticut": {
+      "lat": 41.5256,
+      "lon": -72.8114,
+      "mass": 282241,
+      "area_km2": 12910,
+      "sigma_km": 29.96
+    },
+    "cook-islands": {
+      "lat": -21.2103,
+      "lon": -159.7899,
+      "mass": 182,
+      "area_km2": 62,
+      "sigma_km": 1.92
+    },
+    "costa-rica": {
+      "lat": 9.9585,
+      "lon": -84.1904,
+      "mass": 182172,
+      "area_km2": 51514,
+      "sigma_km": 25.06
+    },
+    "croatia": {
+      "lat": 45.1635,
+      "lon": 16.2201,
+      "mass": 372362,
+      "area_km2": 54415,
+      "sigma_km": 97.18
+    },
+    "cuba": {
+      "lat": 22.0988,
+      "lon": -79.8996,
+      "mass": 191054,
+      "area_km2": 109279,
+      "sigma_km": 235.08
+    },
+    "curacao": {
+      "lat": 12.1453,
+      "lon": -68.9224,
+      "mass": 12318,
+      "area_km2": 429,
+      "sigma_km": 4.01
+    },
+    "cyprus": {
+      "lat": 34.8989,
+      "lon": 33.1945,
+      "mass": 79066,
+      "area_km2": 5712,
+      "sigma_km": 28.68
+    },
+    "czechia": {
+      "lat": 49.8405,
+      "lon": 15.4375,
+      "mass": 732155,
+      "area_km2": 78487,
+      "sigma_km": 96.01
+    },
+    "cote-d-ivoire": {
+      "lat": 7.0572,
+      "lon": -5.2265,
+      "mass": 361764,
+      "area_km2": 322297,
+      "sigma_km": 201.62
+    },
+    "us-delaware": {
+      "lat": 39.2791,
+      "lon": -75.5318,
+      "mass": 154119,
+      "area_km2": 5264,
+      "sigma_km": 44.35
+    },
+    "democratic-republic-of-the-congo": {
+      "lat": -7.7623,
+      "lon": 22.0297,
+      "mass": 112361,
+      "area_km2": 2334672,
+      "sigma_km": 735.29
+    },
+    "denmark": {
+      "lat": 55.8958,
+      "lon": 10.6594,
+      "mass": 326271,
+      "area_km2": 42410,
+      "sigma_km": 91.29
+    },
+    "djibouti": {
+      "lat": 11.5155,
+      "lon": 43.02,
+      "mass": 8497,
+      "area_km2": 21693,
+      "sigma_km": 11.81
+    },
+    "dominica": {
+      "lat": 15.3972,
+      "lon": -61.3876,
+      "mass": 1277,
+      "area_km2": 688,
+      "sigma_km": 10.35
+    },
+    "dominican-republic": {
+      "lat": 18.8568,
+      "lon": -70.1495,
+      "mass": 356520,
+      "area_km2": 48593,
+      "sigma_km": 55.97
+    },
+    "ecuador": {
+      "lat": -1.2631,
+      "lon": -78.8331,
+      "mass": 888500,
+      "area_km2": 255665,
+      "sigma_km": 151.26
+    },
+    "egypt": {
+      "lat": 29.537,
+      "lon": 31.1155,
+      "mass": 3423713,
+      "area_km2": 1004094,
+      "sigma_km": 117.89
+    },
+    "el-salvador": {
+      "lat": 13.714,
+      "lon": -89.0855,
+      "mass": 75214,
+      "area_km2": 20401,
+      "sigma_km": 27.39
+    },
+    "uk-england": {
+      "lat": 52.5614,
+      "lon": -1.1899,
+      "mass": 2423765,
+      "area_km2": 129318,
+      "sigma_km": 122.76
+    },
+    "equatorial-guinea": {
+      "lat": 2.498,
+      "lon": 9.6993,
+      "mass": 15588,
+      "area_km2": 26664,
+      "sigma_km": 137.15
+    },
+    "eritrea": {
+      "lat": 15.4444,
+      "lon": 38.4097,
+      "mass": 3073,
+      "area_km2": 123677,
+      "sigma_km": 60.2
+    },
+    "estonia": {
+      "lat": 58.9141,
+      "lon": 25.7158,
+      "mass": 224804,
+      "area_km2": 45451,
+      "sigma_km": 79.64
+    },
+    "eswatini": {
+      "lat": -26.4577,
+      "lon": 31.4101,
+      "mass": 31357,
+      "area_km2": 17008,
+      "sigma_km": 23.69
+    },
+    "ethiopia": {
+      "lat": 9.0825,
+      "lon": 38.8623,
+      "mass": 109046,
+      "area_km2": 1131765,
+      "sigma_km": 31.1
+    },
+    "continent-europe": {
+      "lat": 52.6087,
+      "lon": 19.4609,
+      "mass": 60668600,
+      "area_km2": 9900244,
+      "sigma_km": 1109.08
+    },
+    "falkland-islands": {
+      "lat": -51.8064,
+      "lon": -58.4619,
+      "mass": 806,
+      "area_km2": 11389,
+      "sigma_km": 2.54
+    },
+    "faroe-islands": {
+      "lat": 62.0559,
+      "lon": -6.8295,
+      "mass": 9438,
+      "area_km2": 1037,
+      "sigma_km": 9.51
+    },
+    "fiji": {
+      "lat": -17.7387,
+      "lon": 178.0424,
+      "mass": 10215,
+      "area_km2": 18401,
+      "sigma_km": 60.24
+    },
+    "finland": {
+      "lat": 62.4566,
+      "lon": 24.3696,
+      "mass": 2844507,
+      "area_km2": 330484,
+      "sigma_km": 162.31
+    },
+    "us-florida": {
+      "lat": 27.8852,
+      "lon": -81.6834,
+      "mass": 2967226,
+      "area_km2": 151810,
+      "sigma_km": 117.09
+    },
+    "france": {
+      "lat": 46.6424,
+      "lon": 2.7004,
+      "mass": 3184158,
+      "area_km2": 635062,
+      "sigma_km": 276.42
+    },
+    "french-polynesia": {
+      "lat": -17.3854,
+      "lon": -149.1223,
+      "mass": 3240,
+      "area_km2": 2618,
+      "sigma_km": 49.82
+    },
+    "gabon": {
+      "lat": -1.1227,
+      "lon": 9.9637,
+      "mass": 55499,
+      "area_km2": 260717,
+      "sigma_km": 75.69
+    },
+    "gambia": {
+      "lat": 13.3763,
+      "lon": -16.4578,
+      "mass": 10250,
+      "area_km2": 10322,
+      "sigma_km": 24.41
+    },
+    "us-georgia": {
+      "lat": 33.2746,
+      "lon": -83.7787,
+      "mass": 1662720,
+      "area_km2": 152696,
+      "sigma_km": 90.66
+    },
+    "georgia": {
+      "lat": 42.0304,
+      "lon": 43.6024,
+      "mass": 227272,
+      "area_km2": 69303,
+      "sigma_km": 103.55
+    },
+    "germany": {
+      "lat": 50.9331,
+      "lon": 9.8067,
+      "mass": 3330072,
+      "area_km2": 356161,
+      "sigma_km": 199.25
+    },
+    "ghana": {
+      "lat": 6.5555,
+      "lon": -0.8438,
+      "mass": 600818,
+      "area_km2": 239593,
+      "sigma_km": 120.86
+    },
+    "greece": {
+      "lat": 38.8476,
+      "lon": 23.2278,
+      "mass": 1032695,
+      "area_km2": 130177,
+      "sigma_km": 129.25
+    },
+    "greenland": {
+      "lat": 65.021,
+      "lon": -43.9465,
+      "mass": 7132,
+      "area_km2": 1302133,
+      "sigma_km": 458.54
+    },
+    "grenada": {
+      "lat": 12.0771,
+      "lon": -61.706,
+      "mass": 1648,
+      "area_km2": 288,
+      "sigma_km": 5.87
+    },
+    "guam": {
+      "lat": 13.4846,
+      "lon": 144.7937,
+      "mass": 9876,
+      "area_km2": 482,
+      "sigma_km": 4.3
+    },
+    "guatemala": {
+      "lat": 14.8873,
+      "lon": -90.6867,
+      "mass": 216256,
+      "area_km2": 108476,
+      "sigma_km": 47.57
+    },
+    "guernsey": {
+      "lat": 49.4648,
+      "lon": -2.5513,
+      "mass": 494,
+      "area_km2": 49,
+      "sigma_km": 1.62
+    },
+    "guinea": {
+      "lat": 10.0938,
+      "lon": -12.8583,
+      "mass": 36672,
+      "area_km2": 244946,
+      "sigma_km": 93.02
+    },
+    "guinea-bissau": {
+      "lat": 11.9009,
+      "lon": -15.575,
+      "mass": 2178,
+      "area_km2": 32037,
+      "sigma_km": 5.91
+    },
+    "guyana": {
+      "lat": 6.5753,
+      "lon": -58.1986,
+      "mass": 29451,
+      "area_km2": 211932,
+      "sigma_km": 25.7
+    },
+    "haiti": {
+      "lat": 18.7583,
+      "lon": -72.3321,
+      "mass": 7438,
+      "area_km2": 26818,
+      "sigma_km": 23.98
+    },
+    "us-hawaii": {
+      "lat": 21.1587,
+      "lon": -157.5718,
+      "mass": 55510,
+      "area_km2": 16741,
+      "sigma_km": 43.94
+    },
+    "honduras": {
+      "lat": 14.8056,
+      "lon": -87.4971,
+      "mass": 158555,
+      "area_km2": 113532,
+      "sigma_km": 89.99
+    },
+    "hong-kong": {
+      "lat": 22.4085,
+      "lon": 114.114,
+      "mass": 85124,
+      "area_km2": 1029,
+      "sigma_km": 11.54
+    },
+    "hungary": {
+      "lat": 47.3021,
+      "lon": 19.2946,
+      "mass": 549062,
+      "area_km2": 92967,
+      "sigma_km": 70.72
+    },
+    "iceland": {
+      "lat": 64.5698,
+      "lon": -20.2271,
+      "mass": 212898,
+      "area_km2": 101164,
+      "sigma_km": 91.62
+    },
+    "us-idaho": {
+      "lat": 44.1139,
+      "lon": -115.091,
+      "mass": 308712,
+      "area_km2": 216029,
+      "sigma_km": 139.75
+    },
+    "us-illinois": {
+      "lat": 41.0675,
+      "lon": -88.5353,
+      "mass": 2102973,
+      "area_km2": 145714,
+      "sigma_km": 106.15
+    },
+    "india": {
+      "lat": 22.4613,
+      "lon": 78.8337,
+      "mass": 16228290,
+      "area_km2": 3155813,
+      "sigma_km": 636.81
+    },
+    "us-indiana": {
+      "lat": 40.1673,
+      "lon": -86.2684,
+      "mass": 1312691,
+      "area_km2": 93666,
+      "sigma_km": 81.23
+    },
+    "indonesia": {
+      "lat": -4.6671,
+      "lon": 109.9341,
+      "mass": 2684490,
+      "area_km2": 1872364,
+      "sigma_km": 411.41
+    },
+    "us-iowa": {
+      "lat": 42.0067,
+      "lon": -93.2521,
+      "mass": 765134,
+      "area_km2": 145538,
+      "sigma_km": 112.37
+    },
+    "iran": {
+      "lat": 32.3917,
+      "lon": 51.1475,
+      "mass": 10166661,
+      "area_km2": 1622846,
+      "sigma_km": 315.93
+    },
+    "iraq": {
+      "lat": 32.7355,
+      "lon": 45.7296,
+      "mass": 7748238,
+      "area_km2": 437454,
+      "sigma_km": 206.45
+    },
+    "ireland": {
+      "lat": 53.1393,
+      "lon": -7.4005,
+      "mass": 381925,
+      "area_km2": 68701,
+      "sigma_km": 80.61
+    },
+    "isle-of-man": {
+      "lat": 54.1624,
+      "lon": -4.5226,
+      "mass": 2018,
+      "area_km2": 562,
+      "sigma_km": 3.13
+    },
+    "israel": {
+      "lat": 32.0608,
+      "lon": 34.967,
+      "mass": 940138,
+      "area_km2": 22285,
+      "sigma_km": 40.74
+    },
+    "italy": {
+      "lat": 43.0302,
+      "lon": 12.241,
+      "mass": 5683838,
+      "area_km2": 300272,
+      "sigma_km": 284.85
+    },
+    "jamaica": {
+      "lat": 18.1294,
+      "lon": -77.257,
+      "mass": 79303,
+      "area_km2": 10934,
+      "sigma_km": 39.59
+    },
+    "japan": {
+      "lat": 36.0713,
+      "lon": 137.411,
+      "mass": 3112276,
+      "area_km2": 370070,
+      "sigma_km": 214.61
+    },
+    "jersey": {
+      "lat": 49.2012,
+      "lon": -2.1219,
+      "mass": 1762,
+      "area_km2": 127,
+      "sigma_km": 2.2
+    },
+    "jordan": {
+      "lat": 31.7852,
+      "lon": 35.8934,
+      "mass": 690054,
+      "area_km2": 88857,
+      "sigma_km": 39.31
+    },
+    "us-kansas": {
+      "lat": 38.4758,
+      "lon": -96.6886,
+      "mass": 597677,
+      "area_km2": 213043,
+      "sigma_km": 125.6
+    },
+    "kazakhstan": {
+      "lat": 48.6799,
+      "lon": 67.0517,
+      "mass": 1852091,
+      "area_km2": 2712774,
+      "sigma_km": 690.98
+    },
+    "us-kentucky": {
+      "lat": 37.8054,
+      "lon": -85.3801,
+      "mass": 873141,
+      "area_km2": 104600,
+      "sigma_km": 87.25
+    },
+    "kenya": {
+      "lat": -0.9967,
+      "lon": 36.7291,
+      "mass": 263390,
+      "area_km2": 594843,
+      "sigma_km": 55.85
+    },
+    "kiribati": {
+      "lat": 1.3653,
+      "lon": 175.434,
+      "mass": 114,
+      "area_km2": 944,
+      "sigma_km": 257.14
+    },
+    "kosovo": {
+      "lat": 42.5463,
+      "lon": 20.9283,
+      "mass": 109281,
+      "area_km2": 10913,
+      "sigma_km": 26.96
+    },
+    "kuwait": {
+      "lat": 29.1884,
+      "lon": 47.9173,
+      "mass": 924341,
+      "area_km2": 17332,
+      "sigma_km": 20.88
+    },
+    "kyrgyzstan": {
+      "lat": 41.8481,
+      "lon": 73.8746,
+      "mass": 230179,
+      "area_km2": 198663,
+      "sigma_km": 132.24
+    },
+    "laos": {
+      "lat": 17.9536,
+      "lon": 103.4774,
+      "mass": 79398,
+      "area_km2": 228924,
+      "sigma_km": 110.11
+    },
+    "latvia": {
+      "lat": 56.8914,
+      "lon": 24.3535,
+      "mass": 173159,
+      "area_km2": 64249,
+      "sigma_km": 24.89
+    },
+    "lebanon": {
+      "lat": 33.8317,
+      "lon": 35.6939,
+      "mass": 111365,
+      "area_km2": 10006,
+      "sigma_km": 23.72
+    },
+    "lesotho": {
+      "lat": -29.3057,
+      "lon": 27.7831,
+      "mass": 14160,
+      "area_km2": 30019,
+      "sigma_km": 27.97
+    },
+    "liberia": {
+      "lat": 6.4208,
+      "lon": -10.3858,
+      "mass": 8153,
+      "area_km2": 95655,
+      "sigma_km": 37.97
+    },
+    "libya": {
+      "lat": 30.4198,
+      "lon": 17.857,
+      "mass": 2132419,
+      "area_km2": 1626172,
+      "sigma_km": 343.67
+    },
+    "liechtenstein": {
+      "lat": 47.1559,
+      "lon": 9.5182,
+      "mass": 1760,
+      "area_km2": 138,
+      "sigma_km": 3.47
+    },
+    "lithuania": {
+      "lat": 55.1616,
+      "lon": 23.884,
+      "mass": 202945,
+      "area_km2": 64520,
+      "sigma_km": 84.32
+    },
+    "us-louisiana": {
+      "lat": 30.6228,
+      "lon": -91.5801,
+      "mass": 1175393,
+      "area_km2": 123013,
+      "sigma_km": 111.88
+    },
+    "luxembourg": {
+      "lat": 49.6372,
+      "lon": 6.0909,
+      "mass": 57623,
+      "area_km2": 2613,
+      "sigma_km": 12.22
+    },
+    "macao": {
+      "lat": 22.2264,
+      "lon": 113.5135,
+      "mass": 3916,
+      "area_km2": 22,
+      "sigma_km": 1.52
+    },
+    "madagascar": {
+      "lat": -18.7447,
+      "lon": 47.6369,
+      "mass": 20037,
+      "area_km2": 594620,
+      "sigma_km": 71.44
+    },
+    "us-maine": {
+      "lat": 44.4569,
+      "lon": -69.6281,
+      "mass": 155814,
+      "area_km2": 85509,
+      "sigma_km": 76.28
+    },
+    "malawi": {
+      "lat": -14.3837,
+      "lon": 34.3943,
+      "mass": 37142,
+      "area_km2": 119764,
+      "sigma_km": 94.27
+    },
+    "malaysia": {
+      "lat": 3.5287,
+      "lon": 103.0449,
+      "mass": 1507853,
+      "area_km2": 327633,
+      "sigma_km": 171.54
+    },
+    "maldives": {
+      "lat": 4.1792,
+      "lon": 73.5011,
+      "mass": 1296,
+      "area_km2": 67,
+      "sigma_km": 1.26
+    },
+    "mali": {
+      "lat": 12.9031,
+      "lon": -7.7084,
+      "mass": 70334,
+      "area_km2": 1258206,
+      "sigma_km": 47.17
+    },
+    "malta": {
+      "lat": 35.8988,
+      "lon": 14.4541,
+      "mass": 27461,
+      "area_km2": 276,
+      "sigma_km": 4.56
+    },
+    "ca-manitoba": {
+      "lat": 50.5273,
+      "lon": -97.8361,
+      "mass": 339075,
+      "area_km2": 649507,
+      "sigma_km": 88.81
+    },
+    "marshall-islands": {
+      "lat": 7.0629,
+      "lon": 171.287,
+      "mass": 153,
+      "area_km2": 235,
+      "sigma_km": 8.72
+    },
+    "us-maryland": {
+      "lat": 39.1455,
+      "lon": -76.7695,
+      "mass": 767608,
+      "area_km2": 26958,
+      "sigma_km": 27.71
+    },
+    "us-massachusetts": {
+      "lat": 42.2588,
+      "lon": -71.3896,
+      "mass": 514162,
+      "area_km2": 21253,
+      "sigma_km": 33.9
+    },
+    "mauritania": {
+      "lat": 18.5879,
+      "lon": -15.403,
+      "mass": 43714,
+      "area_km2": 1038201,
+      "sigma_km": 82.12
+    },
+    "mauritius": {
+      "lat": -20.2191,
+      "lon": 57.5446,
+      "mass": 26422,
+      "area_km2": 1879,
+      "sigma_km": 9.61
+    },
+    "mexico": {
+      "lat": 21.9508,
+      "lon": -99.947,
+      "mass": 6546132,
+      "area_km2": 1962323,
+      "sigma_km": 377.33
+    },
+    "us-michigan": {
+      "lat": 42.8927,
+      "lon": -84.2093,
+      "mass": 1453220,
+      "area_km2": 150908,
+      "sigma_km": 96.18
+    },
+    "micronesia": {
+      "lat": 8.0697,
+      "lon": 149.9769,
+      "mass": 438,
+      "area_km2": 523,
+      "sigma_km": 915.85
+    },
+    "us-minnesota": {
+      "lat": 45.2712,
+      "lon": -93.7598,
+      "mass": 1013177,
+      "area_km2": 217994,
+      "sigma_km": 63.6
+    },
+    "us-mississippi": {
+      "lat": 32.7122,
+      "lon": -89.5703,
+      "mass": 698144,
+      "area_km2": 123647,
+      "sigma_km": 128.03
+    },
+    "us-missouri": {
+      "lat": 38.4178,
+      "lon": -92.4025,
+      "mass": 1154116,
+      "area_km2": 180437,
+      "sigma_km": 170.86
+    },
+    "moldova": {
+      "lat": 47.0984,
+      "lon": 28.7247,
+      "mass": 79105,
+      "area_km2": 33116,
+      "sigma_km": 26.86
+    },
+    "monaco": {
+      "lat": 43.7483,
+      "lon": 7.4122,
+      "mass": 738,
+      "area_km2": 12,
+      "sigma_km": 1.23
+    },
+    "mongolia": {
+      "lat": 47.5033,
+      "lon": 106.0976,
+      "mass": 176421,
+      "area_km2": 1560429,
+      "sigma_km": 81.71
+    },
+    "us-montana": {
+      "lat": 46.7715,
+      "lon": -110.3606,
+      "mass": 230186,
+      "area_km2": 379704,
+      "sigma_km": 179.76
+    },
+    "montenegro": {
+      "lat": 42.494,
+      "lon": 19.1531,
+      "mass": 60408,
+      "area_km2": 13662,
+      "sigma_km": 29.85
+    },
+    "montserrat": {
+      "lat": 16.7812,
+      "lon": -62.1947,
+      "mass": 72,
+      "area_km2": 81,
+      "sigma_km": 1.22
+    },
+    "morocco": {
+      "lat": 33.3196,
+      "lon": -6.6064,
+      "mass": 1235223,
+      "area_km2": 582349,
+      "sigma_km": 135.52
+    },
+    "mozambique": {
+      "lat": -21.8117,
+      "lon": 34.2792,
+      "mass": 153615,
+      "area_km2": 790617,
+      "sigma_km": 482.17
+    },
+    "myanmar": {
+      "lat": 19.813,
+      "lon": 96.383,
+      "mass": 250127,
+      "area_km2": 662745,
+      "sigma_km": 241.8
+    },
+    "namibia": {
+      "lat": -21.2023,
+      "lon": 16.6474,
+      "mass": 75110,
+      "area_km2": 824714,
+      "sigma_km": 227.47
+    },
+    "nauru": {
+      "lat": -0.527,
+      "lon": 166.9295,
+      "mass": 476,
+      "area_km2": 28,
+      "sigma_km": 1.64
+    },
+    "us-nebraska": {
+      "lat": 41.2172,
+      "lon": -97.4476,
+      "mass": 487038,
+      "area_km2": 200033,
+      "sigma_km": 106.06
+    },
+    "nepal": {
+      "lat": 27.3772,
+      "lon": 84.9534,
+      "mass": 148120,
+      "area_km2": 147193,
+      "sigma_km": 76.75
+    },
+    "netherlands": {
+      "lat": 52.0293,
+      "lon": 4.9195,
+      "mass": 1271931,
+      "area_km2": 37125,
+      "sigma_km": 44.03
+    },
+    "us-nevada": {
+      "lat": 36.9353,
+      "lon": -115.904,
+      "mass": 667910,
+      "area_km2": 286118,
+      "sigma_km": 111.5
+    },
+    "ca-new-brunswick": {
+      "lat": 46.4571,
+      "lon": -65.9317,
+      "mass": 142738,
+      "area_km2": 72424,
+      "sigma_km": 97.56
+    },
+    "new-caledonia": {
+      "lat": -21.6405,
+      "lon": 165.8153,
+      "mass": 13807,
+      "area_km2": 18651,
+      "sigma_km": 94.09
+    },
+    "us-new-hampshire": {
+      "lat": 43.1822,
+      "lon": -71.4091,
+      "mass": 125922,
+      "area_km2": 23996,
+      "sigma_km": 38.86
+    },
+    "us-new-jersey": {
+      "lat": 40.3574,
+      "lon": -74.4792,
+      "mass": 978318,
+      "area_km2": 20129,
+      "sigma_km": 46.5
+    },
+    "us-new-mexico": {
+      "lat": 33.7386,
+      "lon": -105.3074,
+      "mass": 599894,
+      "area_km2": 314860,
+      "sigma_km": 200.27
+    },
+    "us-new-york": {
+      "lat": 41.9716,
+      "lon": -75.0922,
+      "mass": 1383217,
+      "area_km2": 126969,
+      "sigma_km": 167.21
+    },
+    "new-zealand": {
+      "lat": -40.0989,
+      "lon": 174.1992,
+      "mass": 241619,
+      "area_km2": 266820,
+      "sigma_km": 312.27
+    },
+    "ca-newfoundland-and-labrador": {
+      "lat": 49.2659,
+      "lon": -55.7947,
+      "mass": 110506,
+      "area_km2": 394474,
+      "sigma_km": 251.1
+    },
+    "nicaragua": {
+      "lat": 12.3854,
+      "lon": -86.1298,
+      "mass": 69666,
+      "area_km2": 129229,
+      "sigma_km": 44.28
+    },
+    "niger": {
+      "lat": 14.4497,
+      "lon": 5.7963,
+      "mass": 45105,
+      "area_km2": 1185119,
+      "sigma_km": 404.02
+    },
+    "nigeria": {
+      "lat": 6.8044,
+      "lon": 6.3149,
+      "mass": 806176,
+      "area_km2": 911485,
+      "sigma_km": 168.49
+    },
+    "niue": {
+      "lat": -19.0725,
+      "lon": -169.9173,
+      "mass": 50,
+      "area_km2": 197,
+      "sigma_km": 1.66
+    },
+    "norfolk-island": {
+      "lat": -29.0347,
+      "lon": 167.9523,
+      "mass": 7,
+      "area_km2": 41,
+      "sigma_km": 0.65
+    },
+    "continent-north-america": {
+      "lat": 37.3577,
+      "lon": -93.0521,
+      "mass": 66130768,
+      "area_km2": 22914826,
+      "sigma_km": 1045.34
+    },
+    "us-north-carolina": {
+      "lat": 35.5315,
+      "lon": -79.5135,
+      "mass": 1607890,
+      "area_km2": 129242,
+      "sigma_km": 99.04
+    },
+    "us-north-dakota": {
+      "lat": 47.7686,
+      "lon": -101.7147,
+      "mass": 716244,
+      "area_km2": 182559,
+      "sigma_km": 107.79
+    },
+    "north-korea": {
+      "lat": 39.6921,
+      "lon": 126.6795,
+      "mass": 32776,
+      "area_km2": 122495,
+      "sigma_km": 109.23
+    },
+    "north-macedonia": {
+      "lat": 41.7015,
+      "lon": 21.5638,
+      "mass": 87023,
+      "area_km2": 25366,
+      "sigma_km": 42.69
+    },
+    "northern-cyprus": {
+      "lat": 35.2215,
+      "lon": 33.4996,
+      "mass": 34869,
+      "area_km2": 3470,
+      "sigma_km": 16.14
+    },
+    "uk-northern-ireland": {
+      "lat": 54.6239,
+      "lon": -6.3762,
+      "mass": 126725,
+      "area_km2": 14111,
+      "sigma_km": 30.21
+    },
+    "northern-mariana-islands": {
+      "lat": 15.1175,
+      "lon": 145.7005,
+      "mass": 3190,
+      "area_km2": 395,
+      "sigma_km": 6.01
+    },
+    "ca-northwest-territories": {
+      "lat": 64.4179,
+      "lon": -118.1136,
+      "mass": 41921,
+      "area_km2": 1291007,
+      "sigma_km": 360.45
+    },
+    "norway": {
+      "lat": 62.5369,
+      "lon": 11.0314,
+      "mass": 1853896,
+      "area_km2": 322852,
+      "sigma_km": 292.44
+    },
+    "ca-nova-scotia": {
+      "lat": 45.0788,
+      "lon": -63.3085,
+      "mass": 118900,
+      "area_km2": 54130,
+      "sigma_km": 54.2
+    },
+    "ca-nunavut": {
+      "lat": 68.4609,
+      "lon": -83.1783,
+      "mass": 28337,
+      "area_km2": 1712089,
+      "sigma_km": 610.52
+    },
+    "continent-oceania": {
+      "lat": -31.6057,
+      "lon": 146.4706,
+      "mass": 2193987,
+      "area_km2": 8948636,
+      "sigma_km": 752.96
+    },
+    "us-ohio": {
+      "lat": 40.4771,
+      "lon": -82.8009,
+      "mass": 1958711,
+      "area_km2": 106934,
+      "sigma_km": 122.67
+    },
+    "us-oklahoma": {
+      "lat": 35.5722,
+      "lon": -96.9413,
+      "mass": 997563,
+      "area_km2": 180930,
+      "sigma_km": 90.04
+    },
+    "oman": {
+      "lat": 22.044,
+      "lon": 56.7791,
+      "mass": 1090069,
+      "area_km2": 312045,
+      "sigma_km": 212.36
+    },
+    "ca-ontario": {
+      "lat": 44.0491,
+      "lon": -80.0267,
+      "mass": 1894818,
+      "area_km2": 1074064,
+      "sigma_km": 75.61
+    },
+    "us-oregon": {
+      "lat": 44.7878,
+      "lon": -122.4001,
+      "mass": 453185,
+      "area_km2": 250879,
+      "sigma_km": 84.01
+    },
+    "pakistan": {
+      "lat": 30.2847,
+      "lon": 71.3655,
+      "mass": 1475645,
+      "area_km2": 873759,
+      "sigma_km": 311.15
+    },
+    "palau": {
+      "lat": 7.4656,
+      "lon": 134.5708,
+      "mass": 158,
+      "area_km2": 343,
+      "sigma_km": 9.19
+    },
+    "palestine": {
+      "lat": 31.9055,
+      "lon": 35.1235,
+      "mass": 344204,
+      "area_km2": 6333,
+      "sigma_km": 24.27
+    },
+    "panama": {
+      "lat": 8.7648,
+      "lon": -80.1975,
+      "mass": 158917,
+      "area_km2": 74231,
+      "sigma_km": 77.21
+    },
+    "papua-new-guinea": {
+      "lat": -7.2606,
+      "lon": 146.3493,
+      "mass": 44767,
+      "area_km2": 464166,
+      "sigma_km": 259.21
+    },
+    "paraguay": {
+      "lat": -25.29,
+      "lon": -56.6304,
+      "mass": 603670,
+      "area_km2": 400905,
+      "sigma_km": 92.46
+    },
+    "us-pennsylvania": {
+      "lat": 40.4778,
+      "lon": -77.2064,
+      "mass": 1462055,
+      "area_km2": 117122,
+      "sigma_km": 149.28
+    },
+    "peru": {
+      "lat": -11.3457,
+      "lon": -76.0212,
+      "mass": 892658,
+      "area_km2": 1296245,
+      "sigma_km": 174.43
+    },
+    "philippines": {
+      "lat": 13.0155,
+      "lon": 122.0917,
+      "mass": 513382,
+      "area_km2": 290316,
+      "sigma_km": 218.18
+    },
+    "poland": {
+      "lat": 51.8892,
+      "lon": 18.9854,
+      "mass": 2876951,
+      "area_km2": 312558,
+      "sigma_km": 166.23
+    },
+    "portugal": {
+      "lat": 39.7883,
+      "lon": -8.7068,
+      "mass": 1073367,
+      "area_km2": 90765,
+      "sigma_km": 122.89
+    },
+    "ca-prince-edward-island": {
+      "lat": 46.3839,
+      "lon": -63.3383,
+      "mass": 19553,
+      "area_km2": 5681,
+      "sigma_km": 22.07
+    },
+    "puerto-rico": {
+      "lat": 18.2827,
+      "lon": -66.3453,
+      "mass": 203340,
+      "area_km2": 8934,
+      "sigma_km": 32.95
+    },
+    "qatar": {
+      "lat": 25.3489,
+      "lon": 51.3908,
+      "mass": 1038895,
+      "area_km2": 11075,
+      "sigma_km": 15.89
+    },
+    "ca-quebec": {
+      "lat": 46.6947,
+      "lon": -72.7318,
+      "mass": 1381205,
+      "area_km2": 1502783,
+      "sigma_km": 141.2
+    },
+    "us-rhode-island": {
+      "lat": 41.751,
+      "lon": -71.4518,
+      "mass": 86111,
+      "area_km2": 2851,
+      "sigma_km": 10.2
+    },
+    "romania": {
+      "lat": 45.6881,
+      "lon": 25.1348,
+      "mass": 1080273,
+      "area_km2": 235758,
+      "sigma_km": 160.78
+    },
+    "russia": {
+      "lat": 60.6664,
+      "lon": 62.3834,
+      "mass": 35966446,
+      "area_km2": 16661270,
+      "sigma_km": 1253.47
+    },
+    "rwanda": {
+      "lat": -1.9872,
+      "lon": 29.9806,
+      "mass": 41995,
+      "area_km2": 25376,
+      "sigma_km": 18.26
+    },
+    "saint-barthelemy": {
+      "lat": 17.9014,
+      "lon": -62.8398,
+      "mass": 376,
+      "area_km2": 25,
+      "sigma_km": 1.13
+    },
+    "saint-helena": {
+      "lat": -9.7072,
+      "lon": -12.5354,
+      "mass": 114,
+      "area_km2": 188,
+      "sigma_km": 282.45
+    },
+    "saint-kitts-and-nevis": {
+      "lat": 17.2774,
+      "lon": -62.6972,
+      "mass": 2943,
+      "area_km2": 234,
+      "sigma_km": 3.97
+    },
+    "saint-lucia": {
+      "lat": 13.9153,
+      "lon": -60.9706,
+      "mass": 4666,
+      "area_km2": 552,
+      "sigma_km": 10.44
+    },
+    "saint-martin": {
+      "lat": 18.0866,
+      "lon": -63.058,
+      "mass": 1102,
+      "area_km2": 50,
+      "sigma_km": 2.34
+    },
+    "saint-pierre-and-miquelon": {
+      "lat": 46.7939,
+      "lon": -56.1884,
+      "mass": 463,
+      "area_km2": 206,
+      "sigma_km": 2.14
+    },
+    "saint-vincent-and-the-grenadines": {
+      "lat": 13.1542,
+      "lon": -61.2191,
+      "mass": 815,
+      "area_km2": 313,
+      "sigma_km": 5.12
+    },
+    "samoa": {
+      "lat": -13.8384,
+      "lon": -171.8919,
+      "mass": 1647,
+      "area_km2": 2707,
+      "sigma_km": 11.79
+    },
+    "san-marino": {
+      "lat": 43.9471,
+      "lon": 12.4644,
+      "mass": 4253,
+      "area_km2": 70,
+      "sigma_km": 2.47
+    },
+    "ca-saskatchewan": {
+      "lat": 51.5665,
+      "lon": -105.4222,
+      "mass": 381209,
+      "area_km2": 647921,
+      "sigma_km": 139.76
+    },
+    "saudi-arabia": {
+      "lat": 23.8396,
+      "lon": 43.8662,
+      "mass": 9237712,
+      "area_km2": 1925872,
+      "sigma_km": 458.07
+    },
+    "uk-scotland": {
+      "lat": 56.2465,
+      "lon": -3.6687,
+      "mass": 370777,
+      "area_km2": 75678,
+      "sigma_km": 53.2
+    },
+    "senegal": {
+      "lat": 14.6451,
+      "lon": -16.3424,
+      "mass": 127473,
+      "area_km2": 197304,
+      "sigma_km": 72.07
+    },
+    "serbia": {
+      "lat": 44.4638,
+      "lon": 20.5886,
+      "mass": 635397,
+      "area_km2": 77484,
+      "sigma_km": 59.51
+    },
+    "seychelles": {
+      "lat": -4.6443,
+      "lon": 55.4733,
+      "mass": 1650,
+      "area_km2": 172,
+      "sigma_km": 3.16
+    },
+    "sierra-leone": {
+      "lat": 8.3937,
+      "lon": -12.5166,
+      "mass": 5803,
+      "area_km2": 71871,
+      "sigma_km": 76.39
+    },
+    "singapore": {
+      "lat": 1.3483,
+      "lon": 103.8297,
+      "mass": 109364,
+      "area_km2": 484,
+      "sigma_km": 7.74
+    },
+    "sint-maarten": {
+      "lat": 18.0478,
+      "lon": -63.0567,
+      "mass": 2253,
+      "area_km2": 42,
+      "sigma_km": 2.14
+    },
+    "slovakia": {
+      "lat": 48.5747,
+      "lon": 18.7159,
+      "mass": 259013,
+      "area_km2": 48339,
+      "sigma_km": 80.19
+    },
+    "slovenia": {
+      "lat": 46.1185,
+      "lon": 14.8328,
+      "mass": 115963,
+      "area_km2": 20198,
+      "sigma_km": 44.92
+    },
+    "solomon-islands": {
+      "lat": -9.4535,
+      "lon": 160.0292,
+      "mass": 1221,
+      "area_km2": 25736,
+      "sigma_km": 6.46
+    },
+    "somalia": {
+      "lat": 4.8963,
+      "lon": 46.332,
+      "mass": 10416,
+      "area_km2": 473674,
+      "sigma_km": 335.32
+    },
+    "somaliland": {
+      "lat": 9.7708,
+      "lon": 44.534,
+      "mass": 13472,
+      "area_km2": 168430,
+      "sigma_km": 58.86
+    },
+    "south-africa": {
+      "lat": -27.8461,
+      "lon": 27.5013,
+      "mass": 1858613,
+      "area_km2": 1221630,
+      "sigma_km": 252.74
+    },
+    "continent-south-america": {
+      "lat": -16.763,
+      "lon": -57.7167,
+      "mass": 23924414,
+      "area_km2": 17751734,
+      "sigma_km": 1648.07
+    },
+    "us-south-carolina": {
+      "lat": 34.0282,
+      "lon": -80.9448,
+      "mass": 957140,
+      "area_km2": 80672,
+      "sigma_km": 108.06
+    },
+    "us-south-dakota": {
+      "lat": 44.0927,
+      "lon": -98.8887,
+      "mass": 278377,
+      "area_km2": 199260,
+      "sigma_km": 174.64
+    },
+    "south-korea": {
+      "lat": 36.5014,
+      "lon": 127.6598,
+      "mass": 2312248,
+      "area_km2": 97169,
+      "sigma_km": 112.95
+    },
+    "south-sudan": {
+      "lat": 7.211,
+      "lon": 31.3056,
+      "mass": 9932,
+      "area_km2": 623979,
+      "sigma_km": 265.64
+    },
+    "spain": {
+      "lat": 39.9444,
+      "lon": -3.1492,
+      "mass": 4223573,
+      "area_km2": 506181,
+      "sigma_km": 280.43
+    },
+    "sri-lanka": {
+      "lat": 7.3119,
+      "lon": 80.3111,
+      "mass": 95567,
+      "area_km2": 66042,
+      "sigma_km": 61.87
+    },
+    "sudan": {
+      "lat": 15.7264,
+      "lon": 32.8961,
+      "mass": 243628,
+      "area_km2": 1862867,
+      "sigma_km": 118.99
+    },
+    "suriname": {
+      "lat": 5.7253,
+      "lon": -55.2311,
+      "mass": 37506,
+      "area_km2": 145558,
+      "sigma_km": 12.41
+    },
+    "sweden": {
+      "lat": 60.4574,
+      "lon": 16.1908,
+      "mass": 2225044,
+      "area_km2": 442972,
+      "sigma_km": 222.99
+    },
+    "switzerland": {
+      "lat": 46.9428,
+      "lon": 7.8859,
+      "mass": 264922,
+      "area_km2": 41214,
+      "sigma_km": 68.03
+    },
+    "syria": {
+      "lat": 35.373,
+      "lon": 38.6457,
+      "mass": 308564,
+      "area_km2": 185742,
+      "sigma_km": 201.73
+    },
+    "sao-tome-and-principe": {
+      "lat": 0.3452,
+      "lon": 6.7124,
+      "mass": 1441,
+      "area_km2": 979,
+      "sigma_km": 3.0
+    },
+    "taiwan": {
+      "lat": 23.9314,
+      "lon": 120.7614,
+      "mass": 883430,
+      "area_km2": 36002,
+      "sigma_km": 81.78
+    },
+    "tajikistan": {
+      "lat": 38.7817,
+      "lon": 69.151,
+      "mass": 152145,
+      "area_km2": 142305,
+      "sigma_km": 70.8
+    },
+    "tanzania": {
+      "lat": -5.9685,
+      "lon": 36.5235,
+      "mass": 226007,
+      "area_km2": 945813,
+      "sigma_km": 303.35
+    },
+    "us-tennessee": {
+      "lat": 35.8257,
+      "lon": -86.5308,
+      "mass": 1286483,
+      "area_km2": 109149,
+      "sigma_km": 117.98
+    },
+    "us-texas": {
+      "lat": 31.0524,
+      "lon": -97.931,
+      "mass": 6984522,
+      "area_km2": 688787,
+      "sigma_km": 253.66
+    },
+    "thailand": {
+      "lat": 14.1522,
+      "lon": 101.01,
+      "mass": 2820639,
+      "area_km2": 515724,
+      "sigma_km": 142.54
+    },
+    "timor-leste": {
+      "lat": -8.706,
+      "lon": 125.6074,
+      "mass": 6447,
+      "area_km2": 15020,
+      "sigma_km": 18.8
+    },
+    "togo": {
+      "lat": 7.1298,
+      "lon": 1.1275,
+      "mass": 45517,
+      "area_km2": 57179,
+      "sigma_km": 102.93
+    },
+    "tonga": {
+      "lat": -20.7873,
+      "lon": -174.9999,
+      "mass": 1585,
+      "area_km2": 431,
+      "sigma_km": 47.01
+    },
+    "trinidad-and-tobago": {
+      "lat": 10.4801,
+      "lon": -61.3879,
+      "mass": 149398,
+      "area_km2": 5102,
+      "sigma_km": 19.31
+    },
+    "tunisia": {
+      "lat": 35.5696,
+      "lon": 10.0079,
+      "mass": 635288,
+      "area_km2": 156649,
+      "sigma_km": 117.11
+    },
+    "turkey": {
+      "lat": 39.1542,
+      "lon": 33.7173,
+      "mass": 6588040,
+      "area_km2": 779781,
+      "sigma_km": 336.51
+    },
+    "turkmenistan": {
+      "lat": 38.5325,
+      "lon": 58.964,
+      "mass": 759625,
+      "area_km2": 470601,
+      "sigma_km": 167.74
+    },
+    "turks-and-caicos-islands": {
+      "lat": 21.7919,
+      "lon": -72.2137,
+      "mass": 3348,
+      "area_km2": 334,
+      "sigma_km": 3.61
+    },
+    "u-s-virgin-islands": {
+      "lat": 17.9558,
+      "lon": -64.8178,
+      "mass": 8705,
+      "area_km2": 317,
+      "sigma_km": 27.14
+    },
+    "uganda": {
+      "lat": 0.4541,
+      "lon": 32.3744,
+      "mass": 82452,
+      "area_km2": 242539,
+      "sigma_km": 32.95
+    },
+    "ukraine": {
+      "lat": 49.2158,
+      "lon": 30.6084,
+      "mass": 520286,
+      "area_km2": 570129,
+      "sigma_km": 222.79
+    },
+    "united-arab-emirates": {
+      "lat": 24.7057,
+      "lon": 55.0504,
+      "mass": 1912165,
+      "area_km2": 71263,
+      "sigma_km": 65.81
+    },
+    "united-kingdom": {
+      "lat": 53.0793,
+      "lon": -1.7793,
+      "mass": 3053959,
+      "area_km2": 239616,
+      "sigma_km": 131.68
+    },
+    "united-states": {
+      "lat": 38.2992,
+      "lon": -92.873,
+      "mass": 51078510,
+      "area_km2": 9439668,
+      "sigma_km": 933.14
+    },
+    "uruguay": {
+      "lat": -33.9642,
+      "lon": -56.2674,
+      "mass": 283821,
+      "area_km2": 177565,
+      "sigma_km": 99.06
+    },
+    "us-utah": {
+      "lat": 40.3161,
+      "lon": -111.8479,
+      "mass": 508852,
+      "area_km2": 219635,
+      "sigma_km": 45.11
+    },
+    "uzbekistan": {
+      "lat": 40.3844,
+      "lon": 67.8884,
+      "mass": 831183,
+      "area_km2": 447336,
+      "sigma_km": 172.92
+    },
+    "vanuatu": {
+      "lat": -18.7029,
+      "lon": 168.9347,
+      "mass": 1753,
+      "area_km2": 11273,
+      "sigma_km": 106.83
+    },
+    "vatican": {
+      "lat": 41.9018,
+      "lon": 12.4332,
+      "mass": 273,
+      "area_km2": 1,
+      "sigma_km": 0.39
+    },
+    "venezuela": {
+      "lat": 9.7269,
+      "lon": -65.1302,
+      "mass": 3092558,
+      "area_km2": 914305,
+      "sigma_km": 171.19
+    },
+    "us-vermont": {
+      "lat": 44.1739,
+      "lon": -72.8242,
+      "mass": 45386,
+      "area_km2": 24850,
+      "sigma_km": 47.09
+    },
+    "vietnam": {
+      "lat": 13.433,
+      "lon": 107.0147,
+      "mass": 1871855,
+      "area_km2": 328955,
+      "sigma_km": 301.26
+    },
+    "us-virginia": {
+      "lat": 37.6925,
+      "lon": -77.8662,
+      "mass": 1092557,
+      "area_km2": 105008,
+      "sigma_km": 125.03
+    },
+    "uk-wales": {
+      "lat": 52.064,
+      "lon": -3.527,
+      "mass": 132688,
+      "area_km2": 20506,
+      "sigma_km": 59.99
+    },
+    "wallis-and-futuna": {
+      "lat": -13.6098,
+      "lon": -176.798,
+      "mass": 129,
+      "area_km2": 130,
+      "sigma_km": 77.37
+    },
+    "us-washington": {
+      "lat": 47.2889,
+      "lon": -121.2834,
+      "mass": 948044,
+      "area_km2": 175217,
+      "sigma_km": 96.07
+    },
+    "us-west-virginia": {
+      "lat": 38.8179,
+      "lon": -80.8381,
+      "mass": 333507,
+      "area_km2": 62688,
+      "sigma_km": 96.93
+    },
+    "western-sahara": {
+      "lat": 21.911,
+      "lon": -15.8682,
+      "mass": 503,
+      "area_km2": 90927,
+      "sigma_km": 161.59
+    },
+    "us-wisconsin": {
+      "lat": 43.7847,
+      "lon": -88.9958,
+      "mass": 1065095,
+      "area_km2": 145162,
+      "sigma_km": 105.47
+    },
+    "us-wyoming": {
+      "lat": 42.7426,
+      "lon": -106.8025,
+      "mass": 200970,
+      "area_km2": 252919,
+      "sigma_km": 172.94
+    },
+    "yemen": {
+      "lat": 15.1985,
+      "lon": 46.4863,
+      "mass": 192417,
+      "area_km2": 454146,
+      "sigma_km": 242.64
+    },
+    "ca-yukon": {
+      "lat": 61.2384,
+      "lon": -135.1401,
+      "mass": 54162,
+      "area_km2": 481299,
+      "sigma_km": 85.84
+    },
+    "zambia": {
+      "lat": -14.2626,
+      "lon": 28.2304,
+      "mass": 155351,
+      "area_km2": 755535,
+      "sigma_km": 134.17
+    },
+    "zimbabwe": {
+      "lat": -18.5718,
+      "lon": 30.2804,
+      "mass": 94271,
+      "area_km2": 390212,
+      "sigma_km": 119.71
+    }
+  }
+}

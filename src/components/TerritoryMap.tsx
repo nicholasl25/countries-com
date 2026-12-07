@@ -3,6 +3,13 @@ import type { DensityGrid, LatLon, TerritoryShape } from '../api'
 import { appleMapsUrl, createMapProjection, formatLatLon, googleMapsUrl, MAP_HEIGHT, MAP_WIDTH } from '../geo'
 import { HEAT_STOPS, renderHeatmap } from '../heatmap'
 
+export type OverlayCom = {
+  id: string
+  point: LatLon
+  color: string
+  label: string
+}
+
 type Props = {
   shape: TerritoryShape
   label: string
@@ -10,14 +17,20 @@ type Props = {
   placeName?: string
   /** Where the player clicked (black X) */
   guess?: LatLon | null
-  /** The true center of mass (red dot) */
+  /** The true center of mass (theme-colored dot) */
   trueCom?: LatLon | null
-  /** Population spread; drawn as rings at 1σ, 2σ and 3σ around the CoM */
+  /** Fill color for the primary CoM dot (defaults to CSS `--com`) */
+  comColor?: string
+  /** Label for the primary CoM popup title */
+  comLabel?: string
+  /** Mass spread; drawn as rings at 1σ, 2σ and 3σ around the CoM */
   sigmaKm?: number | null
-  /** Population heat map drawn inside the border */
+  /** Heat map drawn inside the border */
   density?: DensityGrid[] | null
   /** Heat map colors, sparse to dense (see `HEAT_STOPS`) */
   heatStops?: readonly string[]
+  /** Extra CoM dots for catalog comparison (land color stays unchanged). */
+  overlayComs?: OverlayCom[]
   /** Called on click with the clicked location. It can be outside the border,
    * since a center of mass can land in the sea or a neighboring country. */
   onPick?: (point: LatLon) => void
@@ -80,10 +93,17 @@ function toBoard(box: { width: number; height: number }, view: View, x: number, 
   }
 }
 
-/** Details for the true CoM, anchored above the red dot (below it near the top edge). */
-type ComPopupProps = { point: LatLon; placeName?: string; left: number; top: number; onClose: () => void }
+/** Details for a CoM, anchored above the dot (below it near the top edge). */
+type ComPopupProps = {
+  point: LatLon
+  placeName?: string
+  title?: string
+  left: number
+  top: number
+  onClose: () => void
+}
 
-function ComPopup({ point, placeName, left, top, onClose }: ComPopupProps) {
+function ComPopup({ point, placeName, title = 'True center of mass', left, top, onClose }: ComPopupProps) {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') onClose()
@@ -93,11 +113,11 @@ function ComPopup({ point, placeName, left, top, onClose }: ComPopupProps) {
   }, [onClose])
 
   return (
-    <div className={`com-popup${top < 120 ? ' is-below' : ''}`} style={{ left, top }} role="dialog" aria-label="True center of mass">
+    <div className={`com-popup${top < 120 ? ' is-below' : ''}`} style={{ left, top }} role="dialog" aria-label={title}>
       <button type="button" className="com-popup-close" aria-label="Close" onClick={onClose}>
         ×
       </button>
-      <p className="com-popup-title">True center of mass</p>
+      <p className="com-popup-title">{title}</p>
       <p className="com-popup-coords">{formatLatLon(point)}</p>
       <a className="com-popup-link" href={googleMapsUrl(point)} target="_blank" rel="noreferrer">
         Open in Google Maps ›
@@ -121,9 +141,12 @@ export function TerritoryMap({
   placeName,
   guess,
   trueCom,
+  comColor,
+  comLabel = 'True center of mass',
   sigmaKm,
   density,
   heatStops = HEAT_STOPS,
+  overlayComs = [],
   onPick,
 }: Props) {
   const clipId = `land-${useId().replace(/:/g, '')}`
@@ -140,7 +163,7 @@ export function TerritoryMap({
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const press = useRef({ moved: false, startX: 0, startY: 0 })
   const [panning, setPanning] = useState(false)
-  const [comOpen, setComOpen] = useState(false)
+  const [comOpen, setComOpen] = useState<string | null>(null)
   const [svgSize, setSvgSize] = useState<{ width: number; height: number } | null>(null)
 
   useEffect(() => {
@@ -183,7 +206,7 @@ export function TerritoryMap({
 
   function onPointerDown(event: PointerEvent<SVGSVGElement>) {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    setComOpen(false)
+    setComOpen(null)
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (pointers.current.size === 1) {
       press.current = { moved: false, startX: event.clientX, startY: event.clientY }
@@ -247,6 +270,8 @@ export function TerritoryMap({
   const pinScale = `scale(${1 / view.k})`
   const guessXY = guess ? map.toXY(guess) : null
   const comXY = trueCom ? map.toXY(trueCom) : null
+  const overlays = overlayComs.map((o) => ({ ...o, xy: map.toXY(o.point) }))
+  const openOverlay = overlays.find((o) => o.id === comOpen)
 
   return (
     <>
@@ -322,39 +347,75 @@ export function TerritoryMap({
           </g>
         )}
 
+        {overlays.map((o) => (
+          <g
+            key={o.id}
+            className="pin-link"
+            role="button"
+            tabIndex={0}
+            aria-label={`${o.label} center of mass`}
+            aria-expanded={comOpen === o.id}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setComOpen((open) => (open === o.id ? null : o.id))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                setComOpen((open) => (open === o.id ? null : o.id))
+              }
+            }}
+          >
+            <g transform={`translate(${o.xy.x} ${o.xy.y}) ${pinScale}`}>
+              <g className="pin pin-com">
+                <circle r="12" className="pin-hit" />
+                <circle r="5" className="pin-core" style={{ fill: o.color }} />
+              </g>
+            </g>
+          </g>
+        ))}
+
         {comXY && trueCom && (
           <g
             className="pin-link"
             role="button"
             tabIndex={0}
-            aria-label="True center of mass: show details"
-            aria-expanded={comOpen}
+            aria-label={`${comLabel}: show details`}
+            aria-expanded={comOpen === 'primary'}
             // Keep the map from capturing the pointer, which would swallow the click.
             onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => setComOpen((open) => !open)}
+            onClick={() => setComOpen((open) => (open === 'primary' ? null : 'primary'))}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
-                setComOpen((open) => !open)
+                setComOpen((open) => (open === 'primary' ? null : 'primary'))
               }
             }}
           >
             <g transform={`translate(${comXY.x} ${comXY.y}) ${pinScale}`}>
               <g className="pin pin-com">
                 <circle r="12" className="pin-hit" />
-                <circle r="5" className="pin-core com" />
+                <circle r="5" className="pin-core com" style={comColor ? { fill: comColor } : undefined} />
               </g>
             </g>
           </g>
         )}
       </svg>
 
-      {comOpen && trueCom && comXY && svgSize && (
+      {comOpen === 'primary' && trueCom && comXY && svgSize && (
         <ComPopup
           point={trueCom}
           placeName={placeName}
+          title={comLabel}
           {...toBoard(svgSize, view, comXY.x, comXY.y)}
-          onClose={() => setComOpen(false)}
+          onClose={() => setComOpen(null)}
+        />
+      )}
+      {openOverlay && svgSize && (
+        <ComPopup
+          point={openOverlay.point}
+          placeName={placeName}
+          title={`${openOverlay.label} center of mass`}
+          {...toBoard(svgSize, view, openOverlay.xy.x, openOverlay.xy.y)}
+          onClose={() => setComOpen(null)}
         />
       )}
 
@@ -381,15 +442,23 @@ export function TerritoryMap({
   )
 }
 
-export function HeatLegend({ stops = HEAT_STOPS }: { stops?: readonly string[] }) {
+export function HeatLegend({
+  stops = HEAT_STOPS,
+  low = 'Fewer people',
+  high = 'More',
+}: {
+  stops?: readonly string[]
+  low?: string
+  high?: string
+}) {
   return (
     <div className="legend" aria-hidden="true">
-      <span>Fewer people</span>
+      <span>{low}</span>
       <span
         className="legend-bar"
         style={{ background: `linear-gradient(90deg, ${stops.join(', ')})` }}
       />
-      <span>More</span>
+      <span>{high}</span>
     </div>
   )
 }

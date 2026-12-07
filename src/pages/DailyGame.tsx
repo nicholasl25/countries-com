@@ -43,7 +43,7 @@ export function DailyGame() {
       <div className="state rise">
         <p className="state-title">No daily game today</p>
         <p className="state-body">Today’s rounds haven’t been picked yet. Check back tomorrow.</p>
-        <a className="btn" href={routeHref({ page: 'random', category: null, year: null })}>
+        <a className="btn" href={routeHref({ page: 'random', category: null, year: null, metric: 'population' })}>
           Play Random instead
         </a>
       </div>

@@ -83,7 +83,7 @@ export function RegionCard({ region, world, count, highlight, year }: Props) {
               <span>{region.itemLabel}</span>
               <span className="region-stat">{count}</span>
             </a>
-            <a className="region-row" href={routeHref({ page: 'random', category: region.category, year })}>
+            <a className="region-row" href={routeHref({ page: 'random', category: region.category, year, metric: 'population' })}>
               <span>Play random</span>
               <span className="region-stat" aria-hidden="true">
                 ▶

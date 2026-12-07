@@ -5,7 +5,13 @@ import { routeHref, useRoute, type Route } from '../router'
 /** Stay on Random or Catalog when changing year; never send Daily into the past. */
 function withYear(route: Route, year: number | null): Route {
   if (route.page === 'random' || route.page === 'play') {
-    return { page: 'random', category: route.page === 'random' ? route.category : null, year }
+    return {
+      page: 'random',
+      category: route.page === 'random' ? route.category : null,
+      year,
+      // Time travel is population-only.
+      metric: 'population',
+    }
   }
   if (route.page === 'catalog' || route.page === 'territory') {
     return { page: 'catalog', category: null, year }

@@ -25,6 +25,7 @@ The precomputed answers are committed in `backend/data/answers.json`, so you don
 | `npm run dev:api`   | API only (uvicorn with reload) |
 | `npm run setup:api` | Create `backend/.venv` and install `backend/requirements.txt` |
 | `npm run data:com`  | Recompute `backend/data/answers.json` (downloads the ~480 MB GHS-POP raster into `backend/data/raw/` on first run; gitignored) |
+| `npm run data:metrics` | Recompute forest / lights / cows answers + heat maps under `backend/data/metrics/` (downloads VIIRS, EDGAR, ESA CCI Biomass into `raw/` on first run) |
 | `npm run build`     | Typecheck + production build of the frontend |
 
 ## How it fits together
@@ -86,9 +87,19 @@ The same pass writes downsampled, log-scaled density grids per territory to `dat
 
 To add or rename a country, edit `backend/data/countries.csv` (`atlas_name` must match the world-atlas shape; `continent` decides which catalog groups it appears in) and rerun `npm run data:com`. Borders come from the [us-atlas](https://github.com/topojson/us-atlas) / [world-atlas](https://github.com/topojson/world-atlas) npm packages (Natural Earth and US Census data), copied into `backend/data/borders/`.
 
+### Other centers of mass (forest / lights / cows)
+
+Present-day Random and catalog can switch the weight from people to:
+
+- **Forest** (green) — ESA CCI Biomass aboveground biomass
+- **Lights** (black, yellow highs on the heat map) — VIIRS night lights
+- **Cows** (yellow) — EDGAR enteric fermentation CH₄ (livestock proxy)
+
+Icons (not emoji) pick the target. In the catalog you can toggle several CoM dots at once (land stays blue) and change which heat map is shown. Time travel stays population-only. Rebuild with `npm run data:metrics`.
+
 ### Time travel
 
-The catalog's **Time Travel?** button shows the world on 1 January of every decade from 1890 to 2010 (`#/catalog?y=1970`). Each year lists the countries and colonies that existed that day, under the name they had then, with today's name for plain renames ("Dahomey (1970)", now Benin; search finds either), plus the six continents (today's outlines) with that year's population. US states, Canadian provinces and UK nations are present-day only, and past years are browse-only: the game always uses the present. The site turns red while you're in the past.
+The catalog's **Time Travel?** button shows the world on 1 January of every decade from 1890 to 2010 (`#/catalog?y=1970`). Each year lists the countries and colonies that existed that day, under the name they had then, with today's name for plain renames ("Dahomey (1970)", now Benin; search finds either), plus the six continents (today's outlines) with that year's population. US states, Canadian provinces and UK nations are present-day only, and past years are browse-only: the game always uses the present. The site turns red while you're in the past. Time travel does not include forest / lights / cows.
 
 Borders are [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (Schvitz et al. 2022, ETH Zürich), which maps independent states and dependent territories from 1886 to 2019. Population is [HYDE 3.2.1](https://doi.org/10.17026/dans-25g-gez3) (Klein Goldewijk et al. 2017, CC0), a ~9 km (5 arc-minute) historical estimate. Small places therefore look blocky, and a few atolls (Maldives, French Polynesia) have no data and are skipped. Era names live in `backend/data/history_names.csv`: a CShapes name, the year it stopped being used, the name before then, and today's name if it was only a rename.
 

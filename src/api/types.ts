@@ -22,6 +22,8 @@ export type Territory = {
   name: string
   region: string
   shape: TerritoryShape
+  /** Present-day metric this territory was fetched for (optional on older servers) */
+  metric?: MetricId
 }
 
 /**
@@ -39,12 +41,32 @@ export type DensityGrid = {
   values: string
 }
 
+export type MetricId = 'population' | 'forest' | 'lights' | 'cows'
+
+export type MetricInfo = {
+  id: MetricId
+  label: string
+  shortLabel: string
+  noun: string
+  massLabel: string
+  heatLow: string
+  heatHigh: string
+  unit: string
+}
+
+/** One metric's CoM for catalog overlays (null = no mass in this territory). */
+export type MetricCom = {
+  trueCom: LatLon
+  sigmaKm: number
+  mass: number
+} | null
+
 export type GuessResult = {
-  /** The true population-weighted center of mass */
+  /** The true weighted center of mass for the active metric */
   trueCom: LatLon
   /**
-   * Population spread, treating it as a 2D normal around the CoM (39% of
-   * people live within 1σ). The score scales with it; rings show 1σ, 2σ, 3σ.
+   * Mass spread, treating it as a 2D normal around the CoM (39% of
+   * mass within 1σ). The score scales with it; rings show 1σ, 2σ, 3σ.
    */
   sigmaKm: number
   /** Great-circle distance between the guess and the true CoM */
@@ -53,6 +75,8 @@ export type GuessResult = {
   score: number
   /** One grid per group of nearby parts (e.g. mainland France, Réunion, …) */
   density: DensityGrid[]
+  /** Present-day metric used for this guess (always population in time travel) */
+  metric: MetricId
 }
 
 export type CatalogEntry = {
@@ -83,12 +107,21 @@ export type CatalogDetail = {
   year: number | null
   /** See `CatalogEntry.modernName` */
   modernName: string | null
+  /** Active heat-map / facts metric (population when time traveling) */
+  metric: MetricId
   trueCom: LatLon
   /** See `GuessResult.sigmaKm` */
   sigmaKm: number
   population: number
+  /** Total mass for the active metric (people, Mg biomass, …) */
+  mass: number
   areaKm2: number
   density: DensityGrid[]
+  /**
+   * Present-day CoMs for every built metric (catalog overlays).
+   * Null while time traveling.
+   */
+  coms: Partial<Record<MetricId, MetricCom>> | null
 }
 
 /** Daily round slots: Easy → State → Medium → Hard → Misc. */
@@ -123,13 +156,22 @@ export type TerritoryQuery = {
   category?: string
   /** Time travel: pick from that year's catalog */
   year?: number | null
+  /** Present-day CoM weight; ignored when `year` is set */
+  metric?: MetricId | null
 }
 
 export interface GameApi {
+  /** Present-day CoM targets that have data built. */
+  getMetrics(): Promise<MetricInfo[]>
   /** Fetch a territory to play: a specific one, or a random one (optionally within a category / year). */
   getTerritory(query?: TerritoryQuery): Promise<Territory>
   /** Submit a guess for a territory and get the scored result. Pass `year` for historical rounds. */
-  submitGuess(territoryId: string, guess: LatLon, year?: number | null): Promise<GuessResult>
+  submitGuess(
+    territoryId: string,
+    guess: LatLon,
+    year?: number | null,
+    metric?: MetricId | null,
+  ): Promise<GuessResult>
   /**
    * List every territory, grouped into categories. With a `year` (one of
    * `getTimeTravelYears`), the catalog as it was on 1 January of that year:
@@ -137,7 +179,9 @@ export interface GameApi {
    */
   getCatalog(year?: number | null): Promise<Catalog>
   /** One territory with its answer and heat map (in `year`, if given). */
-  getCatalogDetail(id: string, year?: number | null): Promise<CatalogDetail>
+  getCatalogDetail(id: string, year?: number | null, metric?: MetricId | null): Promise<CatalogDetail>
+  /** Heat map grids for one present-day metric (catalog heatmap switcher). */
+  getCatalogDensity(id: string, metric: MetricId): Promise<{ metric: MetricId; density: DensityGrid[] }>
   /** Low-detail world map for catalog previews (that year's borders, if given). */
   getWorld(year?: number | null): Promise<WorldMap>
   /** Past years the catalog can time travel to, oldest first. */

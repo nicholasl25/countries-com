@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react'
+import type { MetricId } from '../api'
 import { trackEvent } from '../analytics'
 import { api, type GuessResult, type LatLon, type Territory } from '../api'
 import { formatPercent } from '../daily'
 import { formatKm, formatLatLon } from '../geo'
-import { HEAT_STOPS, PAST_HEAT_STOPS } from '../heatmap'
+import { PAST_HEAT_STOPS } from '../heatmap'
+import { metricDef } from '../metrics'
 import { PlaceHeading } from './PlaceHeading'
 import { HeatLegend, TerritoryMap } from './TerritoryMap'
 
@@ -14,6 +16,8 @@ type Props = {
   territory: Territory | null
   /** Time-travel year for historical rounds; null is the present */
   year?: number | null
+  /** Present-day CoM weight; forced to population when year is set */
+  metric?: MetricId
   /** Shown instead of the map if the territory failed to load */
   loadError?: string | null
   onRetry?: () => void
@@ -34,6 +38,7 @@ type Props = {
 export function GuessRound({
   territory,
   year = null,
+  metric = 'population',
   loadError,
   onRetry,
   header,
@@ -46,6 +51,8 @@ export function GuessRound({
   const [pending, setPending] = useState<LatLon | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
+  const activeMetric = year ? 'population' : metric
+  const def = metricDef(activeMetric)
   const loading = !territory && !loadError
   const ready = territory && !played && !pending
 
@@ -54,9 +61,9 @@ export function GuessRound({
     setSubmitError(null)
     setPending(point)
     api
-      .submitGuess(territory.id, point, year)
+      .submitGuess(territory.id, point, year, activeMetric)
       .then((result) => {
-        trackEvent(year ? 'guess-past' : 'guess', year ? `Guess · ${year}` : 'Guess')
+        trackEvent(year ? 'guess-past' : 'guess', year ? `Guess · ${year}` : `Guess · ${activeMetric}`)
         onPlayed({ guess: point, result })
       })
       .catch((err: unknown) => {
@@ -66,17 +73,18 @@ export function GuessRound({
   }
 
   const result = played?.result
-  const heatStops = year ? PAST_HEAT_STOPS : HEAT_STOPS
+  const heatStops = year ? PAST_HEAT_STOPS : def.heatStops
   const placeName = territory && (year ? `${territory.name} (${year})` : territory.name)
+  const themeClass = year ? 'is-past' : def.themeClass
 
   return (
     <>
       <p className="instruction rise delay">
         {result ? (
-          'Your guess versus the true population center'
+          <>Your guess versus the true {def.noun} center</>
         ) : (
           <>
-            Click the map where you think the population{' '}
+            Click the map where you think the {def.noun}{' '}
             <span className="nowrap">center of mass</span> sits.
           </>
         )}
@@ -90,8 +98,8 @@ export function GuessRound({
         <p className="place rise delay" aria-hidden="true" />
       )}
 
-      {/* `is-past` here so historical rounds (e.g. Daily misc) start red, not only after the heat map. */}
-      <div className={`board-wrap rise delay-2${year ? ' is-past' : ''}`}>
+      {/* Theme class here so historical / metric rounds tint before the heat map. */}
+      <div className={`board-wrap rise delay-2${themeClass ? ` ${themeClass}` : ''}`}>
         {typeLabel && <p className="round-type">{typeLabel}</p>}
         <div className={`board${loading ? ' is-loading' : ''}`}>
           {loading && (
@@ -115,12 +123,14 @@ export function GuessRound({
 
           {territory && placeName && (
             <TerritoryMap
-              key={`${territory.id}-${year ?? 'present'}`}
+              key={`${territory.id}-${year ?? 'present'}-${activeMetric}`}
               shape={territory.shape}
               placeName={placeName}
               label={`Map of ${placeName}. Click to place your guess.`}
               guess={played?.guess ?? pending}
               trueCom={result?.trueCom ?? null}
+              comColor={def.comColor}
+              comLabel={`${def.label} center of mass`}
               sigmaKm={result?.sigmaKm ?? null}
               density={result?.density ?? null}
               heatStops={heatStops}
@@ -142,7 +152,7 @@ export function GuessRound({
               <div>
                 <dt>
                   <svg className="summary-icon" viewBox="-8 -8 16 16" aria-hidden="true">
-                    <circle r="4.5" className="pin-core com" />
+                    <circle r="4.5" className="pin-core com" style={{ fill: def.comColor }} />
                   </svg>
                   True CoM:
                 </dt>
@@ -186,7 +196,7 @@ export function GuessRound({
               {result.distanceKm < 1 ? 'Less than 1 km' : `${result.distanceKm.toFixed(0)} km`} from
               the true <span className="nowrap">center of mass (CoM)</span>
             </p>
-            <HeatLegend stops={heatStops} />
+            <HeatLegend stops={heatStops} low={def.heatLow} high={def.heatHigh} />
             {children}
           </div>
         )}

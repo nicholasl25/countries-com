@@ -1,20 +1,17 @@
 """Game API. Implements the contract in `src/api/types.ts`:
 
-    GET  /api/territory[?id=|?category=]  -> Territory (random, optionally within a category
-                                             or "100 Largest Countries")
-    POST /api/guess             -> GuessResult   body: { territoryId, guess: { lat, lon } }
-    GET  /api/catalog[?year=]   -> Catalog       list of territories by category
-    GET  /api/catalog/{id}[?year=] -> CatalogDetail territory + answer + heat map
-    GET  /api/world[?year=]     -> low-detail world map (GeoJSON) for catalog previews
+    GET  /api/territory[?id=|?category=|?metric=]  -> Territory
+    POST /api/guess             -> GuessResult   body: { territoryId, guess, year?, metric? }
+    GET  /api/catalog[?year=]   -> Catalog
+    GET  /api/catalog/{id}[?year=&metric=] -> CatalogDetail (+ coms overlay in the present)
+    GET  /api/catalog/{id}/density?metric= -> density grids for one present-day metric
+    GET  /api/metrics           -> present-day CoM targets that have data built
+    GET  /api/world[?year=]     -> low-detail world map
     GET  /api/years             -> past years the catalog can time travel to
-    GET  /api/daily?date=YYYY-MM-DD -> DailyGame typed rounds (from data/daily.csv)
+    GET  /api/daily?date=YYYY-MM-DD -> DailyGame
 
-`year` picks a time-travel snapshot (see `history.py`); without it, the
-catalog is the present.
-
-Answers and density grids come from `data/` (see `compute_com.py`). In the game
-they only leave the server as part of a guess result; the catalog shows them
-on purpose.
+`year` is population-only time travel (see `history.py`). `metric` picks a
+present-day weight (people / forest / lights / cows); ignored when `year` is set.
 
     uvicorn main:app --reload --port 8787
 """
@@ -36,6 +33,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import history
+import metrics as metric_data
 from territories import (
     CATEGORIES,
     TERRITORIES,
@@ -134,10 +132,12 @@ class GuessRequest(BaseModel):
     guess: LatLon
     # Present-day when omitted; a time-travel year for historical daily rounds.
     year: int | None = None
+    # Present-day CoM weight; ignored (and forced to population) when year is set.
+    metric: str | None = None
 
 
 class DensityGrid(BaseModel):
-    """Population density on a lat/lon grid (row 0 = north), for the heat map."""
+    """Mass density on a lat/lon grid (row 0 = north), for the heat map."""
 
     west: float
     south: float
@@ -145,15 +145,16 @@ class DensityGrid(BaseModel):
     north: float
     width: int
     height: int
-    values: str  # base64, one byte per cell: 0 = no people, 1–255 = low to high
+    values: str  # base64, one byte per cell: 0 = empty, 1–255 = low to high
 
 
 class GuessResult(BaseModel):
     trueCom: LatLon
-    sigmaKm: float  # population spread, treating it as a 2D normal around the CoM
+    sigmaKm: float  # spread, treating mass as a 2D normal around the CoM
     distanceKm: float
     score: int
     density: list[DensityGrid]  # one per group of nearby parts of the territory
+    metric: str = "population"
 
 
 @cache
@@ -162,6 +163,25 @@ def load_density(territory_id: str) -> list[DensityGrid]:
     if not path.exists():
         return []
     return [DensityGrid.model_validate(g) for g in json.loads(path.read_text())]
+
+
+def parse_metric(metric: str | None, year: int | None = None) -> str:
+    """Time travel is population-only; unknown metrics 400."""
+    if year is not None:
+        return "population"
+    try:
+        m = metric_data.normalize_metric(metric)
+    except ValueError as err:
+        raise HTTPException(400, str(err)) from err
+    if m != "population" and not metric_data.metric_available(m):
+        raise HTTPException(404, f'Metric "{m}" is not available yet.')
+    return m
+
+
+def density_for(territory_id: str, metric: str) -> list[DensityGrid]:
+    if metric == "population":
+        return load_density(territory_id)
+    return [DensityGrid.model_validate(g) for g in metric_data.load_metric_density(metric, territory_id)]
 
 
 def distance_km(a: LatLon, b: LatLon) -> float:
@@ -197,23 +217,42 @@ def territory_json(territory_id: str, year: int | None = None) -> dict:
     return {"id": t.id, "name": t.name, "region": t.region, "shape": get_shape(t.id)}
 
 
+@app.get("/api/metrics")
+def get_metrics() -> dict:
+    """Present-day CoM targets that have answers built (population always)."""
+    return {"metrics": metric_data.available_metrics()}
+
+
 @app.get("/api/territory")
-def get_territory(id: str | None = None, category: str | None = None, year: int | None = None) -> dict:
+def get_territory(
+    id: str | None = None,
+    category: str | None = None,
+    year: int | None = None,
+    metric: str | None = None,
+) -> dict:
     """A specific territory, or a random one. With `year`, from that year's catalog."""
+    m = parse_metric(metric, year)
     if year is not None:
         check_year(year)
         if id:
-            return territory_json(id, year)
+            return {**territory_json(id, year), "metric": m}
         pool = history.playable_ids(year, category)
         if not pool:
             raise HTTPException(404, f'No territories in "{category}" for {year}.')
-        return territory_json(random.choice(pool), year)
+        return {**territory_json(random.choice(pool), year), "metric": m}
     if id:
-        return territory_json(id)
-    pool = [t for t in PLAYABLE if in_category(t, category)]
+        body = territory_json(id)
+        if m != "population" and metric_data.answer_for(m, id, ANSWERS) is None:
+            raise HTTPException(404, f'No {m} data for "{id}".')
+        return {**body, "metric": m}
+    if m == "population":
+        pool = [t for t in PLAYABLE if in_category(t, category)]
+    else:
+        answers = metric_data.load_metric_answers(m)
+        pool = [t for t in PLAYABLE if in_category(t, category) and t.id in answers]
     if not pool:
-        raise HTTPException(404, f'No territories in "{category}".')
-    return territory_json(random.choice(pool).id)
+        raise HTTPException(404, f'No territories in "{category}" for {m}.')
+    return {**territory_json(random.choice(pool).id), "metric": m}
 
 
 def check_year(year: int) -> None:
@@ -279,7 +318,8 @@ def get_continents() -> dict:
 
 
 @app.get("/api/catalog/{territory_id}")
-def get_catalog_entry(territory_id: str, year: int | None = None) -> dict:
+def get_catalog_entry(territory_id: str, year: int | None = None, metric: str | None = None) -> dict:
+    m = parse_metric(metric, year)
     if year is not None:
         check_year(year)
         e = history.entry(year, territory_id)
@@ -294,24 +334,44 @@ def get_catalog_entry(territory_id: str, year: int | None = None) -> dict:
             },
             "year": year,
             "modernName": e["today"],
+            "metric": "population",
             "trueCom": {"lat": e["lat"], "lon": e["lon"]},
             "sigmaKm": e["sigma_km"],
             "population": e["population"],
+            "mass": e["population"],
             "areaKm2": e["area_km2"],
             "density": history.load_density(year, territory_id),
+            "coms": None,
         }
     territory = territory_json(territory_id)
-    answer = ANSWERS[territory_id]
+    answer = metric_data.answer_for(m, territory_id, ANSWERS)
+    if answer is None:
+        raise HTTPException(404, f'No {m} data for "{territory_id}".')
+    pop = ANSWERS[territory_id]
     return {
         "territory": territory,
         "year": None,
         "modernName": None,
+        "metric": m,
         "trueCom": {"lat": answer["lat"], "lon": answer["lon"]},
         "sigmaKm": answer["sigma_km"],
-        "population": answer["population"],
-        "areaKm2": answer["area_km2"],
-        "density": [g.model_dump() for g in load_density(territory_id)],
+        "population": pop["population"],
+        "mass": answer["mass"],
+        "areaKm2": pop["area_km2"],
+        "density": [g.model_dump() for g in density_for(territory_id, m)],
+        "coms": metric_data.coms_for(territory_id, ANSWERS),
     }
+
+
+@app.get("/api/catalog/{territory_id}/density")
+def get_catalog_density(territory_id: str, metric: str | None = None) -> dict:
+    """Heat map for one present-day metric (catalog heatmap switcher)."""
+    if territory_id not in ANSWERS:
+        raise HTTPException(404, f'Unknown territory "{territory_id}".')
+    m = parse_metric(metric)
+    if m != "population" and metric_data.answer_for(m, territory_id, ANSWERS) is None:
+        raise HTTPException(404, f'No {m} data for "{territory_id}".')
+    return {"metric": m, "density": [g.model_dump() for g in density_for(territory_id, m)]}
 
 
 @app.get("/api/daily")
@@ -350,25 +410,30 @@ def get_daily(date: str = "") -> dict:
 
 @app.post("/api/guess")
 def post_guess(body: GuessRequest) -> GuessResult:
+    m = parse_metric(body.metric, body.year)
     if body.year is not None:
         check_year(body.year)
         answer = history.entry(body.year, body.territoryId)
         if answer is None:
             raise HTTPException(404, f'No territory "{body.territoryId}" in {body.year}.')
         density = [DensityGrid.model_validate(g) for g in history.load_density(body.year, body.territoryId)]
+        true_com = LatLon(lat=answer["lat"], lon=answer["lon"])
+        sigma = answer["sigma_km"]
     else:
-        answer = ANSWERS.get(body.territoryId)
-        if answer is None:
-            raise HTTPException(404, f'Unknown territory "{body.territoryId}".')
-        density = load_density(body.territoryId)
-    true_com = LatLon(lat=answer["lat"], lon=answer["lon"])
+        raw = metric_data.answer_for(m, body.territoryId, ANSWERS)
+        if raw is None:
+            raise HTTPException(404, f'Unknown territory "{body.territoryId}" for {m}.')
+        density = density_for(body.territoryId, m)
+        true_com = LatLon(lat=raw["lat"], lon=raw["lon"])
+        sigma = raw["sigma_km"]
     d = distance_km(body.guess, true_com)
     return GuessResult(
         trueCom=true_com,
-        sigmaKm=answer["sigma_km"],
+        sigmaKm=sigma,
         distanceKm=d,
-        score=score(d, answer["sigma_km"]),
+        score=score(d, sigma),
         density=density,
+        metric=m,
     )
 
 
@@ -381,7 +446,7 @@ async def http_error(_: Request, exc: HTTPException) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
     return JSONResponse(
-        {"error": "Expected { territoryId, guess: { lat, lon }, year? }."},
+        {"error": "Expected { territoryId, guess: { lat, lon }, year?, metric? }."},
         status_code=400,
     )
 

@@ -3,9 +3,11 @@ import {
   type Catalog,
   type CatalogDetail,
   type DailyGame,
+  type DensityGrid,
   type GameApi,
   type GuessResult,
-  type LatLon,
+  type MetricId,
+  type MetricInfo,
   type Territory,
   type TerritoryQuery,
   type WorldMap,
@@ -15,17 +17,17 @@ import {
  * HTTP implementation of `GameApi`. Routes the backend needs to provide
  * (all JSON, relative to `baseUrl`):
  *
- *   GET  /territory[?id=|?category=|?year=]  -> Territory (with GeoJSON `shape`)
+ *   GET  /metrics          -> { metrics: MetricInfo[] }
+ *   GET  /territory[?id=|?category=|?year=|?metric=]  -> Territory
  *   POST /guess            -> GuessResult
- *        body: { territoryId: string, guess: { lat, lon }, year?: number }
+ *        body: { territoryId, guess: { lat, lon }, year?, metric? }
  *   GET  /catalog[?year=]  -> Catalog
- *   GET  /catalog/{id}[?year=] -> CatalogDetail
+ *   GET  /catalog/{id}[?year=&metric=] -> CatalogDetail
+ *   GET  /catalog/{id}/density?metric= -> { metric, density }
  *   GET  /world[?year=]    -> WorldMap
- *   GET  /continents       -> WorldMap (continent outlines)
- *   GET  /years            -> { years: number[] } (time travel)
+ *   GET  /continents       -> WorldMap
+ *   GET  /years            -> { years: number[] }
  *   GET  /daily?date=YYYY-MM-DD -> DailyGame
- *
- * Non-2xx responses may include `{ "error": "message" }`.
  */
 function yearQuery(year?: number | null): string {
   return year ? `?year=${year}` : ''
@@ -53,25 +55,41 @@ export function createHttpApi(baseUrl: string): GameApi {
   }
 
   return {
+    getMetrics: () => request<{ metrics: MetricInfo[] }>('/metrics').then((r) => r.metrics),
     getTerritory: (query: TerritoryQuery = {}) => {
       const params = new URLSearchParams()
       if (query.id) params.set('id', query.id)
       if (query.category) params.set('category', query.category)
       if (query.year) params.set('year', String(query.year))
+      if (query.metric && query.metric !== 'population') params.set('metric', query.metric)
       const qs = params.toString()
       return request<Territory>(qs ? `/territory?${qs}` : '/territory')
     },
-    submitGuess: (territoryId: string, guess: LatLon, year?: number | null) =>
+    submitGuess: (territoryId, guess, year, metric) =>
       request<GuessResult>('/guess', {
         method: 'POST',
-        body: JSON.stringify({ territoryId, guess, ...(year != null ? { year } : {}) }),
+        body: JSON.stringify({
+          territoryId,
+          guess,
+          ...(year != null ? { year } : {}),
+          ...(metric && metric !== 'population' ? { metric } : {}),
+        }),
       }),
-    getCatalog: (year?: number | null) => request<Catalog>(`/catalog${yearQuery(year)}`),
-    getCatalogDetail: (id: string, year?: number | null) =>
-      request<CatalogDetail>(`/catalog/${encodeURIComponent(id)}${yearQuery(year)}`),
-    getWorld: (year?: number | null) => request<WorldMap>(`/world${yearQuery(year)}`),
+    getCatalog: (year) => request<Catalog>(`/catalog${yearQuery(year)}`),
+    getCatalogDetail: (id, year, metric) => {
+      const params = new URLSearchParams()
+      if (year) params.set('year', String(year))
+      if (metric && metric !== 'population') params.set('metric', metric)
+      const qs = params.toString()
+      return request<CatalogDetail>(`/catalog/${encodeURIComponent(id)}${qs ? `?${qs}` : ''}`)
+    },
+    getCatalogDensity: (id, metric) =>
+      request<{ metric: MetricId; density: DensityGrid[] }>(
+        `/catalog/${encodeURIComponent(id)}/density?metric=${encodeURIComponent(metric)}`,
+      ),
+    getWorld: (year) => request<WorldMap>(`/world${yearQuery(year)}`),
     getTimeTravelYears: () => request<{ years: number[] }>('/years').then((r) => r.years),
     getContinents: () => request<WorldMap>('/continents'),
-    getDaily: (date: string) => request<DailyGame>(`/daily?date=${encodeURIComponent(date)}`),
+    getDaily: (date) => request<DailyGame>(`/daily?date=${encodeURIComponent(date)}`),
   }
 }

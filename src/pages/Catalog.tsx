@@ -220,7 +220,7 @@ export function Catalog({ category, year }: Props) {
         </a>
         <h1 className="catalog-title">{year ? `${title} (${year})` : title}</h1>
         {items.length > 0 && (
-          <a className="btn btn-primary" href={routeHref({ page: 'random', category, year })}>
+          <a className="btn btn-primary" href={routeHref({ page: 'random', category, year, metric: 'population' })}>
             Play random
           </a>
         )}
