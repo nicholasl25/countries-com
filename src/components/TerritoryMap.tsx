@@ -244,16 +244,20 @@ export function TerritoryMap({
   const [panning, setPanning] = useState(false)
   const [comOpen, setComOpen] = useState<string | null>(null)
   const [svgSize, setSvgSize] = useState<{ width: number; height: number } | null>(null)
-  /** Keyboard crosshair while placing a guess (Enter confirms). */
+  /** Keyboard cursor position while placing a guess (Enter confirms). */
   const [kbCursor, setKbCursor] = useState<LatLon | null>(null)
+  /** Only draw the cursor after arrow-key use — never a black circle for mouse/touch play. */
+  const [kbRevealed, setKbRevealed] = useState(false)
 
   useEffect(() => {
     if (!onPick) {
       setKbCursor(null)
+      setKbRevealed(false)
       return
     }
     const { x, y, width, height } = viewRect(viewRef.current)
     setKbCursor(map.unproject(x + width / 2, y + height / 2))
+    setKbRevealed(false)
   }, [onPick, map])
 
   useEffect(() => {
@@ -381,13 +385,16 @@ export function TerritoryMap({
     if (event.key === 'ArrowUp') nextY -= step
     if (event.key === 'ArrowDown') nextY += step
     const next = map.unproject(nextX, nextY)
-    if (next) setKbCursor(next)
+    if (next) {
+      setKbCursor(next)
+      setKbRevealed(true)
+    }
   }
 
   const rect = viewRect(view)
   const pinScale = `scale(${1 / view.k})`
   const guessXY = guess ? map.toXY(guess) : null
-  const kbXY = onPick && kbCursor ? map.toXY(kbCursor) : null
+  const kbXY = onPick && kbRevealed && kbCursor ? map.toXY(kbCursor) : null
   const comXY = trueCom ? map.toXY(trueCom) : null
   const overlays = overlayComs.map((o) => {
     const xy = map.toXY(o.point)
