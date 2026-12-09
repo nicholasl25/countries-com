@@ -1,4 +1,13 @@
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import type { DensityGrid, LatLon, MetricId, TerritoryShape } from '../api'
 import { appleMapsUrl, createMapProjection, formatLatLon, googleMapsUrl, MAP_HEIGHT, MAP_WIDTH } from '../geo'
 import { HEAT_STOPS, renderHeatmap } from '../heatmap'
@@ -235,6 +244,17 @@ export function TerritoryMap({
   const [panning, setPanning] = useState(false)
   const [comOpen, setComOpen] = useState<string | null>(null)
   const [svgSize, setSvgSize] = useState<{ width: number; height: number } | null>(null)
+  /** Keyboard crosshair while placing a guess (Enter confirms). */
+  const [kbCursor, setKbCursor] = useState<LatLon | null>(null)
+
+  useEffect(() => {
+    if (!onPick) {
+      setKbCursor(null)
+      return
+    }
+    const { x, y, width, height } = viewRect(viewRef.current)
+    setKbCursor(map.unproject(x + width / 2, y + height / 2))
+  }, [onPick, map])
 
   useEffect(() => {
     const svg = svgRef.current
@@ -336,9 +356,38 @@ export function TerritoryMap({
     setView(zoomAround(view, factor, x + width / 2, y + height / 2))
   }
 
+  function onMapKeyDown(event: ReactKeyboardEvent<SVGSVGElement>) {
+    if (!onPick) return
+    const cursor = kbCursor
+    if (!cursor) return
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      onPick(cursor)
+      return
+    }
+
+    const stepKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']
+    if (!stepKeys.includes(event.key)) return
+    event.preventDefault()
+
+    const { width } = viewRect(viewRef.current)
+    const step = width * (event.shiftKey ? 0.01 : 0.04)
+    const xy = map.toXY(cursor)
+    let nextX = xy.x
+    let nextY = xy.y
+    if (event.key === 'ArrowLeft') nextX -= step
+    if (event.key === 'ArrowRight') nextX += step
+    if (event.key === 'ArrowUp') nextY -= step
+    if (event.key === 'ArrowDown') nextY += step
+    const next = map.unproject(nextX, nextY)
+    if (next) setKbCursor(next)
+  }
+
   const rect = viewRect(view)
   const pinScale = `scale(${1 / view.k})`
   const guessXY = guess ? map.toXY(guess) : null
+  const kbXY = onPick && kbCursor ? map.toXY(kbCursor) : null
   const comXY = trueCom ? map.toXY(trueCom) : null
   const overlays = overlayComs.map((o) => {
     const xy = map.toXY(o.point)
@@ -356,7 +405,13 @@ export function TerritoryMap({
         className={`map${onPick ? ' is-pickable' : ''}${panning ? ' is-panning' : ''}`}
         viewBox={`${rect.x} ${rect.y} ${rect.width} ${rect.height}`}
         role="img"
-        aria-label={label}
+        tabIndex={onPick ? 0 : undefined}
+        aria-label={
+          onPick
+            ? `${label} Use arrow keys to move the crosshair, Enter to place your guess, or click.`
+            : label
+        }
+        onKeyDown={onMapKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -412,6 +467,17 @@ export function TerritoryMap({
               clipPath={clipUrl}
             />
           </>
+        )}
+
+        {kbXY && !guessXY && (
+          <g
+            transform={`translate(${kbXY.x} ${kbXY.y}) ${pinScale}`}
+            aria-hidden="true"
+            className="pin pin-kb"
+          >
+            <circle className="kb-cursor" r="7" />
+            <circle className="kb-cursor-dot" r="2" />
+          </g>
         )}
 
         {guessXY && (

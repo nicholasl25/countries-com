@@ -1,21 +1,20 @@
 import { useEffect, useState } from 'react'
 import { trackEvent } from '../analytics'
-import { api, ApiError, type DailyGame as Daily, type DailyRound } from '../api'
+import { api, ApiError, type DailyGame as Daily, type DailyRound, type DailyStats, type MyScores } from '../api'
+import { accessToken, anonId, useAuth } from '../auth'
+import { DailySummary } from '../components/DailySummary'
 import { GuessRound, type PlayedRound } from '../components/GuessRound'
 import {
-  MAX_ROUND_SCORE,
   copyText,
   formatDay,
   formatPercent,
   loadProgress,
   localDate,
   saveProgress,
-  scoreEmoji,
   scoreFill,
   shareText,
   totalScore,
 } from '../daily'
-import { metricDef } from '../metrics'
 import { absoluteHref, routeHref } from '../router'
 
 export function DailyGame() {
@@ -26,6 +25,10 @@ export function DailyGame() {
   const [played, setPlayed] = useState<PlayedRound[]>(() => loadProgress(date))
   const [index, setIndex] = useState(played.length)
   const [copied, setCopied] = useState<boolean | null>(null)
+  const [rank, setRank] = useState<{ betterThan: number; plays: number } | null>(null)
+  const [stats, setStats] = useState<DailyStats | null>(null)
+  const [mine, setMine] = useState<MyScores | null>(null)
+  const { user } = useAuth()
 
   function load() {
     setError(null)
@@ -39,6 +42,76 @@ export function DailyGame() {
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(load, [])
 
+  const rounds = game?.rounds ?? []
+  const finished = game !== null && played.length >= rounds.length
+
+  useEffect(() => {
+    if (!finished || !game) return
+    let cancelled = false
+    const total = totalScore(played.map((r) => r.result.score))
+
+    ;(async () => {
+      try {
+        const token = await accessToken()
+        const result = await api.submitDailyScore(
+          {
+            date: game.date,
+            total,
+            rounds: game.rounds.length,
+            anonId: anonId(),
+          },
+          token,
+        )
+        if (cancelled) return
+        if (result.betterThan != null) {
+          setRank({ betterThan: result.betterThan, plays: result.plays })
+        }
+        if (token) {
+          try {
+            const nextMine = await api.getMyScores(token)
+            if (!cancelled) setMine(nextMine)
+          } catch {
+            // ignore
+          }
+        }
+      } catch {
+        // Score store optional: game still works without ranking.
+      }
+
+      try {
+        const next = await api.getDailyStats(game.date)
+        if (!cancelled) setStats(next)
+      } catch {
+        // ignore
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [finished, game, played])
+
+  useEffect(() => {
+    if (!user) {
+      setMine(null)
+      return
+    }
+    let cancelled = false
+    ;(async () => {
+      try {
+        const token = await accessToken()
+        if (!token || cancelled) return
+        const next = await api.getMyScores(token)
+        if (!cancelled) setMine(next)
+      } catch {
+        if (!cancelled) setMine(null)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [user, finished])
+
   if (missing) {
     return (
       <div className="state rise">
@@ -51,10 +124,8 @@ export function DailyGame() {
     )
   }
 
-  const rounds = game?.rounds ?? []
   const current = Math.max(0, Math.min(index, rounds.length - 1))
   const round: DailyRound | null = rounds[current] ?? null
-  const finished = game !== null && played.length >= rounds.length
 
   function onPlayed(nextRound: PlayedRound) {
     const next = [...played, nextRound]
@@ -130,65 +201,18 @@ export function DailyGame() {
         )
       }
     >
-      {game && finished && <DailySummary game={game} played={played} text={text} copied={copied} />}
-    </GuessRound>
-  )
-}
-
-type SummaryProps = {
-  game: Daily
-  played: PlayedRound[]
-  /** The share text, shown for manual copying if copying failed */
-  text: string
-  copied: boolean | null
-}
-
-function roundPlaceName(round: DailyRound): string {
-  const name = round.territory.name
-  if (round.year != null) return `${name} (${round.year})`
-  if (round.metric && round.metric !== 'population') return `${name} (${metricDef(round.metric).label})`
-  return name
-}
-
-function DailySummary({ game, played, text, copied }: SummaryProps) {
-  const total = totalScore(played.map((r) => r.result.score))
-  const possible = game.rounds.length * MAX_ROUND_SCORE
-
-  return (
-    <div className="daily-summary">
-      <p className="score">
-        <span className="score-value">
-          {total}/{possible}
-        </span>
-      </p>
-      <ol className="daily-breakdown">
-        {played.map((r, i) => (
-          <li key={`${i}-${game.rounds[i].territory.id}-${game.rounds[i].year ?? 'now'}-${game.rounds[i].metric}`}>
-            <span aria-hidden="true">{scoreEmoji(r.result.score)}</span>
-            <span className="daily-breakdown-name">
-              <span className="daily-breakdown-type">Round #{i + 1}</span>
-              {roundPlaceName(game.rounds[i])}
-            </span>
-            <span className="daily-breakdown-score">{formatPercent(r.result.score)}</span>
-          </li>
-        ))}
-      </ol>
-      {copied === false && (
-        <>
-          <p className="hint" role="alert">
-            Couldn’t copy automatically. Copy it from here:
-          </p>
-          <textarea
-            className="daily-share"
-            readOnly
-            rows={played.length + 3}
-            value={text}
-            ref={(el) => el?.select()}
-            onFocus={(e) => e.currentTarget.select()}
-          />
-        </>
+      {game && finished && (
+        <DailySummary
+          game={game}
+          played={played}
+          text={text}
+          copied={copied}
+          rank={rank}
+          stats={stats}
+          mine={mine}
+          signedIn={Boolean(user)}
+        />
       )}
-      <p className="daily-next">New rounds tomorrow.</p>
-    </div>
+    </GuessRound>
   )
 }

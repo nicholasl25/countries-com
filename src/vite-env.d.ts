@@ -7,6 +7,10 @@ interface ImportMetaEnv {
   readonly VITE_GOATCOUNTER_SITE?: string
   /** Set to `1` to send counts from localhost while testing. */
   readonly VITE_GOATCOUNTER_ALLOW_LOCAL?: string
+  /** Supabase project URL (magic-link auth). Empty = sign-in hidden. */
+  readonly VITE_SUPABASE_URL?: string
+  /** Supabase anon/public key. */
+  readonly VITE_SUPABASE_ANON_KEY?: string
 }
 
 interface ImportMeta {

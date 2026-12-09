@@ -107,7 +107,6 @@ export function GuessRound({
 
       {/* Theme class here so historical / metric rounds tint before the heat map. */}
       <div className={`board-wrap rise delay-2${themeClass ? ` ${themeClass}` : ''}`}>
-        {typeLabel && <p className="round-type">{typeLabel}</p>}
         <div className={`board${loading ? ' is-loading' : ''}`}>
           {loading && (
             <div className="state" role="status">
@@ -133,7 +132,7 @@ export function GuessRound({
               key={`${territory.id}-${year ?? 'present'}-${activeMetric}`}
               shape={territory.shape}
               placeName={placeName}
-              label={`Map of ${placeName}. Click to place your guess.`}
+              label={`Map of ${placeName}. Click or use arrow keys and Enter to place your guess.`}
               guess={played?.guess ?? pending}
               trueCom={result?.trueCom ?? null}
               comColor={def.comColor}
@@ -144,6 +143,11 @@ export function GuessRound({
               heatStops={heatStops}
               onPick={ready ? onPick : undefined}
             />
+          )}
+
+          {/* Same corner as the post-guess summary; swaps out once results land. */}
+          {typeLabel && !played && (
+            <p className="round-type">{typeLabel}</p>
           )}
 
           {played && (

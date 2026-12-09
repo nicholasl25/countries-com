@@ -148,6 +148,34 @@ export type DailyGame = {
   rounds: DailyRound[]
 }
 
+/** Result of posting today's total to the score store. */
+export type DailyScoreResult = {
+  /** Number of recorded plays for this date (including yours). */
+  plays: number
+  /** 0–100: share of today's scores strictly below yours. Null if unknown. */
+  betterThan: number | null
+  /** Same as `betterThan` (API alias). */
+  percentile: number | null
+}
+
+/** Histogram of totals for a day (bins of 100 up to 500). */
+export type DailyStats = {
+  plays: number
+  /** Counts for 0–99, 100–199, …, 400–500 */
+  buckets: number[]
+}
+
+export type MyDailyScore = {
+  date: string
+  total: number
+  rounds: number
+}
+
+export type MyScores = {
+  personalBest: number | null
+  scores: MyDailyScore[]
+}
+
 /** Low-detail outlines of every country, for catalog previews. */
 export type WorldMap = FeatureCollection<Polygon | MultiPolygon, { name: string | null }>
 
@@ -192,6 +220,15 @@ export interface GameApi {
   getContinents(): Promise<WorldMap>
   /** The daily game for a local calendar date (YYYY-MM-DD). */
   getDaily(date: string): Promise<DailyGame>
+  /** Record a finished daily total (anon and/or signed-in). Keeps the day's best. */
+  submitDailyScore(
+    body: { date: string; total: number; rounds: number; anonId?: string },
+    accessToken?: string | null,
+  ): Promise<DailyScoreResult>
+  /** Play count + score buckets for a date. */
+  getDailyStats(date: string): Promise<DailyStats>
+  /** Signed-in player's past daily totals. */
+  getMyScores(accessToken: string): Promise<MyScores>
 }
 
 export class ApiError extends Error {

@@ -1,3 +1,8 @@
+/* =========================================================================
+   Countries.CoM styles
+   Sections: tokens → shell → map/game → chrome → catalog → daily → time travel
+   ========================================================================= */
+
 :root {
   --ink: #000;
   --ink-soft: #555;
@@ -6,6 +11,9 @@
   --land: #1d5fd1;
   --land-stroke: #000;
   --accent: #ff4d1a;
+  /* Text-safe accent on white (≥4.5:1); keep --accent for non-text chrome. */
+  --accent-text: #c43a12;
+  --link: #1d5fd1;
   --com: #ff4d1a;
   --frame: #fff;
   --danger: #c01818;
@@ -96,11 +104,35 @@ button {
   background: #fff;
 }
 
+/* --- Shell: mast, auth, stage ------------------------------------------- */
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.55rem 0.85rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid #000;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 .mast,
 .stage,
 .foot {
   position: relative;
   z-index: 1;
+}
+
+.stage:focus {
+  outline: none;
 }
 
 .mast {
@@ -120,6 +152,249 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+}
+
+.mast-end {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.auth-menu {
+  display: flex;
+  align-items: center;
+}
+
+.auth-trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 0.55);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.auth-trigger:hover,
+.auth-trigger.is-open {
+  background: rgb(255 255 255 / 0.12);
+  border-color: #fff;
+}
+
+.auth-trigger.is-signed-in {
+  border-color: var(--land, #1d5fd1);
+  background: var(--land, #1d5fd1);
+  color: #fff;
+}
+
+.auth-trigger-loading {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.2);
+}
+
+.auth-trigger-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.auth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.auth-panel {
+  position: relative;
+  width: min(22rem, 100%);
+  max-height: min(80dvh, 32rem);
+  overflow: auto;
+  padding: 1.35rem 1.25rem 1.25rem;
+  background: #fff;
+  color: var(--ink);
+  border: 3px solid #000;
+  text-align: left;
+}
+
+.auth-close {
+  appearance: none;
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.auth-close svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.auth-close:hover {
+  color: var(--accent-text);
+}
+
+.auth-title {
+  margin: 0 1.5rem 0.85rem 0;
+  font-family: var(--font-brand);
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.auth-lead {
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.auth-email-line {
+  word-break: break-all;
+  text-align: center;
+}
+
+.auth-form {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.auth-field-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.auth-input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid #000;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.auth-input:focus-visible {
+  outline: 2px solid var(--land);
+  outline-offset: 1px;
+}
+
+.auth-submit {
+  margin-top: 0.45rem;
+  width: 100%;
+}
+
+.auth-msg {
+  margin: 0.65rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.auth-msg.is-error {
+  color: var(--danger);
+}
+
+.auth-footer {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+  text-align: center;
+}
+
+.auth-text-btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.auth-text-btn.is-accent {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.auth-text-btn:hover {
+  opacity: 0.85;
+}
+
+.auth-switch {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.auth-legal {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.auth-legal a {
+  color: var(--land);
+}
+
+.auth-best {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.auth-history {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.3rem;
+  max-height: 14rem;
+  overflow: auto;
+}
+
+.auth-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.auth-history-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-signout {
+  width: 100%;
 }
 
 .brand {
@@ -187,6 +462,8 @@ button {
   color: var(--ink-soft);
 }
 
+/* --- Map board + guess UI ----------------------------------------------- */
+
 .board {
   width: 100%;
   aspect-ratio: 480 / 360;
@@ -239,6 +516,21 @@ button {
   font-size: 1.15rem;
   line-height: 1;
   cursor: pointer;
+}
+
+.kb-cursor {
+  fill: none;
+  stroke: #000;
+  stroke-width: 2;
+}
+
+.kb-cursor-dot {
+  fill: #000;
+}
+
+.map:focus-visible {
+  outline: 2px solid var(--land);
+  outline-offset: 2px;
 }
 
 .map-zoom button:hover:not(:disabled) {
@@ -437,26 +729,23 @@ button {
   position: relative;
 }
 
-/* Sit the map tight under the place name; the difficulty tag hangs outside above-left. */
-.place + .board-wrap {
-  margin-top: -0.45rem;
-}
-
 .round-type {
   position: absolute;
-  bottom: 100%;
-  left: 0;
+  top: 0.5rem;
+  left: 0.5rem;
   z-index: 2;
-  margin: 0 0 0.2rem;
+  margin: 0;
   padding: 0.15rem 0.65rem;
   border: 2px solid #000;
-  background: #fff;
+  background: rgb(255 255 255 / 0.92);
   color: var(--ink);
   font-family: var(--font-brand);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 1.3;
+  pointer-events: none;
+  max-width: calc(100% - 3.5rem);
 }
 
 .place {
@@ -768,50 +1057,105 @@ a.btn {
 }
 
 .sources-title,
-.about-title {
-  margin: 0;
-  font-family: var(--font-brand);
-  font-size: clamp(1.8rem, 4vw, 2.4rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-align: center;
-}
-
 .sources .instruction {
   margin: -0.4rem auto 0;
 }
 
 .about {
   width: 100%;
-  max-width: 36rem;
+  max-width: 34rem;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.15rem;
   text-align: left;
   margin: 0 auto;
 }
 
-.about-body {
+.about-title {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.about-tabs {
   display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 2px solid #000;
+  padding-bottom: 0.35rem;
+}
+
+.about-tab {
+  appearance: none;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+}
+
+.about-tab:hover {
+  color: var(--ink);
+}
+
+.about-tab.is-active {
+  color: #fff;
+  background: #000;
+  border-color: #000;
+}
+
+.about-tab:focus-visible {
+  outline: 2px solid var(--land);
+  outline-offset: 2px;
+}
+
+.about-panel {
+  min-height: 7.5rem;
+}
+
+.about-bullets {
+  margin: 0;
+  padding: 0 0 0 1.15rem;
+  display: grid;
+  gap: 0.55rem;
   font-size: 1.02rem;
-  line-height: 1.55;
+  line-height: 1.5;
   color: #1a1a1a;
 }
 
-.about-body p {
-  margin: 0;
+.about-bullets a {
+  color: var(--land);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
-.about-links a {
-  color: #0563c1;
+.about-bullets a:hover {
+  color: #034078;
+}
+
+.about-links {
+  margin: 0.35rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.1rem;
+}
+
+.about-sources-link {
+  color: var(--link);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
-.about-links a:hover {
+.about-sources-link:hover {
   color: #034078;
 }
 
@@ -865,7 +1209,7 @@ a.btn {
 }
 
 .sources-link {
-  color: #0563c1;
+  color: var(--link);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.15em;
@@ -949,6 +1293,11 @@ a.btn {
     padding-block: 0.7rem 0.6rem;
   }
 
+  .mast-end {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .menu-item {
     padding: 0.35rem 0.7rem;
     font-size: 0.88rem;
@@ -970,12 +1319,20 @@ a.btn {
   .com-link,
   .heatmap,
   .result,
-  .skeleton-map {
+  .skeleton-map,
+  .tt-panel,
+  .com-popup,
+  .auth-trigger,
+  .menu-item,
+  .daily-round,
+  .region-card,
+  .catalog-card {
     animation: none !important;
+    transition: none !important;
   }
 }
 
-/* Catalog */
+/* --- Catalog ------------------------------------------------------------ */
 
 .catalog,
 .catalog-detail {
@@ -1538,6 +1895,8 @@ a.region-row:hover .region-stat {
   font-variant-numeric: tabular-nums;
 }
 
+/* --- Daily game + scores ------------------------------------------------ */
+
 .daily-bar {
   margin: -0.35rem 0 0;
   display: flex;
@@ -1644,6 +2003,108 @@ a.region-row:hover .region-stat {
   color: var(--ink-soft);
 }
 
+.daily-rank {
+  margin: 0.35rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.daily-rank-meta {
+  font-weight: 400;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.daily-chart {
+  margin: 1.1rem auto 0;
+  max-width: 22rem;
+}
+
+.daily-chart-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.daily-chart-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+  align-items: end;
+  min-height: 5.5rem;
+}
+
+.daily-chart-bars li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.daily-chart-bar {
+  width: 100%;
+  max-width: 1.6rem;
+  background: var(--land, #1d5fd1);
+  border: 1.5px solid #000;
+}
+
+.daily-chart-label {
+  font-size: 0.62rem;
+  color: var(--ink-soft);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.daily-chart-count {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-history {
+  margin: 1.15rem auto 0;
+  max-width: 18rem;
+  text-align: left;
+}
+
+.daily-history-title {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.daily-history-best {
+  text-transform: none;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.daily-history-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.daily-history-total {
+  font-variant-numeric: tabular-nums;
+}
+
 .place-modern {
   margin: -0.6rem 0 0;
   color: var(--ink-soft);
@@ -1657,7 +2118,7 @@ a.region-row:hover .region-stat {
   line-height: 1.4;
 }
 
-/* Time travel */
+/* --- Time travel -------------------------------------------------------- */
 
 .tt-icon {
   width: 1.05em;

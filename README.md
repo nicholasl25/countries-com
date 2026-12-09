@@ -34,21 +34,19 @@ The precomputed answers are committed in `backend/data/answers.json`, so you don
 src/            frontend (never sees population data or answers up front)
   App.tsx       header menu + page switch (path routes, see router.ts)
   pages/        DailyGame, RandomGame, Catalog, CatalogTerritory, About, Sources
-  components/   GuessRound (one guess + score), TerritoryMap (outline, heat map, guess X, CoM dot), RegionCard, TimeTravel
-  daily.ts      daily game: local date, saved progress, share text
-  regions.ts    catalog region cards (title, category, preview bounds)
-  api/types.ts  the API contract shared with the server
-  api/http.ts   fetch client
-  geo.ts        lat/lon <-> SVG projection for one territory
-  heatmap.ts    draws density grids in the map's projection
-backend/        Python
-  territories.py  playable territories + their borders (TopoJSON in data/borders/)
-  data/countries.csv  which world-atlas shapes are countries: display name + continent
-  data/daily.csv      hand-picked daily rounds (see below)
-  compute_com.py  offline: population raster -> data/answers.json + data/density/*.json
-  build_history.py  offline: time-travel snapshots -> data/history/ (see Time travel)
-  history.py      serves those snapshots
-  main.py         FastAPI app
+  components/   GuessRound, DailySummary, AuthMenu, TerritoryMap, RegionCard, TimeTravel, …
+  daily.ts      daily helpers: local date, progress, share text
+  auth.ts       optional Supabase email/password session + anon score id
+  api/          types + HTTP client (contract shared with the server)
+  geo.ts / heatmap.ts / regions.ts / metrics.tsx / analytics.ts
+backend/        Python — see backend/README.md
+  main.py             FastAPI app (game + catalog + SPA)
+  daily_schedule.py   validates/loads data/daily.csv
+  scores.py           optional Supabase scores + routes
+  territories.py / history.py / metrics.py
+  compute_*.py / build_*.py   offline data rebuild (not in the Docker image)
+  data/               answers, borders, daily.csv, density, history, …
+supabase/       SQL migration for `daily_scores` (run in Supabase)
 ```
 
 API (all lat/lon; errors return `{ "error": "message" }`):
@@ -61,6 +59,9 @@ API (all lat/lon; errors return `{ "error": "message" }`):
 - `GET  /api/world[?year=]` → low-detail world map (GeoJSON, ~50 KB gzipped) for the catalog's region previews
 - `GET  /api/years` → `{ years }`, the past years the catalog can time travel to (see Time travel)
 - `GET  /api/daily?date=YYYY-MM-DD` → `{ date, number, rounds: [Territory, …] }` for the player's local date (404 if none is scheduled, 403 for dates that haven't started anywhere yet)
+- `POST /api/daily/score` with `{ date, total, rounds, anonId? }` (+ optional `Authorization: Bearer` Supabase JWT) → `{ plays, betterThan, percentile }` (keeps the higher total per day; 503 if Supabase is not configured)
+- `GET  /api/daily/stats?date=` → `{ plays, buckets }` histogram bins of 100 up to 500
+- `GET  /api/me/scores` (Bearer JWT) → `{ personalBest, scores: [{ date, total, rounds }, …] }`
 
 ### Daily game
 
@@ -72,7 +73,7 @@ date,easy,state,medium,hard,misc,misc_year,misc_metric
 2026-12-09,germany,us-florida,peru,ghana,siam,1930,
 ```
 
-Slots are Easy → State → Medium → Hard → Misc. Ids are the ones used in the catalog URLs (`/catalog/<id>`). Misc can optionally time-travel (`misc_year`) **or** use a present-day metric (`misc_metric`: `forest`, `lights`, or `cows`) — not both. The API checks every id on startup and refuses to start if one is unknown, so a typo shows up immediately. It only reloads on Python changes, so touch `main.py` after editing the CSV. The day's number (`Daily #N`) counts from the first date in the file as Day #1. Days with no row show "No daily game today". Progress is saved in the browser, so a reload keeps the day's scores and can't replay a round.
+Slots are Easy → State → Medium → Hard → Misc. Ids are the ones used in the catalog URLs (`/catalog/<id>`). Misc can optionally time-travel (`misc_year`) **or** use a present-day metric (`misc_metric`: `forest`, `lights`, or `cows`) — not both. The API checks every id on startup and refuses to start if one is unknown, so a typo shows up immediately. It only reloads on Python changes, so touch `main.py` after editing the CSV. The day's number (`Daily #N`) counts from the first date in the file as Day #1. Days with no row show "No daily game today". Progress for the current day is saved in the browser, so a reload keeps the day's scores and can't replay a round. Finished totals are also posted to the API when score tracking is configured (see below).
 
 **Difficulty (Easy / Medium / Hard)** weighs fame, outline shape, and (for continuous countries) dart-board size (`σ` vs land size). See the full country tier list in [`backend/data/country-difficulty.md`](backend/data/country-difficulty.md). Compact / rounded places play easier; long asymmetric shapes and archipelagos play harder (even famous ones like Japan or the Philippines).
 
@@ -81,6 +82,47 @@ Set `VITE_API_URL` (see `.env.example`) to point the frontend at a server other 
 ### Analytics (optional)
 
 Daily visitors and plays are tracked with [GoatCounter](https://www.goatcounter.com) (free for personal / small sites, no cookies). Create a site there, then set `VITE_GOATCOUNTER_SITE` to your subdomain code (e.g. `countries-com`) in `.env` locally, or as a Docker/Fly build arg when deploying. The dashboard shows pageviews (`/daily`, `/random`, …) and events: `guess`, `guess-past`, `daily-start`, `daily-complete`.
+
+### Accounts and daily scores (optional)
+
+Accounts (email/password) and score history use [Supabase](https://supabase.com) (free tier). Every finished daily is posted to the API (anonymous browser id, or the signed-in user). Signed-in players keep past totals and a personal best; the finish screen shows **Top X% today**, and a score bar chart once that day has at least 20 plays. Without Supabase env vars the game still works; score endpoints return 503 and the profile button stays hidden.
+
+**One-time setup**
+
+1. Create a free Supabase project.
+2. In **SQL Editor**, run [`supabase/migrations/001_daily_scores.sql`](supabase/migrations/001_daily_scores.sql).
+3. **Authentication → Providers → Email**: enable Email with password sign-ins (you can leave Google off). Confirm email optional for local testing.
+4. **Authentication → URL configuration**: Site URL `https://countries-com.com`. Redirect URLs: `http://127.0.0.1:4317/**`, `http://localhost:4317/**`, `https://countries-com.com/**`, `https://www.countries-com.com/**`.
+5. **Project Settings → API Keys / JWT Keys**: copy Project URL, `anon` public key, `service_role` secret, and JWT secret.
+
+Local `.env` (see [`.env.example`](.env.example)):
+
+```bash
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJ...
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJ...
+SUPABASE_JWT_SECRET=your-jwt-secret
+```
+
+Restart `npm run dev` after editing `.env` (Vite bakes `VITE_*`; the API loads the rest via python-dotenv).
+
+**Fly.io deploy**
+
+Bake the public keys into the image and set backend secrets:
+
+```bash
+fly secrets set \
+  SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  SUPABASE_SERVICE_ROLE_KEY=eyJ... \
+  SUPABASE_JWT_SECRET=your-jwt-secret
+
+fly deploy \
+  --build-arg VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  --build-arg VITE_SUPABASE_ANON_KEY=eyJ...
+```
+
+Sanity check: `GET /api/daily/stats?date=YYYY-MM-DD` should return `{ "plays": 0, "buckets": [...] }` (not 503) once secrets are set.
 
 ### How the center of mass is computed
 
@@ -112,8 +154,8 @@ Borders are [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (Schvitz et al. 202
 
 The offline step also finds each territory's **spread σ**, treating its population as a 2D normal distribution around the CoM: a 2D normal has 39.3% of its mass within 1σ, so σ is the distance from the CoM within which 39.3% of people live. Unlike a root-mean-square distance, a few far-off islands (France's overseas departments) can't inflate it. Rings at 1σ, 2σ and 3σ are drawn around the red dot after a guess.
 
-A guess `d` km from the CoM scores `⌈round(1000 · e^(−ln2 · (d / σ)²)) / 10⌉` out of 100: 100 on the dot and 50 at the 1σ ring, with a flat top near the CoM so close misses stay high (~96 at 0.25σ, ~84 at 0.5σ) and a faster drop past 1σ (~6 at 2σ). Judging distance by how spread out the people are, rather than by land area, keeps spread-out archipelagos (Kiribati, Hawaii) fair while still asking for precision where people are concentrated (the Bahamas around Nassau).
+A guess `d` km from the CoM scores `⌈round(1000 · e^(−ln2 · r)) / 10⌉` out of 100, where `r = (d/σ)²` when `d < σ` and `r = d/σ` otherwise. That keeps 100 on the dot and 50 at the 1σ ring, a flat top near the CoM (~96 at 0.25σ, ~84 at 0.5σ), and a gentler exponential past 1σ (~25 at 2σ). The switch is continuous and scores still fall as `d` grows. Judging distance by how spread out the people are, rather than by land area, keeps spread-out archipelagos (Kiribati, Hawaii) fair while still asking for precision where people are concentrated (the Bahamas around Nassau).
 
 ## Stack
 
-Vite · React · TypeScript · plain CSS. SVG map drawn with `d3-geo`. Backend: Python · FastAPI · numpy · rasterio. No auth or database.
+Vite · React · TypeScript · plain CSS. SVG map drawn with `d3-geo`. Backend: Python · FastAPI · numpy · rasterio. Optional auth/scores: Supabase (email/password + Postgres).

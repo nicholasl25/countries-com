@@ -8,6 +8,10 @@ COPY public ./public
 # Baked in at build time (public site code, not a secret).
 ARG VITE_GOATCOUNTER_SITE=
 ENV VITE_GOATCOUNTER_SITE=$VITE_GOATCOUNTER_SITE
+ARG VITE_SUPABASE_URL=
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY=
+ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 RUN npm run build
 
 FROM python:3.12-slim
@@ -18,7 +22,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8080
 COPY backend/requirements-serve.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
-COPY backend/main.py backend/territories.py backend/history.py backend/metrics.py ./
+COPY backend/main.py backend/territories.py backend/history.py backend/metrics.py backend/scores.py backend/daily_schedule.py ./
 COPY backend/data ./data
 COPY --from=web /src/dist ./dist
 EXPOSE 8080

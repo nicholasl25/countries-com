@@ -3,11 +3,14 @@ import {
   type Catalog,
   type CatalogDetail,
   type DailyGame,
+  type DailyScoreResult,
+  type DailyStats,
   type DensityGrid,
   type GameApi,
   type GuessResult,
   type MetricId,
   type MetricInfo,
+  type MyScores,
   type Territory,
   type TerritoryQuery,
   type WorldMap,
@@ -28,6 +31,9 @@ import {
  *   GET  /continents       -> WorldMap
  *   GET  /years            -> { years: number[] }
  *   GET  /daily?date=YYYY-MM-DD -> DailyGame
+ *   POST /daily/score      -> DailyScoreResult
+ *   GET  /daily/stats?date= -> DailyStats
+ *   GET  /me/scores        -> MyScores  (Bearer JWT)
  */
 function yearQuery(year?: number | null): string {
   return year ? `?year=${year}` : ''
@@ -91,5 +97,16 @@ export function createHttpApi(baseUrl: string): GameApi {
     getTimeTravelYears: () => request<{ years: number[] }>('/years').then((r) => r.years),
     getContinents: () => request<WorldMap>('/continents'),
     getDaily: (date) => request<DailyGame>(`/daily?date=${encodeURIComponent(date)}`),
+    submitDailyScore: (body, accessToken) =>
+      request<DailyScoreResult>('/daily/score', {
+        method: 'POST',
+        body: JSON.stringify(body),
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+      }),
+    getDailyStats: (date) => request<DailyStats>(`/daily/stats?date=${encodeURIComponent(date)}`),
+    getMyScores: (accessToken) =>
+      request<MyScores>('/me/scores', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }),
   }
 }

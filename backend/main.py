@@ -9,6 +9,9 @@
     GET  /api/world[?year=]     -> low-detail world map
     GET  /api/years             -> past years the catalog can time travel to
     GET  /api/daily?date=YYYY-MM-DD -> DailyGame
+    POST /api/daily/score           -> { percentile, plays, betterThan }
+    GET  /api/daily/stats?date=     -> { plays, buckets }
+    GET  /api/me/scores             -> { personalBest, scores }  (Bearer JWT)
 
 `year` is population-only time travel (see `history.py`). `metric` picks a
 present-day weight (people / forest / lights / cows); ignored when `year` is set.
@@ -16,7 +19,6 @@ present-day weight (people / forest / lights / cows); ignored when `year` is set
     uvicorn main:app --reload --port 8787
 """
 
-import csv
 import datetime as dt
 import json
 import math
@@ -24,6 +26,14 @@ import os
 import random
 from functools import cache
 from pathlib import Path
+
+# Local `.env` (repo root) for Supabase secrets; Fly injects env directly.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+except ImportError:
+    pass
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -33,6 +43,8 @@ from pydantic import BaseModel, Field
 
 import history
 import metrics as metric_data
+import scores
+from daily_schedule import ANSWERS, DAILY, DAILY_START, DAILY_TYPE_LABELS
 from territories import (
     CATEGORIES,
     TERRITORIES,
@@ -47,7 +59,6 @@ SCORE_K = math.log(2)
 DATA_DIR = Path(__file__).parent / "data"
 # Built frontend. Locally this is the repo's dist/; the image sets STATIC_DIR.
 DIST_DIR = Path(os.environ.get("STATIC_DIR", Path(__file__).resolve().parent.parent / "dist"))
-ANSWERS: dict[str, dict] = json.loads((DATA_DIR / "answers.json").read_text())["answers"]
 PLAYABLE = [t for t in TERRITORIES if t.id in ANSWERS]
 
 # A random-play pool that isn't a catalog group: the largest countries by area.
@@ -82,72 +93,9 @@ def playable_pool(metric: str, category: str | None):
     ]
 
 
-# Fixed daily slots: Easy → State → Medium → Hard → Misc.
-DAILY_TYPES = ("easy", "state", "medium", "hard", "misc")
-DAILY_TYPE_LABELS = {
-    "easy": "Easy",
-    "state": "State",
-    "medium": "Medium",
-    "hard": "Hard",
-    "misc": "Misc",
-}
-
-
-def load_daily() -> dict[dt.date, list[dict]]:
-    """Hand-picked rounds: Easy, State, Medium, Hard, Misc.
-
-    Easy/Medium/Hard also consider outline shape: compact/rounded/simple
-    islands are easier; long asymmetric countries and archipelagos are harder
-    (even when famous). See README and .cursor/rules/daily-difficulty.mdc.
-
-    Misc can optionally time-travel (`misc_year`) OR use a present-day metric
-    (`misc_metric`: forest / lights / cows) — not both.
-    """
-    schedule: dict[dt.date, list[dict]] = {}
-    with open(DATA_DIR / "daily.csv", newline="") as f:
-        for row in csv.DictReader(f):
-            day = dt.date.fromisoformat(row["date"])
-            if day in schedule:
-                raise ValueError(f"daily.csv: {day} is listed twice")
-            year_raw = (row.get("misc_year") or "").strip()
-            misc_year = int(year_raw) if year_raw else None
-            metric_raw = (row.get("misc_metric") or "").strip().lower()
-            misc_metric = metric_data.normalize_metric(metric_raw) if metric_raw else "population"
-            if misc_year is not None and misc_metric != "population":
-                raise ValueError(f"daily.csv {day}: misc can't have both a year and a metric")
-            if misc_year is not None and misc_year not in history.SNAPSHOTS:
-                raise ValueError(f"daily.csv {day}: unknown misc year {misc_year}")
-            if misc_metric != "population" and not metric_data.metric_available(misc_metric):
-                raise ValueError(f"daily.csv {day}: metric {misc_metric} has no data built")
-            rounds = []
-            for kind in DAILY_TYPES:
-                territory_id = (row.get(kind) or "").strip()
-                if not territory_id:
-                    raise ValueError(f"daily.csv {day}: missing {kind} round")
-                year = misc_year if kind == "misc" else None
-                metric = misc_metric if kind == "misc" else "population"
-                if year is None:
-                    t = TERRITORIES_BY_ID.get(territory_id)
-                    if t is None:
-                        raise ValueError(f"daily.csv {day}: unknown territory {territory_id}")
-                    if metric_data.answer_for(metric, territory_id, ANSWERS) is None:
-                        raise ValueError(f"daily.csv {day}: no {metric} data for {territory_id}")
-                    if kind == "state" and "US States" not in t.categories:
-                        raise ValueError(f"daily.csv {day}: {territory_id} is not a US state")
-                    if kind in ("easy", "medium", "hard") and "Countries" not in t.categories:
-                        raise ValueError(f"daily.csv {day}: {territory_id} is not a country")
-                elif history.entry(year, territory_id) is None:
-                    raise ValueError(f"daily.csv {day}: no {territory_id} in {year}")
-                rounds.append({"type": kind, "id": territory_id, "year": year, "metric": metric})
-            schedule[day] = rounds
-    return schedule
-
-
-DAILY = load_daily()
-DAILY_START = min(DAILY, default=dt.date.today())
-
 app = FastAPI(title="Countries.CoM API")
 app.add_middleware(GZipMiddleware)
+app.include_router(scores.router)
 
 
 class LatLon(BaseModel):
@@ -222,11 +170,14 @@ def distance_km(a: LatLon, b: LatLon) -> float:
 def score(distance: float, sigma_km: float) -> int:
     """0–100, judged relative to how spread out the territory's people are (σ).
 
-    Uses e^(−ln2 · (d/σ)²): 100 on the dot, still 50 at the 1σ ring, but flat
-    near the CoM so close misses aren't punished as hard as a pure exponential.
-    (~96 at 0.25σ, ~84 at 0.5σ, ~6 at 2σ.) Internally 0–1000, then /10 ceil."""
+    Uses e^(−ln2 · r) where r = (d/σ)² inside 1σ and d/σ outside. Still 100 on
+    the dot and 50 at the 1σ ring; the square keeps a flat top near the CoM, then
+    past 1σ the drop is the plain exponential (~96 at 0.25σ, ~84 at 0.5σ, ~25 at
+    2σ). Continuous and monotonic in d. Internally 0–1000, then /10 ceil."""
     x = distance / sigma_km
-    points = max(0, round(1000 * math.exp(-SCORE_K * x * x)))
+    # Square only inside the 1σ ring; beyond that leave (d/σ) unsquared.
+    r = x * x if x < 1 else x
+    points = max(0, round(1000 * math.exp(-SCORE_K * r)))
     return math.ceil(points / 10)
 
 
