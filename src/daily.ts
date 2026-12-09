@@ -33,12 +33,11 @@ export function totalScore(scores: number[]): number {
   return scores.reduce((sum, s) => sum + s, 0)
 }
 
-/** Bands match the old 900/800/600/400 cutoffs on the 0–100 scale. */
+/** Bands tuned to e^(−ln2 · (d/σ)²): 🎯 ≥95, 🟢 ≥80, 🟡 ≥50 (1σ), 🟠 ≥20. */
 export function scoreEmoji(score: number): string {
-  if (score >= 90) return '🎯'
-  if (score >= 80) return '🔵'
-  if (score >= 60) return '🟢'
-  if (score >= 40) return '🟡'
+  if (score >= 95) return '🎯'
+  if (score >= 80) return '🟢'
+  if (score >= 50) return '🟡'
   if (score >= 20) return '🟠'
   return '🔴'
 }

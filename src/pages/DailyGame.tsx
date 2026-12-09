@@ -15,7 +15,8 @@ import {
   shareText,
   totalScore,
 } from '../daily'
-import { routeHref } from '../router'
+import { metricDef } from '../metrics'
+import { absoluteHref, routeHref } from '../router'
 
 export function DailyGame() {
   const [date] = useState(localDate)
@@ -65,8 +66,7 @@ export function DailyGame() {
     }
   }
 
-  const url = `${window.location.origin}${window.location.pathname}${routeHref({ page: 'daily' })}`
-  const text = game && finished ? shareText(game, played, url) : ''
+  const text = game && finished ? shareText(game, played, absoluteHref({ page: 'daily' })) : ''
 
   async function copy() {
     const ok = await copyText(text)
@@ -76,9 +76,10 @@ export function DailyGame() {
 
   return (
     <GuessRound
-      key={`${date}-${current}-${round?.territory.id ?? ''}-${round?.year ?? ''}`}
+      key={`${date}-${current}-${round?.territory.id ?? ''}-${round?.year ?? ''}-${round?.metric ?? 'population'}`}
       territory={round?.territory ?? null}
       year={round?.year ?? null}
+      metric={round?.metric ?? 'population'}
       loadError={error}
       onRetry={load}
       header={
@@ -95,7 +96,7 @@ export function DailyGame() {
                     ? `Round ${i + 1}: ${r.label}`
                     : `Round ${i + 1}: ${r.label}, ${formatPercent(score)}`
                 return (
-                  <li key={`${i}-${r.territory.id}-${r.year ?? 'now'}`}>
+                  <li key={`${i}-${r.territory.id}-${r.year ?? 'now'}-${r.metric}`}>
                     <button
                       type="button"
                       className={`daily-round${i === current ? ' is-current' : ''}${score !== undefined ? ' is-done' : ''}`}
@@ -142,6 +143,13 @@ type SummaryProps = {
   copied: boolean | null
 }
 
+function roundPlaceName(round: DailyRound): string {
+  const name = round.territory.name
+  if (round.year != null) return `${name} (${round.year})`
+  if (round.metric && round.metric !== 'population') return `${name} (${metricDef(round.metric).label})`
+  return name
+}
+
 function DailySummary({ game, played, text, copied }: SummaryProps) {
   const total = totalScore(played.map((r) => r.result.score))
   const possible = game.rounds.length * MAX_ROUND_SCORE
@@ -155,11 +163,11 @@ function DailySummary({ game, played, text, copied }: SummaryProps) {
       </p>
       <ol className="daily-breakdown">
         {played.map((r, i) => (
-          <li key={`${i}-${game.rounds[i].territory.id}-${game.rounds[i].year ?? 'now'}`}>
+          <li key={`${i}-${game.rounds[i].territory.id}-${game.rounds[i].year ?? 'now'}-${game.rounds[i].metric}`}>
             <span aria-hidden="true">{scoreEmoji(r.result.score)}</span>
             <span className="daily-breakdown-name">
               <span className="daily-breakdown-type">Round #{i + 1}</span>
-              {game.rounds[i].territory.name}
+              {roundPlaceName(game.rounds[i])}
             </span>
             <span className="daily-breakdown-score">{formatPercent(r.result.score)}</span>
           </li>

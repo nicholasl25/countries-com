@@ -53,6 +53,7 @@ export function GuessRound({
 
   const activeMetric = year ? 'population' : metric
   const def = metricDef(activeMetric)
+  const MetricIcon = def.icon
   const loading = !territory && !loadError
   const ready = territory && !played && !pending
 
@@ -74,7 +75,13 @@ export function GuessRound({
 
   const result = played?.result
   const heatStops = year ? PAST_HEAT_STOPS : def.heatStops
-  const placeName = territory && (year ? `${territory.name} (${year})` : territory.name)
+  const placeName =
+    territory &&
+    (year
+      ? `${territory.name} (${year})`
+      : activeMetric !== 'population'
+        ? `${territory.name} (${def.label})`
+        : territory.name)
   const themeClass = year ? 'is-past' : def.themeClass
 
   return (
@@ -131,6 +138,7 @@ export function GuessRound({
               trueCom={result?.trueCom ?? null}
               comColor={def.comColor}
               comLabel={`${def.label} center of mass`}
+              comMetric={activeMetric}
               sigmaKm={result?.sigmaKm ?? null}
               density={result?.density ?? null}
               heatStops={heatStops}
@@ -151,9 +159,15 @@ export function GuessRound({
               </div>
               <div>
                 <dt>
-                  <svg className="summary-icon" viewBox="-8 -8 16 16" aria-hidden="true">
-                    <circle r="4.5" className="pin-core com" style={{ fill: def.comColor }} />
-                  </svg>
+                  {activeMetric === 'population' ? (
+                    <svg className="summary-icon" viewBox="-8 -8 16 16" aria-hidden="true">
+                      <circle r="4.5" className="pin-core com" style={{ fill: def.comColor }} />
+                    </svg>
+                  ) : (
+                    <span className="summary-metric-icon" style={{ color: def.comColor }} aria-hidden="true">
+                      <MetricIcon />
+                    </span>
+                  )}
                   True CoM:
                 </dt>
                 <dd>{formatLatLon(played.result.trueCom, true)}</dd>

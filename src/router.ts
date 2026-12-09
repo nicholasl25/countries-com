@@ -3,18 +3,22 @@ import type { MetricId } from './api'
 import { parseMetric } from './metrics'
 
 /**
- * Hash-based routes, so the app works from any static host without server
- * rewrites:
+ * Path-based routes (History API). The server must serve index.html for
+ * unknown paths so deep links work:
  *
- *   #/ or #/daily              today's daily game (default; always the present)
- *   #/random[?c=<group>][&y=][&m=]  random game; `m` is the CoM metric
- *   #/play/<id>[?y=][&m=]      game on a specific territory
- *   #/catalog                  region cards
- *   #/catalog?c=<group>        territories in one group
- *   #/catalog/<id>[?c=<group>] one territory's heat map and answer
+ *   / or /daily                 today's daily game (always the present)
+ *   /random[?c=<group>][&y=][&m=]  random game; `m` is the CoM metric
+ *   /play/<id>[?y=][&m=]        game on a specific territory
+ *   /catalog                    region cards
+ *   /catalog?c=<group>          territories in one group
+ *   /catalog/<id>[?c=<group>]   one territory's heat map and answer
+ *   /about                      how the game works
+ *   /sources                    data source credits and links
  *
- * Catalog and Random take `y=<year>` to time travel (e.g. #/random?y=1970).
+ * Catalog and Random take `y=<year>` to time travel (e.g. /catalog?y=1970).
  * `m` is ignored while time traveling (population only). Daily never time-travels.
+ *
+ * Old `#/…` links are rewritten to paths on load.
  */
 export type Route =
   | { page: 'random'; category: string | null; year: number | null; metric: MetricId }
@@ -22,9 +26,30 @@ export type Route =
   | { page: 'catalog'; category: string | null; year: number | null }
   | { page: 'territory'; id: string; category: string | null; year: number | null }
   | { page: 'daily' }
+  | { page: 'about' }
+  | { page: 'sources' }
 
-export function parseRoute(hash: string): Route {
-  const [path, query = ''] = hash.replace(/^#/, '').split('?')
+const listeners = new Set<() => void>()
+
+function emit() {
+  listeners.forEach((listener) => listener())
+}
+
+function currentPath(): string {
+  return `${window.location.pathname}${window.location.search}`
+}
+
+/** Turn a `#/…` bookmark into a real path once, then drop the hash. */
+export function migrateHashRoute() {
+  const hash = window.location.hash
+  if (!hash.startsWith('#/')) return
+  const next = hash.slice(1) || '/'
+  window.history.replaceState(null, '', next)
+}
+
+export function parseRoute(pathWithSearch: string): Route {
+  const raw = pathWithSearch.startsWith('#') ? pathWithSearch.slice(1) : pathWithSearch
+  const [path, query = ''] = raw.split('?')
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
   const params = new URLSearchParams(query)
   const category = params.get('c')
@@ -44,7 +69,12 @@ export function parseRoute(hash: string): Route {
         : { page: 'catalog', category, year }
     case 'random':
       return { page: 'random', category, year, metric }
+    case 'about':
+      return { page: 'about' }
+    case 'sources':
+      return { page: 'sources' }
     case 'daily':
+    case undefined:
     default:
       // Daily is always the present, even if a stray `y` is in the URL.
       return { page: 'daily' }
@@ -68,21 +98,30 @@ function withQuery(
 export function routeHref(route: Route): string {
   switch (route.page) {
     case 'random':
-      return withQuery('#/random', route.category, route.year, route.metric)
+      return withQuery('/random', route.category, route.year, route.metric)
     case 'play':
-      return withQuery(`#/play/${encodeURIComponent(route.id)}`, null, route.year, route.metric)
+      return withQuery(`/play/${encodeURIComponent(route.id)}`, null, route.year, route.metric)
     case 'catalog':
-      return withQuery('#/catalog', route.category, route.year)
+      return withQuery('/catalog', route.category, route.year)
     case 'territory':
-      return withQuery(`#/catalog/${encodeURIComponent(route.id)}`, route.category, route.year)
+      return withQuery(`/catalog/${encodeURIComponent(route.id)}`, route.category, route.year)
     case 'daily':
-      return '#/daily'
+      return '/daily'
+    case 'about':
+      return '/about'
+    case 'sources':
+      return '/sources'
   }
 }
 
-/** The time-travel year of a route, or null in the present / on Daily. */
+/** Absolute URL for sharing (origin + path). */
+export function absoluteHref(route: Route): string {
+  return new URL(routeHref(route), window.location.origin).href
+}
+
+/** The time-travel year of a route, or null in the present / on Daily / About / Sources. */
 export function routeYear(route: Route): number | null {
-  return route.page === 'daily' ? null : route.year
+  return route.page === 'daily' || route.page === 'about' || route.page === 'sources' ? null : route.year
 }
 
 export function routeMetric(route: Route): MetricId {
@@ -91,16 +130,71 @@ export function routeMetric(route: Route): MetricId {
 }
 
 export function navigate(route: Route) {
-  window.location.hash = routeHref(route)
+  const href = routeHref(route)
+  if (href !== currentPath()) {
+    window.history.pushState(null, '', href)
+  }
+  emit()
+}
+
+/**
+ * Same-origin `<a href="/…">` clicks use the History API instead of a full
+ * reload. External links, new tabs, and `/api` are left alone.
+ */
+export function installClientRouting() {
+  migrateHashRoute()
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    const target = event.target
+    if (!(target instanceof Element)) return
+    const anchor = target.closest('a')
+    if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return
+
+    const href = anchor.getAttribute('href')
+    if (!href || href.startsWith('mailto:') || href.startsWith('tel:')) return
+
+    let url: URL
+    try {
+      url = new URL(href, window.location.href)
+    } catch {
+      return
+    }
+    if (url.origin !== window.location.origin) return
+    if (url.pathname.startsWith('/api')) return
+
+    event.preventDefault()
+    const next = `${url.pathname}${url.search}`
+    if (next !== currentPath()) {
+      window.history.pushState(null, '', next)
+    }
+    emit()
+  })
 }
 
 function subscribe(onChange: () => void) {
-  window.addEventListener('hashchange', onChange)
-  return () => window.removeEventListener('hashchange', onChange)
+  listeners.add(onChange)
+  return () => {
+    listeners.delete(onChange)
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', emit)
+}
+
+/** Subscribe to path changes (pushState, link clicks, back/forward). */
+export function onRouteChange(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 /** The current route; re-renders on navigation. */
 export function useRoute(): Route {
-  const hash = useSyncExternalStore(subscribe, () => window.location.hash)
-  return parseRoute(hash)
+  const path = useSyncExternalStore(subscribe, currentPath, () => '/')
+  return parseRoute(path)
 }

@@ -1,4 +1,6 @@
-import type { ReactNode, SVGProps } from 'react'
+import { cowHead } from '@lucide/lab'
+import { Icon, Lightbulb, TreePine, User, type LucideProps } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 /** Present-day CoM targets. Time travel is always population. */
 export type MetricId = 'population' | 'forest' | 'lights' | 'cows'
@@ -9,75 +11,41 @@ export type MetricDef = {
   /** Short instruction noun: "population", "forest biomass", … */
   noun: string
   massLabel: string
+  /** Shown after catalog totals, e.g. "metric tons" */
+  unit: string
   heatLow: string
   heatHigh: string
-  /** Dot / toggle color (catalog overlays keep land blue) */
+  /** Metric button / mode accent (People stays blue) */
+  accent: string
+  /** CoM pin color on the map (People stays the original red) */
   comColor: string
   /** CSS class on `.page` / `.board-wrap` when this is the active play theme */
   themeClass: string | null
   /** Heat map stops, sparse → dense */
   heatStops: readonly string[]
-  icon: (props: SVGProps<SVGSVGElement>) => ReactNode
+  icon: (props: LucideProps) => ReactNode
 }
 
-function iconProps(props: SVGProps<SVGSVGElement>) {
-  return {
-    viewBox: '0 0 24 24',
-    width: '1.1em',
-    height: '1.1em',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.75,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true as const,
-    ...props,
-  }
+const iconDefaults: LucideProps = {
+  size: '1.1em',
+  strokeWidth: 1.75,
+  'aria-hidden': true,
 }
 
-function PeopleIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...iconProps(props)}>
-      <circle cx="9" cy="7" r="3" />
-      <path d="M3 20v-1a5 5 0 0 1 10 0v1" />
-      <circle cx="17" cy="8" r="2.5" />
-      <path d="M22 20v-1a4 4 0 0 0-5-3.85" />
-    </svg>
-  )
+function PeopleIcon(props: LucideProps) {
+  return <User {...iconDefaults} {...props} />
 }
 
-function ForestIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M12 21v-6" />
-      <path d="M12 15 7 9h10l-5 6Z" />
-      <path d="M12 11 8.5 6h7L12 11Z" />
-      <path d="M12 8 10 5h4L12 8Z" />
-    </svg>
-  )
+function ForestIcon(props: LucideProps) {
+  return <TreePine {...iconDefaults} {...props} />
 }
 
-function LightsIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...iconProps(props)}>
-      <path d="M9 18h6" />
-      <path d="M10 21h4" />
-      <path d="M12 3a6 6 0 0 0-3.5 10.8V16h7v-2.2A6 6 0 0 0 12 3Z" />
-    </svg>
-  )
+function LightsIcon(props: LucideProps) {
+  return <Lightbulb {...iconDefaults} {...props} />
 }
 
-function CowsIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...iconProps(props)}>
-      <ellipse cx="12" cy="13.5" rx="7" ry="4.5" />
-      <circle cx="8.5" cy="8" r="2.2" />
-      <circle cx="15.5" cy="8" r="2.2" />
-      <path d="M10.5 8.2h3" />
-      <path d="M7 17.5v2.5M17 17.5v2.5" />
-      <path d="M9.5 12.5h.1M14.5 12.5h.1" />
-    </svg>
-  )
+function CowsIcon(props: LucideProps) {
+  return <Icon iconNode={cowHead} {...iconDefaults} {...props} />
 }
 
 /** Blue people (default), green forest, black lights, yellow cows. */
@@ -87,9 +55,12 @@ export const METRICS: Record<MetricId, MetricDef> = {
     label: 'People',
     noun: 'population',
     massLabel: 'Population',
+    unit: 'people',
     heatLow: 'Fewer people',
     heatHigh: 'More',
-    comColor: '#1d5fd1',
+    accent: '#1d5fd1',
+    // Same red as the original `--com` pin; land and buttons stay blue.
+    comColor: '#ff4d1a',
     themeClass: null,
     heatStops: ['#1d5fd1', '#1fa7c9', '#8fdc5a', '#ffd23f', '#fff6d5'],
     icon: PeopleIcon,
@@ -99,11 +70,14 @@ export const METRICS: Record<MetricId, MetricDef> = {
     label: 'Forest',
     noun: 'forest biomass',
     massLabel: 'Aboveground biomass',
+    unit: 'metric tons',
     heatLow: 'Less biomass',
     heatHigh: 'More',
+    accent: '#1b7f3a',
     comColor: '#1b7f3a',
     themeClass: 'is-forest',
-    heatStops: ['#1b7f3a', '#3fa34a', '#a3d977', '#e8f5c8', '#f7fff0'],
+    // Pale → deep green so greener reads as more forest
+    heatStops: ['#f7fff0', '#e8f5c8', '#a3d977', '#3fa34a', '#1b7f3a'],
     icon: ForestIcon,
   },
   lights: {
@@ -111,8 +85,10 @@ export const METRICS: Record<MetricId, MetricDef> = {
     label: 'Lights',
     noun: 'night lights',
     massLabel: 'Night lights',
+    unit: 'nanoWatts/cm²/sr',
     heatLow: 'Darker',
     heatHigh: 'Brighter',
+    accent: '#111111',
     comColor: '#111111',
     themeClass: 'is-lights',
     // Black → amber → yellow highs after a guess
@@ -123,14 +99,22 @@ export const METRICS: Record<MetricId, MetricDef> = {
     id: 'cows',
     label: 'Cows',
     noun: 'cows',
-    massLabel: 'Cows (methane)',
+    massLabel: 'Enteric methane',
+    unit: 'metric tons CH₄',
     heatLow: 'Fewer cows',
     heatHigh: 'More',
+    accent: '#e6b800',
     comColor: '#e6b800',
     themeClass: 'is-cows',
-    heatStops: ['#e6b800', '#f0c93a', '#f6de7a', '#fff1b8', '#fffceb'],
+    // Yellow → white; start a touch darker than the original #e6b800
+    heatStops: ['#c9a000', '#e0c43a', '#f0d86a', '#fff1b8', '#fffceb'],
     icon: CowsIcon,
   },
+}
+
+/** Catalog fact totals: `12,345,678 metric tons`, etc. */
+export function formatMass(value: number, unit: string): string {
+  return `${Math.round(value).toLocaleString('en-US')} ${unit}`
 }
 
 export const METRIC_ORDER: MetricId[] = ['population', 'forest', 'lights', 'cows']
@@ -143,4 +127,10 @@ export function metricDef(id: string | null | undefined): MetricDef {
 export function parseMetric(value: string | null | undefined): MetricId {
   if (value && value in METRICS) return value as MetricId
   return 'population'
+}
+
+/** Catalog / popup copy when a territory has no mass for this metric. */
+export function noDataMessage(metric: MetricId): string {
+  const { noun } = METRICS[metric]
+  return `No ${noun} in this territory in our dataset — it isn’t included in Random for this metric.`
 }

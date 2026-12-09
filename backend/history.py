@@ -34,7 +34,7 @@ def in_category(year: int, territory_id: str, category: str | None) -> bool:
     e = entry(year, territory_id)
     if e is None:
         return False
-    if not category:
+    if not category or category == "all":
         return True
     if category == "100 Largest Countries":
         # Same idea as the present game: the 100 biggest countries by area that year.

@@ -28,8 +28,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 import history
@@ -64,11 +63,23 @@ LARGEST = {
 
 
 def in_category(t, category: str | None) -> bool:
-    if not category:
+    # "all" is the Random UI's every-territory pool, not a catalog group.
+    if not category or category == "all":
         return True
     if category == LARGEST_CATEGORY:
         return t.id in LARGEST
     return category in t.categories
+
+
+def playable_pool(metric: str, category: str | None):
+    """Present-day random pool: category ∩ territories that have data for `metric`."""
+    if metric == "population":
+        return [t for t in PLAYABLE if in_category(t, category)]
+    return [
+        t
+        for t in PLAYABLE
+        if in_category(t, category) and metric_data.answer_for(metric, t.id, ANSWERS) is not None
+    ]
 
 
 # Fixed daily slots: Easy → State → Medium → Hard → Misc.
@@ -83,7 +94,15 @@ DAILY_TYPE_LABELS = {
 
 
 def load_daily() -> dict[dt.date, list[dict]]:
-    """Hand-picked rounds: Easy, State, Medium, Hard, Misc (+ optional year)."""
+    """Hand-picked rounds: Easy, State, Medium, Hard, Misc.
+
+    Easy/Medium/Hard also consider outline shape: compact/rounded/simple
+    islands are easier; long asymmetric countries and archipelagos are harder
+    (even when famous). See README and .cursor/rules/daily-difficulty.mdc.
+
+    Misc can optionally time-travel (`misc_year`) OR use a present-day metric
+    (`misc_metric`: forest / lights / cows) — not both.
+    """
     schedule: dict[dt.date, list[dict]] = {}
     with open(DATA_DIR / "daily.csv", newline="") as f:
         for row in csv.DictReader(f):
@@ -92,25 +111,34 @@ def load_daily() -> dict[dt.date, list[dict]]:
                 raise ValueError(f"daily.csv: {day} is listed twice")
             year_raw = (row.get("misc_year") or "").strip()
             misc_year = int(year_raw) if year_raw else None
+            metric_raw = (row.get("misc_metric") or "").strip().lower()
+            misc_metric = metric_data.normalize_metric(metric_raw) if metric_raw else "population"
+            if misc_year is not None and misc_metric != "population":
+                raise ValueError(f"daily.csv {day}: misc can't have both a year and a metric")
             if misc_year is not None and misc_year not in history.SNAPSHOTS:
                 raise ValueError(f"daily.csv {day}: unknown misc year {misc_year}")
+            if misc_metric != "population" and not metric_data.metric_available(misc_metric):
+                raise ValueError(f"daily.csv {day}: metric {misc_metric} has no data built")
             rounds = []
             for kind in DAILY_TYPES:
                 territory_id = (row.get(kind) or "").strip()
                 if not territory_id:
                     raise ValueError(f"daily.csv {day}: missing {kind} round")
                 year = misc_year if kind == "misc" else None
+                metric = misc_metric if kind == "misc" else "population"
                 if year is None:
                     t = TERRITORIES_BY_ID.get(territory_id)
-                    if territory_id not in ANSWERS or t is None:
+                    if t is None:
                         raise ValueError(f"daily.csv {day}: unknown territory {territory_id}")
+                    if metric_data.answer_for(metric, territory_id, ANSWERS) is None:
+                        raise ValueError(f"daily.csv {day}: no {metric} data for {territory_id}")
                     if kind == "state" and "US States" not in t.categories:
                         raise ValueError(f"daily.csv {day}: {territory_id} is not a US state")
                     if kind in ("easy", "medium", "hard") and "Countries" not in t.categories:
                         raise ValueError(f"daily.csv {day}: {territory_id} is not a country")
                 elif history.entry(year, territory_id) is None:
                     raise ValueError(f"daily.csv {day}: no {territory_id} in {year}")
-                rounds.append({"type": kind, "id": territory_id, "year": year})
+                rounds.append({"type": kind, "id": territory_id, "year": year, "metric": metric})
             schedule[day] = rounds
     return schedule
 
@@ -192,10 +220,13 @@ def distance_km(a: LatLon, b: LatLon) -> float:
 
 
 def score(distance: float, sigma_km: float) -> int:
-    """0–100, judged relative to how spread out the territory's people are
-    (σ): 100 on the dot, and 2× fewer points per σ of distance — 50 at 1σ,
-    25 at 2σ, 13 at 3σ. The 0–1000 score, divided by 10 and rounded up."""
-    points = max(0, round(1000 * math.exp(-SCORE_K * distance / sigma_km)))
+    """0–100, judged relative to how spread out the territory's people are (σ).
+
+    Uses e^(−ln2 · (d/σ)²): 100 on the dot, still 50 at the 1σ ring, but flat
+    near the CoM so close misses aren't punished as hard as a pure exponential.
+    (~96 at 0.25σ, ~84 at 0.5σ, ~6 at 2σ.) Internally 0–1000, then /10 ceil."""
+    x = distance / sigma_km
+    points = max(0, round(1000 * math.exp(-SCORE_K * x * x)))
     return math.ceil(points / 10)
 
 
@@ -245,11 +276,7 @@ def get_territory(
         if m != "population" and metric_data.answer_for(m, id, ANSWERS) is None:
             raise HTTPException(404, f'No {m} data for "{id}".')
         return {**body, "metric": m}
-    if m == "population":
-        pool = [t for t in PLAYABLE if in_category(t, category)]
-    else:
-        answers = metric_data.load_metric_answers(m)
-        pool = [t for t in PLAYABLE if in_category(t, category) and t.id in answers]
+    pool = playable_pool(m, category)
     if not pool:
         raise HTTPException(404, f'No territories in "{category}" for {m}.')
     return {**territory_json(random.choice(pool).id), "metric": m}
@@ -390,20 +417,24 @@ def get_daily(date: str = "") -> dict:
     rounds = []
     for slot in slots:
         label = DAILY_TYPE_LABELS[slot["type"]]
+        metric = slot.get("metric") or "population"
         if slot["year"] is not None:
             label = f"{label} · {slot['year']}"
+        elif metric != "population":
+            label = f"{label} · {metric_data.METRIC_META[metric]['shortLabel']}"
         rounds.append(
             {
                 "type": slot["type"],
                 "label": label,
                 "year": slot["year"],
+                "metric": metric,
                 "territory": territory_json(slot["id"], slot["year"]),
             }
         )
     return {
         "date": day.isoformat(),
-        # Day #0 is the first scheduled date (soft launch); Day #1 is the public start.
-        "number": (day - DAILY_START).days,
+        # Day #1 is the first scheduled date (public launch).
+        "number": (day - DAILY_START).days + 1,
         "rounds": rounds,
     }
 
@@ -451,6 +482,22 @@ async def validation_error(_: Request, exc: RequestValidationError) -> JSONRespo
     )
 
 
-# After the API routes, so /api is never served as a file. Hash routes need only index.html.
+# After the API routes, so /api is never served as a file. Unknown paths get
+# index.html so path-based frontend routes (/daily, /catalog/germany, …) work.
 if DIST_DIR.is_dir():
-    app.mount("/", StaticFiles(directory=DIST_DIR, html=True), name="site")
+    DIST_ROOT = DIST_DIR.resolve()
+
+    def spa_file(full_path: str = "") -> FileResponse:
+        if full_path:
+            candidate = (DIST_DIR / full_path).resolve()
+            if candidate.is_file() and candidate.is_relative_to(DIST_ROOT):
+                return FileResponse(candidate)
+        return FileResponse(DIST_DIR / "index.html")
+
+    @app.get("/")
+    def spa_root() -> FileResponse:
+        return spa_file()
+
+    @app.get("/{full_path:path}")
+    def spa(full_path: str) -> FileResponse:
+        return spa_file(full_path)

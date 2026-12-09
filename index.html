@@ -4,20 +4,55 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Countries.CoM — guess the population center</title>
     <meta
       name="description"
-      content="Countries.COM — guess the population center of mass on a map."
+      content="Daily map game: click where you think a country’s population center of mass is. Scored by how close you land."
     />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Countries.CoM" />
+    <meta property="og:url" content="https://countries-com.com/" />
+    <meta property="og:title" content="Countries.CoM — guess the population center" />
+    <meta
+      property="og:description"
+      content="Daily map game: click where you think a country’s population center of mass is. Scored by how close you land."
+    />
+    <meta property="og:image" content="https://countries-com.com/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Countries.CoM" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Countries.CoM — guess the population center" />
+    <meta
+      name="twitter:description"
+      content="Daily map game: click where you think a country’s population center of mass is. Scored by how close you land."
+    />
+    <meta name="twitter:image" content="https://countries-com.com/og.jpg" />
+
+    <link rel="canonical" href="https://countries-com.com/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap"
       rel="stylesheet"
     />
-    <title>Countries.COM</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Visible before JS; also what non-JS crawlers read. React replaces this on boot. -->
+      <article class="about-crawl">
+        <h1>Countries.CoM</h1>
+        <p>
+          A daily map game. Guess the population center of mass — where people actually balance out —
+          not the geographic middle of the land. Closer clicks score higher.
+        </p>
+        <p>Five new rounds each day, plus Random and a Catalog with answers and heat maps.</p>
+        <p><a href="/about">How it works</a> · <a href="/daily">Play today’s Daily</a></p>
+      </article>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

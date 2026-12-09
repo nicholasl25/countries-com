@@ -3,10 +3,12 @@ import type { MetricId } from './api'
 import { api } from './api'
 import { TimeTravelBanner } from './components/TimeTravel'
 import { metricDef } from './metrics'
+import { About } from './pages/About'
 import { Catalog } from './pages/Catalog'
 import { CatalogTerritory } from './pages/CatalogTerritory'
 import { DailyGame } from './pages/DailyGame'
 import { RandomGame } from './pages/RandomGame'
+import { Sources } from './pages/Sources'
 import { routeHref, routeMetric, routeYear, useRoute, type Route } from './router'
 import './styles.css'
 
@@ -103,21 +105,56 @@ export default function App() {
           <CatalogTerritory id={route.id} category={route.category} year={route.year} />
         )}
         {route.page === 'daily' && <DailyGame />}
+        {route.page === 'about' && <About />}
+        {route.page === 'sources' && <Sources />}
       </main>
 
       <footer className="foot">
-        {year ? (
+        {route.page === 'sources' ? (
           <p>
-            Borders: CShapes 2.0, ETH Zürich. Population: HYDE 3.2.1, PBL / Utrecht University (CC0).
+            Open datasets only. Click a name above for the original download page.{' '}
+            <a href={routeHref({ page: 'about' })}>About the game</a>
+          </p>
+        ) : route.page === 'about' ? (
+          <p>
+            Population data: GHS-POP 2025, European Commission JRC (CC BY 4.0).{' '}
+            <a href={routeHref({ page: 'sources' })}>All sources</a>
+          </p>
+        ) : year ? (
+          <p>
+            Borders: CShapes 2.0, ETH Zürich. Population: HYDE 3.2.1, PBL / Utrecht University (CC0).{' '}
+            <a href={routeHref({ page: 'about' })}>About</a>
+            {' · '}
+            <a href={routeHref({ page: 'sources' })}>All sources</a>
           </p>
         ) : metric === 'forest' ? (
-          <p>Forest data: ESA CCI Biomass v7 aboveground biomass.</p>
+          <p>
+            Forest data: ESA CCI Biomass v7 aboveground biomass.{' '}
+            <a href={routeHref({ page: 'about' })}>About</a>
+            {' · '}
+            <a href={routeHref({ page: 'sources' })}>All sources</a>
+          </p>
         ) : metric === 'lights' ? (
-          <p>Night lights: VIIRS VNL v2.2 (Earth Observation Group / Payne Institute).</p>
+          <p>
+            Night lights: VIIRS VNL v2.2 (Earth Observation Group / Payne Institute).{' '}
+            <a href={routeHref({ page: 'about' })}>About</a>
+            {' · '}
+            <a href={routeHref({ page: 'sources' })}>All sources</a>
+          </p>
         ) : metric === 'cows' ? (
-          <p>Cows proxy: EDGAR 2025 enteric fermentation CH₄ (JRC).</p>
+          <p>
+            Cows proxy: EDGAR 2025 enteric fermentation CH₄ (JRC).{' '}
+            <a href={routeHref({ page: 'about' })}>About</a>
+            {' · '}
+            <a href={routeHref({ page: 'sources' })}>All sources</a>
+          </p>
         ) : (
-          <p>Population data: GHS-POP 2025, European Commission JRC (CC BY 4.0).</p>
+          <p>
+            Population data: GHS-POP 2025, European Commission JRC (CC BY 4.0).{' '}
+            <a href={routeHref({ page: 'about' })}>About</a>
+            {' · '}
+            <a href={routeHref({ page: 'sources' })}>All sources</a>
+          </p>
         )}
       </footer>
     </div>

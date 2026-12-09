@@ -108,10 +108,7 @@ export function RandomGame({
       loadError={error}
       onRetry={() => loadTerritory(territoryId)}
       header={
-        <div className="game-pickers">
-          {!year && availableMetrics.length > 1 && (
-            <MetricPicker available={availableMetrics} value={activeMetric} onChange={setMetric} />
-          )}
+        <div className="game-toolbar">
           <label className="mode-picker">
             <span className="mode-picker-label">Random from</span>
             <select
@@ -148,6 +145,9 @@ export function RandomGame({
               })}
             </select>
           </label>
+          {!year && availableMetrics.length > 1 && (
+            <MetricPicker available={availableMetrics} value={activeMetric} onChange={setMetric} />
+          )}
         </div>
       }
       played={played}

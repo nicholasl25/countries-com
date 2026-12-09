@@ -32,8 +32,8 @@ The precomputed answers are committed in `backend/data/answers.json`, so you don
 
 ```
 src/            frontend (never sees population data or answers up front)
-  App.tsx       header menu + page switch (hash routes, see router.ts)
-  pages/        DailyGame, RandomGame, Catalog, CatalogTerritory
+  App.tsx       header menu + page switch (path routes, see router.ts)
+  pages/        DailyGame, RandomGame, Catalog, CatalogTerritory, About, Sources
   components/   GuessRound (one guess + score), TerritoryMap (outline, heat map, guess X, CoM dot), RegionCard, TimeTravel
   daily.ts      daily game: local date, saved progress, share text
   regions.ts    catalog region cards (title, category, preview bounds)
@@ -67,17 +67,20 @@ API (all lat/lon; errors return `{ "error": "message" }`):
 Each day's rounds are listed in `backend/data/daily.csv`, one row per day:
 
 ```csv
-date,round1,round2,round3,round4
-2026-11-02,italy,us-california,egypt,australia
+date,easy,state,medium,hard,misc,misc_year,misc_metric
+2026-12-08,japan,us-california,kenya,romania,finland,,forest
+2026-12-09,germany,us-florida,peru,ghana,siam,1930,
 ```
 
-Ids are the ones used in the catalog URLs (`#/catalog/<id>`): country slugs like `south-korea`, and `us-<state>` for states. The API checks every id on startup and refuses to start if one is unknown, so a typo shows up immediately. It only reloads on Python changes, so touch `main.py` after editing the CSV. The day's number (`Daily #N`) counts from the first date in the file. Days with no row show "No daily game today". Progress is saved in the browser, so a reload keeps the day's scores and can't replay a round.
+Slots are Easy → State → Medium → Hard → Misc. Ids are the ones used in the catalog URLs (`/catalog/<id>`). Misc can optionally time-travel (`misc_year`) **or** use a present-day metric (`misc_metric`: `forest`, `lights`, or `cows`) — not both. The API checks every id on startup and refuses to start if one is unknown, so a typo shows up immediately. It only reloads on Python changes, so touch `main.py` after editing the CSV. The day's number (`Daily #N`) counts from the first date in the file as Day #1. Days with no row show "No daily game today". Progress is saved in the browser, so a reload keeps the day's scores and can't replay a round.
+
+**Difficulty (Easy / Medium / Hard)** weighs fame, outline shape, and (for continuous countries) dart-board size (`σ` vs land size). See the full country tier list in [`backend/data/country-difficulty.md`](backend/data/country-difficulty.md). Compact / rounded places play easier; long asymmetric shapes and archipelagos play harder (even famous ones like Japan or the Philippines).
 
 Set `VITE_API_URL` (see `.env.example`) to point the frontend at a server other than `/api`.
 
 ### Analytics (optional)
 
-Daily visitors and plays are tracked with [GoatCounter](https://www.goatcounter.com) (free for personal / small sites, no cookies). Create a site there, then set `VITE_GOATCOUNTER_SITE` to your subdomain code (e.g. `countries-com`) in `.env` locally, or as a Docker/Fly build arg when deploying. The dashboard shows pageviews (`#/daily`, `#/random`, …) and events: `guess`, `guess-past`, `daily-start`, `daily-complete`.
+Daily visitors and plays are tracked with [GoatCounter](https://www.goatcounter.com) (free for personal / small sites, no cookies). Create a site there, then set `VITE_GOATCOUNTER_SITE` to your subdomain code (e.g. `countries-com`) in `.env` locally, or as a Docker/Fly build arg when deploying. The dashboard shows pageviews (`/daily`, `/random`, …) and events: `guess`, `guess-past`, `daily-start`, `daily-complete`.
 
 ### How the center of mass is computed
 
@@ -99,7 +102,7 @@ Icons (not emoji) pick the target. In the catalog you can toggle several CoM dot
 
 ### Time travel
 
-The catalog's **Time Travel?** button shows the world on 1 January of every decade from 1890 to 2010 (`#/catalog?y=1970`). Each year lists the countries and colonies that existed that day, under the name they had then, with today's name for plain renames ("Dahomey (1970)", now Benin; search finds either), plus the six continents (today's outlines) with that year's population. US states, Canadian provinces and UK nations are present-day only, and past years are browse-only: the game always uses the present. The site turns red while you're in the past. Time travel does not include forest / lights / cows.
+The catalog's **Time Travel?** button shows the world on 1 January of every decade from 1890 to 2010 (`/catalog?y=1970`). Each year lists the countries and colonies that existed that day, under the name they had then, with today's name for plain renames ("Dahomey (1970)", now Benin; search finds either), plus the six continents (today's outlines) with that year's population. US states, Canadian provinces and UK nations are present-day only, and past years are browse-only: the game always uses the present. The site turns red while you're in the past. Time travel does not include forest / lights / cows.
 
 Borders are [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (Schvitz et al. 2022, ETH Zürich), which maps independent states and dependent territories from 1886 to 2019. Population is [HYDE 3.2.1](https://doi.org/10.17026/dans-25g-gez3) (Klein Goldewijk et al. 2017, CC0), a ~9 km (5 arc-minute) historical estimate. Small places therefore look blocky, and a few atolls (Maldives, French Polynesia) have no data and are skipped. Era names live in `backend/data/history_names.csv`: a CShapes name, the year it stopped being used, the name before then, and today's name if it was only a rename.
 
@@ -109,7 +112,7 @@ Borders are [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (Schvitz et al. 202
 
 The offline step also finds each territory's **spread σ**, treating its population as a 2D normal distribution around the CoM: a 2D normal has 39.3% of its mass within 1σ, so σ is the distance from the CoM within which 39.3% of people live. Unlike a root-mean-square distance, a few far-off islands (France's overseas departments) can't inflate it. Rings at 1σ, 2σ and 3σ are drawn around the red dot after a guess.
 
-A guess `d` km from the CoM scores `⌈round(1000 · e^(−ln2 · d / σ)) / 10⌉` out of 100: 100 on the dot and 2× fewer points per σ (50 at the 1σ ring, 25 at 2σ, 13 at 3σ). Judging distance by how spread out the people are, rather than by land area, keeps spread-out archipelagos (Kiribati, Hawaii) fair while still asking for precision where people are concentrated (the Bahamas around Nassau).
+A guess `d` km from the CoM scores `⌈round(1000 · e^(−ln2 · (d / σ)²)) / 10⌉` out of 100: 100 on the dot and 50 at the 1σ ring, with a flat top near the CoM so close misses stay high (~96 at 0.25σ, ~84 at 0.5σ) and a faster drop past 1σ (~6 at 2σ). Judging distance by how spread out the people are, rather than by land area, keeps spread-out archipelagos (Kiribati, Hawaii) fair while still asking for precision where people are concentrated (the Bahamas around Nassau).
 
 ## Stack
 

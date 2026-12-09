@@ -5,6 +5,8 @@
  * nothing is loaded or sent.
  */
 
+import { onRouteChange } from './router'
+
 type GoatCounter = {
   count?: (vars?: { path?: string; title?: string; event?: boolean; no_session?: boolean }) => void
   no_onload?: boolean
@@ -20,8 +22,7 @@ declare global {
 const SITE = (import.meta.env.VITE_GOATCOUNTER_SITE ?? '').trim()
 
 function pagePath(): string {
-  // Hash routes are the real pages here (#/daily, #/random, …).
-  return `${location.pathname}${location.search}${location.hash || '#/'}`
+  return `${location.pathname}${location.search}` || '/'
 }
 
 function whenReady(run: (count: NonNullable<GoatCounter['count']>) => void) {
@@ -44,7 +45,7 @@ function whenReady(run: (count: NonNullable<GoatCounter['count']>) => void) {
   }, 50)
 }
 
-/** Load the GoatCounter script once and track hash navigations. */
+/** Load the GoatCounter script once and track History API navigations. */
 export function initAnalytics() {
   if (!SITE || typeof document === 'undefined') return
   if (document.querySelector('script[data-goatcounter]')) return
@@ -62,9 +63,15 @@ export function initAnalytics() {
   script.dataset.goatcounter = `https://${SITE}.goatcounter.com/count`
   document.head.appendChild(script)
 
-  const trackPage = () => whenReady((count) => count({ path: pagePath(), title: document.title }))
+  let lastPath = ''
+  const trackPage = () => {
+    const path = pagePath()
+    if (path === lastPath) return
+    lastPath = path
+    whenReady((count) => count({ path, title: document.title }))
+  }
   trackPage()
-  window.addEventListener('hashchange', trackPage)
+  onRouteChange(trackPage)
 }
 
 /** A named action in the dashboard’s Events list (not a URL). */

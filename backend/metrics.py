@@ -37,7 +37,7 @@ METRIC_META = {
         "massLabel": "Aboveground biomass",
         "heatLow": "Less biomass",
         "heatHigh": "More",
-        "unit": "Mg",
+        "unit": "metric tons",
     },
     "lights": {
         "id": "lights",
@@ -47,7 +47,7 @@ METRIC_META = {
         "massLabel": "Night lights",
         "heatLow": "Darker",
         "heatHigh": "Brighter",
-        "unit": "radiance",
+        "unit": "nanoWatts/cm²/sr",
     },
     "cows": {
         "id": "cows",
@@ -57,7 +57,7 @@ METRIC_META = {
         "massLabel": "Enteric methane",
         "heatLow": "Fewer cows",
         "heatHigh": "More",
-        "unit": "t CH₄",
+        "unit": "metric tons CH₄",
     },
 }
 

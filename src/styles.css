@@ -43,6 +43,9 @@
   --region-sea: #dcdcdc;
   --region-land: #9a9a9a;
   --ink: #111;
+  /* Mast is black; land can’t be the active-tab fill or it disappears. */
+  --menu-active: #ffd400;
+  --menu-active-ink: #111;
 }
 
 .is-cows {
@@ -161,8 +164,8 @@ button {
 }
 
 .menu-item.is-active {
-  color: #fff;
-  background: var(--land);
+  color: var(--menu-active-ink, #fff);
+  background: var(--menu-active, var(--land));
 }
 
 .stage {
@@ -310,6 +313,38 @@ button {
 .pin-core.com {
   fill: var(--com);
   stroke: #fff;
+}
+
+/* Forest / lights / cows: white badge so the mark stays readable on the heat map. */
+.pin-icon-disc {
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 1.5;
+}
+
+.pin-icon-mark {
+  pointer-events: none;
+}
+
+.pin-icon-mark.is-nodata {
+  opacity: 0.72;
+}
+
+.pin-icon-mark.is-nodata .pin-icon-disc {
+  fill: #f0f0f0;
+  stroke: #9a9a9a;
+}
+
+.pin-nodata-strike {
+  fill: none;
+  stroke: #9a9a9a;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.pin-com.is-nodata {
+  opacity: 0.85;
 }
 
 .pin-guess {
@@ -549,6 +584,17 @@ button {
   text-decoration: underline;
 }
 
+.com-popup.is-nodata {
+  max-width: 14rem;
+}
+
+.com-popup-nodata {
+  margin: 0.15rem 0.75rem 0.1rem 0;
+  color: #c62828;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 .pin-hit {
   fill: transparent;
 }
@@ -575,6 +621,19 @@ button {
   width: 0.85rem;
   height: 0.85rem;
   overflow: visible;
+}
+
+.summary-metric-icon {
+  display: inline-flex;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-right: 0.15rem;
+  vertical-align: -0.1em;
+}
+
+.summary-metric-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
 .summary-ring {
@@ -687,6 +746,137 @@ a.btn {
   margin: 0;
   font-size: 0.78rem;
   color: color-mix(in srgb, var(--ink-soft) 85%, transparent);
+}
+
+.foot a {
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 0.15em;
+}
+
+.foot a:hover {
+  color: var(--land);
+}
+
+.sources {
+  width: 100%;
+  max-width: 56rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  text-align: left;
+}
+
+.sources-title,
+.about-title {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.sources .instruction {
+  margin: -0.4rem auto 0;
+}
+
+.about {
+  width: 100%;
+  max-width: 36rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  text-align: left;
+  margin: 0 auto;
+}
+
+.about-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: #1a1a1a;
+}
+
+.about-body p {
+  margin: 0;
+}
+
+.about-links a {
+  color: #0563c1;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.about-links a:hover {
+  color: #034078;
+}
+
+.about-crawl {
+  max-width: 36rem;
+  margin: 2rem auto;
+  padding: 0 1.25rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.about-crawl h1 {
+  font-size: 1.8rem;
+}
+
+.sources-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d6d6d6;
+  background: #fff;
+}
+
+.sources-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.sources-table th,
+.sources-table td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid #e6e6e6;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sources-table th {
+  background: #f5f5f5;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom-color: #ccc;
+}
+
+.sources-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sources-table tbody tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+.sources-link {
+  color: #0563c1;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.sources-link:hover {
+  color: #034078;
+}
+
+.sources-link:visited {
+  color: #5a2d8c;
 }
 
 .rise {
@@ -955,12 +1145,17 @@ a.region-row:hover .region-stat {
 }
 
 .mode-picker-label {
+  flex-shrink: 0;
   color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 .mode-picker select {
   appearance: none;
-  padding: 0.35rem 2rem 0.35rem 0.7rem;
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1;
+  padding: 0.5rem 2rem 0.5rem 0.7rem;
   border: 2px solid #000;
   border-radius: 0;
   background: #fff
@@ -968,6 +1163,8 @@ a.region-row:hover .region-stat {
     no-repeat right 0.65rem center / 0.65rem;
   color: var(--ink);
   font: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
   cursor: pointer;
 }
 
@@ -976,32 +1173,138 @@ a.region-row:hover .region-stat {
   outline-offset: 2px;
 }
 
-.game-pickers {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+/* Random: pool select + Change target?, same pairing as catalog search + Time Travel? */
+.game-toolbar {
+  position: relative;
+  z-index: 5;
   width: 100%;
-  max-width: 40rem;
+  max-width: 34rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
 }
 
-.metric-picker,
-.metric-controls {
+.game-toolbar .mode-picker {
+  margin: 0;
+  flex: 1;
+  min-width: 12rem;
+}
+
+.game-toolbar .mode-picker select,
+.game-toolbar .tt-button {
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  line-height: 1.2;
+}
+
+.game-toolbar .tt-picker {
+  align-self: stretch;
+  display: flex;
+}
+
+.game-toolbar .tt-button {
+  height: 100%;
+}
+
+.metric-menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.3rem;
 }
 
-.metric-controls-row {
+.metric-menu-option {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #d6d6d6;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.metric-menu-option svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+
+.metric-menu-option:hover {
+  border-color: var(--metric-color, #000);
+  background: color-mix(in srgb, var(--metric-color, #000) 12%, #fff);
+}
+
+.metric-menu-option.is-current {
+  border-color: var(--metric-color, #000);
+  background: var(--metric-color, #000);
+  color: #fff;
+}
+
+.metric-menu-option.is-current.is-light {
+  color: #111;
+}
+
+.metric-menu-option:focus-visible {
+  outline: 2px solid var(--com);
+  outline-offset: 2px;
+}
+
+.metric-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
 }
 
+.metric-picker-label {
+  flex: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+
 .metric-picker-options {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+
+/* Catalog heat-map switch — top-left inside the country board.
+   Must beat `.tt-picker { position: relative }` or it flows below the map. */
+.board .tt-picker.map-heat-picker {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  right: auto;
+  z-index: 5;
+}
+
+.map-heat-button {
+  min-height: 2rem;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: #fff;
+  box-shadow: 0 1px 0 color-mix(in srgb, #000 8%, transparent);
+}
+
+.board .map-heat-panel {
+  left: 0;
+  right: auto;
+  width: 12.5rem;
+  padding: 0.55rem 0.55rem 0.45rem;
 }
 
 .metric-btn {
@@ -1039,6 +1342,17 @@ a.region-row:hover .region-stat {
   cursor: not-allowed;
 }
 
+.metric-btn.is-nodata:not(.is-pressed) {
+  color: #6e6e6e;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.metric-btn.is-nodata.is-pressed {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
 .metric-btn:focus-visible {
   outline: 2px solid var(--com);
   outline-offset: 2px;
@@ -1069,10 +1383,45 @@ a.region-row:hover .region-stat {
   flex-shrink: 0;
 }
 
+.com-swatch-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.com-swatch-icon svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
 .com-swatch-coords {
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
   font-size: 0.82rem;
+}
+
+.com-swatch-coords.is-nodata,
+.com-swatches li.is-nodata {
+  color: #c62828;
+}
+
+.com-swatch-icon.is-nodata {
+  color: #9a9a9a;
+  opacity: 0.75;
+  position: relative;
+}
+
+.com-swatch-icon.is-nodata::after {
+  content: '';
+  position: absolute;
+  inset: 20% 10%;
+  border-top: 1.5px solid #9a9a9a;
+  transform: rotate(-45deg);
+  transform-origin: center;
 }
 
 .catalog-toolbar {
@@ -1302,10 +1651,10 @@ a.region-row:hover .region-stat {
 }
 
 .source-note {
-  margin: 0;
+  margin: 0.85rem 0 0;
   color: var(--ink-soft);
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 /* Time travel */

@@ -130,10 +130,12 @@ export type DailyRoundType = 'easy' | 'state' | 'medium' | 'hard' | 'misc'
 /** One scheduled round in the daily game. */
 export type DailyRound = {
   type: DailyRoundType
-  /** Player-facing label, e.g. "Easy" or "Misc · 1900" */
+  /** Player-facing label, e.g. "Easy", "Misc · 1900", or "Misc · Forest" */
   label: string
   /** Time-travel year for historical misc rounds; null for the present */
   year: number | null
+  /** Present-day CoM weight; always population when `year` is set */
+  metric: MetricId
   territory: Territory
 }
 
@@ -141,7 +143,7 @@ export type DailyRound = {
 export type DailyGame = {
   /** YYYY-MM-DD */
   date: string
-  /** 0 for the first scheduled day (soft launch), then 1, 2, … */
+  /** 1 for the first scheduled day (public launch), then 2, 3, … */
   number: number
   rounds: DailyRound[]
 }

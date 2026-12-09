@@ -2,14 +2,11 @@ name,atlas_name,continent
 Afghanistan,Afghanistan,Asia
 Albania,Albania,Europe
 Algeria,Algeria,Africa
-American Samoa,American Samoa,Oceania
 Andorra,Andorra,Europe
 Angola,Angola,Africa
-Anguilla,Anguilla,North America
 Antigua and Barbuda,Antigua and Barb.,North America
 Argentina,Argentina,South America
 Armenia,Armenia,Asia
-Aruba,Aruba,North America
 Australia,Australia,Oceania
 Austria,Austria,Europe
 Azerbaijan,Azerbaijan,Asia
@@ -21,13 +18,11 @@ Belarus,Belarus,Europe
 Belgium,Belgium,Europe
 Belize,Belize,North America
 Benin,Benin,Africa
-Bermuda,Bermuda,North America
 Bhutan,Bhutan,Asia
 Bolivia,Bolivia,South America
 Bosnia and Herzegovina,Bosnia and Herz.,Europe
 Botswana,Botswana,Africa
 Brazil,Brazil,South America
-British Virgin Islands,British Virgin Is.,North America
 Brunei,Brunei,Asia
 Bulgaria,Bulgaria,Europe
 Burkina Faso,Burkina Faso,Africa
@@ -36,7 +31,6 @@ Cabo Verde,Cabo Verde,Africa
 Cambodia,Cambodia,Asia
 Cameroon,Cameroon,Africa
 Canada,Canada,North America
-Cayman Islands,Cayman Is.,North America
 Central African Republic,Central African Rep.,Africa
 Chad,Chad,Africa
 Chile,Chile,South America
@@ -44,11 +38,9 @@ China,China,Asia
 Colombia,Colombia,South America
 Comoros,Comoros,Africa
 Congo,Congo,Africa
-Cook Islands,Cook Is.,Oceania
 Costa Rica,Costa Rica,North America
 Croatia,Croatia,Europe
 Cuba,Cuba,North America
-Curaçao,Curaçao,North America
 Cyprus,Cyprus,Asia
 Czechia,Czechia,Europe
 Côte d'Ivoire,Côte d'Ivoire,Africa
@@ -65,8 +57,6 @@ Eritrea,Eritrea,Africa
 Estonia,Estonia,Europe
 Eswatini,eSwatini,Africa
 Ethiopia,Ethiopia,Africa
-Falkland Islands,Falkland Is.,South America
-Faroe Islands,Faeroe Is.,Europe
 Fiji,Fiji,Oceania
 Finland,Finland,Europe
 France,France,Europe
@@ -79,9 +69,7 @@ Ghana,Ghana,Africa
 Greece,Greece,Europe
 Greenland,Greenland,North America
 Grenada,Grenada,North America
-Guam,Guam,Oceania
 Guatemala,Guatemala,North America
-Guernsey,Guernsey,Europe
 Guinea,Guinea,Africa
 Guinea-Bissau,Guinea-Bissau,Africa
 Guyana,Guyana,South America
@@ -95,12 +83,10 @@ Indonesia,Indonesia,Asia
 Iran,Iran,Asia
 Iraq,Iraq,Asia
 Ireland,Ireland,Europe
-Isle of Man,Isle of Man,Europe
 Israel,Israel,Asia
 Italy,Italy,Europe
 Jamaica,Jamaica,North America
 Japan,Japan,Asia
-Jersey,Jersey,Europe
 Jordan,Jordan,Asia
 Kazakhstan,Kazakhstan,Asia
 Kenya,Kenya,Africa
@@ -133,7 +119,6 @@ Moldova,Moldova,Europe
 Monaco,Monaco,Europe
 Mongolia,Mongolia,Asia
 Montenegro,Montenegro,Europe
-Montserrat,Montserrat,North America
 Morocco,Morocco,Africa
 Mozambique,Mozambique,Africa
 Myanmar,Myanmar,Asia
@@ -146,12 +131,9 @@ New Zealand,New Zealand,Oceania
 Nicaragua,Nicaragua,North America
 Niger,Niger,Africa
 Nigeria,Nigeria,Africa
-Niue,Niue,Oceania
-Norfolk Island,Norfolk Island,Oceania
 North Korea,North Korea,Asia
 North Macedonia,Macedonia,Europe
 Northern Cyprus,N. Cyprus,Asia
-Northern Mariana Islands,N. Mariana Is.,Oceania
 Norway,Norway,Europe
 Oman,Oman,Asia
 Pakistan,Pakistan,Asia
@@ -169,12 +151,8 @@ Qatar,Qatar,Asia
 Romania,Romania,Europe
 Russia,Russia,Europe
 Rwanda,Rwanda,Africa
-Saint Barthélemy,St-Barthélemy,North America
-Saint Helena,Saint Helena,Africa
 Saint Kitts and Nevis,St. Kitts and Nevis,North America
 Saint Lucia,Saint Lucia,North America
-Saint Martin,St-Martin,North America
-Saint Pierre and Miquelon,St. Pierre and Miquelon,North America
 Saint Vincent and the Grenadines,St. Vin. and Gren.,North America
 Samoa,Samoa,Oceania
 San Marino,San Marino,Europe
@@ -184,7 +162,6 @@ Serbia,Serbia,Europe
 Seychelles,Seychelles,Africa
 Sierra Leone,Sierra Leone,Africa
 Singapore,Singapore,Asia
-Sint Maarten,Sint Maarten,North America
 Slovakia,Slovakia,Europe
 Slovenia,Slovenia,Europe
 Solomon Islands,Solomon Is.,Oceania
@@ -212,8 +189,6 @@ Trinidad and Tobago,Trinidad and Tobago,North America
 Tunisia,Tunisia,Africa
 Turkey,Turkey,Asia
 Turkmenistan,Turkmenistan,Asia
-Turks and Caicos Islands,Turks and Caicos Is.,North America
-U.S. Virgin Islands,U.S. Virgin Is.,North America
 Uganda,Uganda,Africa
 Ukraine,Ukraine,Europe
 United Arab Emirates,United Arab Emirates,Asia
@@ -225,7 +200,6 @@ Vanuatu,Vanuatu,Oceania
 Vatican,Vatican,Europe
 Venezuela,Venezuela,South America
 Vietnam,Vietnam,Asia
-Wallis and Futuna,Wallis and Futuna Is.,Oceania
 Western Sahara,W. Sahara,Africa
 Yemen,Yemen,Asia
 Zambia,Zambia,Africa

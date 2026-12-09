@@ -1,13 +1,22 @@
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react'
-import type { DensityGrid, LatLon, TerritoryShape } from '../api'
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import type { DensityGrid, LatLon, MetricId, TerritoryShape } from '../api'
 import { appleMapsUrl, createMapProjection, formatLatLon, googleMapsUrl, MAP_HEIGHT, MAP_WIDTH } from '../geo'
 import { HEAT_STOPS, renderHeatmap } from '../heatmap'
+import { METRICS } from '../metrics'
 
 export type OverlayCom = {
   id: string
   point: LatLon
   color: string
   label: string
+  /** People stays a red dot; other metrics use an icon badge */
+  metric: MetricId
+  /** No mass for this metric — gray crossed pin + message popup */
+  missing?: boolean
+  /** Shown in red when `missing` (instead of coords / map links) */
+  missingMessage?: string
+  /** Screen-space nudge so stacked missing pins stay clickable */
+  pixelOffset?: { x: number; y: number }
 }
 
 type Props = {
@@ -23,6 +32,8 @@ type Props = {
   comColor?: string
   /** Label for the primary CoM popup title */
   comLabel?: string
+  /** People = red dot; forest / lights / cows = icon badge on the heat map */
+  comMetric?: MetricId
   /** Mass spread; drawn as rings at 1σ, 2σ and 3σ around the CoM */
   sigmaKm?: number | null
   /** Heat map drawn inside the border */
@@ -34,6 +45,37 @@ type Props = {
   /** Called on click with the clicked location. It can be outside the border,
    * since a center of mass can land in the sea or a neighboring country. */
   onPick?: (point: LatLon) => void
+}
+
+/**
+ * Game/random: people stays a red dot. Catalog overlays: every metric
+ * (including people) uses a white disc + icon so the legend matches the map.
+ */
+function ComMark({
+  metric,
+  color,
+  icon = false,
+  missing = false,
+}: {
+  metric: MetricId
+  color?: string
+  icon?: boolean
+  missing?: boolean
+}): ReactNode {
+  if (metric === 'population' && !icon) {
+    return <circle r="5" className="pin-core com" style={color ? { fill: color } : undefined} />
+  }
+  const Icon = METRICS[metric].icon
+  const stroke = missing ? '#9a9a9a' : (color ?? METRICS[metric].comColor)
+  return (
+    <g className={`pin-icon-mark${missing ? ' is-nodata' : ''}`}>
+      <circle r="10" className="pin-icon-disc" />
+      <g transform="translate(-8 -8) scale(0.667)" style={{ color: stroke }}>
+        <Icon width={24} height={24} stroke={stroke} />
+      </g>
+      {missing && <path className="pin-nodata-strike" d="M -8 8 L 8 -8" />}
+    </g>
+  )
 }
 
 /** Top-left corner of the visible area in map units, and the zoom factor. */
@@ -101,9 +143,19 @@ type ComPopupProps = {
   left: number
   top: number
   onClose: () => void
+  /** No-data overlay: red note instead of coords / map links */
+  missingMessage?: string
 }
 
-function ComPopup({ point, placeName, title = 'True center of mass', left, top, onClose }: ComPopupProps) {
+function ComPopup({
+  point,
+  placeName,
+  title = 'True center of mass',
+  left,
+  top,
+  onClose,
+  missingMessage,
+}: ComPopupProps) {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') onClose()
@@ -113,23 +165,34 @@ function ComPopup({ point, placeName, title = 'True center of mass', left, top, 
   }, [onClose])
 
   return (
-    <div className={`com-popup${top < 120 ? ' is-below' : ''}`} style={{ left, top }} role="dialog" aria-label={title}>
+    <div
+      className={`com-popup${top < 120 ? ' is-below' : ''}${missingMessage ? ' is-nodata' : ''}`}
+      style={{ left, top }}
+      role="dialog"
+      aria-label={title}
+    >
       <button type="button" className="com-popup-close" aria-label="Close" onClick={onClose}>
         ×
       </button>
       <p className="com-popup-title">{title}</p>
-      <p className="com-popup-coords">{formatLatLon(point)}</p>
-      <a className="com-popup-link" href={googleMapsUrl(point)} target="_blank" rel="noreferrer">
-        Open in Google Maps ›
-      </a>
-      <a
-        className="com-popup-link"
-        href={appleMapsUrl(point, placeName ? `${placeName} CoM` : 'Center of mass')}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Open in Apple Maps ›
-      </a>
+      {missingMessage ? (
+        <p className="com-popup-nodata">{missingMessage}</p>
+      ) : (
+        <>
+          <p className="com-popup-coords">{formatLatLon(point)}</p>
+          <a className="com-popup-link" href={googleMapsUrl(point)} target="_blank" rel="noreferrer">
+            Open in Google Maps ›
+          </a>
+          <a
+            className="com-popup-link"
+            href={appleMapsUrl(point, placeName ? `${placeName} CoM` : 'Center of mass')}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open in Apple Maps ›
+          </a>
+        </>
+      )}
     </div>
   )
 }
@@ -143,6 +206,7 @@ export function TerritoryMap({
   trueCom,
   comColor,
   comLabel = 'True center of mass',
+  comMetric = 'population',
   sigmaKm,
   density,
   heatStops = HEAT_STOPS,
@@ -150,6 +214,12 @@ export function TerritoryMap({
   onPick,
 }: Props) {
   const clipId = `land-${useId().replace(/:/g, '')}`
+  // Bare `url(#id)` can resolve against the wrong base in some browsers.
+  // Pin clip/fill refs to the current path so heat maps stay clipped.
+  const clipUrl = useMemo(() => {
+    const base = `${window.location.origin}${window.location.pathname}${window.location.search}`
+    return `url(${base}#${clipId})`
+  }, [clipId])
   const map = useMemo(() => createMapProjection(shape), [shape])
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -270,7 +340,13 @@ export function TerritoryMap({
   const pinScale = `scale(${1 / view.k})`
   const guessXY = guess ? map.toXY(guess) : null
   const comXY = trueCom ? map.toXY(trueCom) : null
-  const overlays = overlayComs.map((o) => ({ ...o, xy: map.toXY(o.point) }))
+  const overlays = overlayComs.map((o) => {
+    const xy = map.toXY(o.point)
+    const dx = o.pixelOffset?.x ?? 0
+    const dy = o.pixelOffset?.y ?? 0
+    // pixelOffset is in screen px at zoom 1; divide by k so it stays fixed on screen.
+    return { ...o, xy: { x: xy.x + dx / view.k, y: xy.y + dy / view.k } }
+  })
   const openOverlay = overlays.find((o) => o.id === comOpen)
 
   return (
@@ -304,7 +380,7 @@ export function TerritoryMap({
               y="0"
               width={MAP_WIDTH}
               height={MAP_HEIGHT}
-              clipPath={`url(#${clipId})`}
+              clipPath={clipUrl}
             />
             <path className="territory-edge" d={map.path} />
           </>
@@ -315,7 +391,7 @@ export function TerritoryMap({
             {rings.map((d, i) => (
               <path key={i} className={`sigma-ring sigma-${i + 1}`} d={d} />
             ))}
-            <g clipPath={`url(#${clipId})`}>
+            <g clipPath={clipUrl}>
               {rings.map((d, i) => (
                 <path key={i} className={`sigma-ring sigma-${i + 1} on-land`} d={d} />
               ))}
@@ -333,7 +409,7 @@ export function TerritoryMap({
               y1={guessXY.y}
               x2={comXY.x}
               y2={comXY.y}
-              clipPath={`url(#${clipId})`}
+              clipPath={clipUrl}
             />
           </>
         )}
@@ -350,10 +426,12 @@ export function TerritoryMap({
         {overlays.map((o) => (
           <g
             key={o.id}
-            className="pin-link"
+            className={`pin-link${o.missing ? ' is-nodata' : ''}`}
             role="button"
             tabIndex={0}
-            aria-label={`${o.label} center of mass`}
+            aria-label={
+              o.missing ? `${o.label}: no data for this territory` : `${o.label} center of mass`
+            }
             aria-expanded={comOpen === o.id}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => setComOpen((open) => (open === o.id ? null : o.id))}
@@ -365,9 +443,9 @@ export function TerritoryMap({
             }}
           >
             <g transform={`translate(${o.xy.x} ${o.xy.y}) ${pinScale}`}>
-              <g className="pin pin-com">
-                <circle r="12" className="pin-hit" />
-                <circle r="5" className="pin-core" style={{ fill: o.color }} />
+              <g className={`pin pin-com${o.missing ? ' is-nodata' : ''}`}>
+                <circle r="14" className="pin-hit" />
+                <ComMark metric={o.metric} color={o.color} icon missing={o.missing} />
               </g>
             </g>
           </g>
@@ -392,8 +470,8 @@ export function TerritoryMap({
           >
             <g transform={`translate(${comXY.x} ${comXY.y}) ${pinScale}`}>
               <g className="pin pin-com">
-                <circle r="12" className="pin-hit" />
-                <circle r="5" className="pin-core com" style={comColor ? { fill: comColor } : undefined} />
+                <circle r="14" className="pin-hit" />
+                <ComMark metric={comMetric} color={comColor} />
               </g>
             </g>
           </g>
@@ -413,7 +491,12 @@ export function TerritoryMap({
         <ComPopup
           point={openOverlay.point}
           placeName={placeName}
-          title={`${openOverlay.label} center of mass`}
+          title={
+            openOverlay.missing
+              ? `${openOverlay.label}: no data`
+              : `${openOverlay.label} center of mass`
+          }
+          missingMessage={openOverlay.missing ? openOverlay.missingMessage : undefined}
           {...toBoard(svgSize, view, openOverlay.xy.x, openOverlay.xy.y)}
           onClose={() => setComOpen(null)}
         />
