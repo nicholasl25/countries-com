@@ -6,6 +6,7 @@ import { SiteFooter } from './components/SiteFooter'
 import { TimeTravelBanner } from './components/TimeTravel'
 import { metricDef } from './metrics'
 import { About } from './pages/About'
+import { Account } from './pages/Account'
 import { Catalog } from './pages/Catalog'
 import { CatalogTerritory } from './pages/CatalogTerritory'
 import { DailyGame } from './pages/DailyGame'
@@ -116,6 +117,7 @@ export default function App() {
         {route.page === 'daily' && <DailyGame />}
         {route.page === 'about' && <About />}
         {route.page === 'sources' && <Sources />}
+        {route.page === 'account' && <Account />}
       </main>
 
       <footer className="foot">

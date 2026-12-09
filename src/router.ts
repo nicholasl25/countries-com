@@ -14,6 +14,7 @@ import { parseMetric } from './metrics'
  *   /catalog/<id>[?c=<group>]   one territory's heat map and answer
  *   /about                      how the game works
  *   /sources                    data source credits and links
+ *   /account                    signed-in score history (or sign-in)
  *
  * Catalog and Random take `y=<year>` to time travel (e.g. /catalog?y=1970).
  * `m` is ignored while time traveling (population only). Daily never time-travels.
@@ -28,6 +29,7 @@ export type Route =
   | { page: 'daily' }
   | { page: 'about' }
   | { page: 'sources' }
+  | { page: 'account' }
 
 const listeners = new Set<() => void>()
 
@@ -73,6 +75,8 @@ export function parseRoute(pathWithSearch: string): Route {
       return { page: 'about' }
     case 'sources':
       return { page: 'sources' }
+    case 'account':
+      return { page: 'account' }
     case 'daily':
     case undefined:
     default:
@@ -111,6 +115,8 @@ export function routeHref(route: Route): string {
       return '/about'
     case 'sources':
       return '/sources'
+    case 'account':
+      return '/account'
   }
 }
 
@@ -119,9 +125,14 @@ export function absoluteHref(route: Route): string {
   return new URL(routeHref(route), window.location.origin).href
 }
 
-/** The time-travel year of a route, or null in the present / on Daily / About / Sources. */
+/** The time-travel year of a route, or null in the present / on Daily / About / Sources / Account. */
 export function routeYear(route: Route): number | null {
-  return route.page === 'daily' || route.page === 'about' || route.page === 'sources' ? null : route.year
+  return route.page === 'daily' ||
+    route.page === 'about' ||
+    route.page === 'sources' ||
+    route.page === 'account'
+    ? null
+    : route.year
 }
 
 export function routeMetric(route: Route): MetricId {

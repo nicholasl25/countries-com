@@ -1,33 +1,46 @@
 import { User, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { api, type MyScores } from '../api'
 import {
-  accessToken,
   authEnabled,
   resetPassword,
   signInWithPassword,
-  signOut,
   signUpWithPassword,
   useAuth,
 } from '../auth'
-import { MAX_ROUND_SCORE, formatDay } from '../daily'
-import { routeHref } from '../router'
+import { routeHref, useRoute } from '../router'
 
 type AuthView = 'signin' | 'signup' | 'forgot'
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** Profile control in the mast: opens a centered account modal. Hidden without Supabase. */
+/** Profile control in the mast. Signed-in → Account page; signed-out → sign-in modal. */
 export function AuthMenu() {
   const { ready, user } = useAuth()
+  const route = useRoute()
   const [open, setOpen] = useState(false)
   const titleId = useId()
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const onAccount = route.page === 'account'
 
   if (!authEnabled) return null
   if (!ready) {
     return <div className="auth-trigger auth-trigger-loading" aria-hidden="true" />
+  }
+
+  if (user) {
+    return (
+      <div className="auth-menu">
+        <a
+          className={`auth-trigger is-signed-in${onAccount ? ' is-open' : ''}`}
+          href={routeHref({ page: 'account' })}
+          aria-label="Account"
+          aria-current={onAccount ? 'page' : undefined}
+        >
+          <User aria-hidden="true" className="auth-trigger-icon" strokeWidth={2} />
+        </a>
+      </div>
+    )
   }
 
   return (
@@ -35,8 +48,8 @@ export function AuthMenu() {
       <button
         ref={triggerRef}
         type="button"
-        className={`auth-trigger${open ? ' is-open' : ''}${user ? ' is-signed-in' : ''}`}
-        aria-label={user ? 'Account and score history' : 'Sign in'}
+        className={`auth-trigger${open ? ' is-open' : ''}`}
+        aria-label="Sign in"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -46,11 +59,8 @@ export function AuthMenu() {
       {open && (
         <AuthModal
           titleId={titleId}
-          signedIn={Boolean(user)}
-          email={user?.email ?? null}
           onClose={() => {
             setOpen(false)
-            // Return focus after the dialog unmounts.
             window.setTimeout(() => triggerRef.current?.focus(), 0)
           }}
         />
@@ -59,14 +69,7 @@ export function AuthMenu() {
   )
 }
 
-type ModalProps = {
-  titleId: string
-  signedIn: boolean
-  email: string | null
-  onClose: () => void
-}
-
-function AuthModal({ titleId, signedIn, email, onClose }: ModalProps) {
+function AuthModal({ titleId, onClose }: { titleId: string; onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -110,7 +113,7 @@ function AuthModal({ titleId, signedIn, email, onClose }: ModalProps) {
       document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKey)
     }
-  }, [onClose, signedIn])
+  }, [onClose])
 
   return (
     <div className="auth-modal" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -124,17 +127,19 @@ function AuthModal({ titleId, signedIn, email, onClose }: ModalProps) {
         <button type="button" className="auth-close" aria-label="Close" onClick={onClose}>
           <X aria-hidden="true" strokeWidth={2} />
         </button>
-        {signedIn ? (
-          <AccountPanel titleId={titleId} email={email} onClose={onClose} />
-        ) : (
-          <AuthForms titleId={titleId} />
-        )}
+        <AuthForms titleId={titleId} />
       </div>
     </div>
   )
 }
 
-function AuthForms({ titleId }: { titleId: string }) {
+type AuthFormsProps = {
+  titleId: string
+  /** When true, skip dialog-specific chrome assumptions (used on /account). */
+  embedded?: boolean
+}
+
+export function AuthForms({ titleId, embedded = false }: AuthFormsProps) {
   const [view, setView] = useState<AuthView>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -191,17 +196,17 @@ function AuthForms({ titleId }: { titleId: string }) {
     view === 'signup' ? 'Create account' : view === 'forgot' ? 'Reset password' : 'Sign in to Countries.CoM'
 
   return (
-    <>
-      <h2 id={titleId} className="auth-title">
+    <div className={embedded ? 'auth-embedded' : undefined}>
+      <h2 id={titleId} className={embedded ? 'account-auth-title' : 'auth-title'}>
         {title}
       </h2>
 
       <form className="auth-form" onSubmit={(e) => void onSubmit(e)}>
-        <label className="auth-field-label" htmlFor="auth-email">
+        <label className="auth-field-label" htmlFor={`${titleId}-email`}>
           Email
         </label>
         <input
-          id="auth-email"
+          id={`${titleId}-email`}
           className="auth-input"
           type="email"
           name="email"
@@ -215,11 +220,11 @@ function AuthForms({ titleId }: { titleId: string }) {
 
         {view !== 'forgot' && (
           <>
-            <label className="auth-field-label" htmlFor="auth-password">
+            <label className="auth-field-label" htmlFor={`${titleId}-password`}>
               Password
             </label>
             <input
-              id="auth-password"
+              id={`${titleId}-password`}
               className="auth-input"
               type="password"
               name="password"
@@ -290,91 +295,6 @@ function AuthForms({ titleId }: { titleId: string }) {
           <a href={routeHref({ page: 'about' })}>About</a> page and data practices.
         </p>
       </div>
-    </>
-  )
-}
-
-function AccountPanel({
-  titleId,
-  email,
-  onClose,
-}: {
-  titleId: string
-  email: string | null
-  onClose: () => void
-}) {
-  const [mine, setMine] = useState<MyScores | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const token = await accessToken()
-        if (!token) throw new Error('Not signed in.')
-        const next = await api.getMyScores(token)
-        if (!cancelled) {
-          setMine(next)
-          setError(null)
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setMine(null)
-          setError(err instanceof Error ? err.message : 'Could not load scores.')
-        }
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  async function onSignOut() {
-    await signOut()
-    onClose()
-  }
-
-  return (
-    <>
-      <h2 id={titleId} className="auth-title">
-        Your scores
-      </h2>
-      {email && <p className="auth-lead auth-email-line">{email}</p>}
-      {loading && <p className="auth-msg">Loading…</p>}
-      {!loading && error && (
-        <p className="auth-msg is-error" role="status">
-          {error}
-        </p>
-      )}
-      {!loading && !error && mine && (
-        <>
-          {mine.personalBest != null && (
-            <p className="auth-best">
-              Best total: <strong>{mine.personalBest}</strong>
-            </p>
-          )}
-          {mine.scores.length === 0 ? (
-            <p className="auth-msg">Finish a daily while signed in to start a history.</p>
-          ) : (
-            <ol className="auth-history">
-              {mine.scores.map((s) => (
-                <li key={s.date}>
-                  <span>{formatDay(s.date)}</span>
-                  <span className="auth-history-total">
-                    {s.total}/{s.rounds * MAX_ROUND_SCORE}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </>
-      )}
-      <button type="button" className="btn auth-signout" onClick={() => void onSignOut()}>
-        Sign out
-      </button>
-    </>
+    </div>
   )
 }

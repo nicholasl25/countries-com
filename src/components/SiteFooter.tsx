@@ -17,7 +17,7 @@ export function SiteFooter({ route, year, metric }: Props) {
       </p>
     )
   }
-  if (route.page === 'about') {
+  if (route.page === 'about' || route.page === 'account') {
     return (
       <p>
         Population data: GHS-POP 2025, European Commission JRC (CC BY 4.0).{' '}

@@ -77,7 +77,8 @@ Countries.CoM is a light, map-first **Operate** surface with editorial brand typ
 ## Components
 
 - **Map board**: 4:3 SVG with land fill, optional heat map, guess X, CoM pin, zoom stack.
-- **Auth modal**: centered white panel, focus-trapped dialog, email/password flows.
+- **Auth modal**: sign-in / sign-up only (focus-trapped). Signed-in profile opens `/account`.
+- **Account page**: email, streak / high score / days played, year calendar of finishes, recent list.
 - **Daily chips**: score-tinted fills after play; keyboard-reachable when reviewing.
 - **About tabs**: tablist with arrow-key navigation and bullet panels.
 
