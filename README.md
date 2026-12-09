@@ -93,7 +93,7 @@ Accounts (email/password) and score history use [Supabase](https://supabase.com)
 2. In **SQL Editor**, run [`supabase/migrations/001_daily_scores.sql`](supabase/migrations/001_daily_scores.sql).
 3. **Authentication → Providers → Email**: enable Email with password sign-ins (you can leave Google off). Confirm email optional for local testing.
 4. **Authentication → URL configuration**: Site URL `https://countries-com.com`. Redirect URLs: `http://127.0.0.1:4317/**`, `http://localhost:4317/**`, `https://countries-com.com/**`, `https://www.countries-com.com/**`.
-5. **Project Settings → API Keys / JWT Keys**: copy Project URL, `anon` public key, `service_role` secret, and JWT secret.
+5. **Project Settings → API Keys**: copy Project URL, `anon` public key, and `service_role` secret.
 
 Local `.env` (see [`.env.example`](.env.example)):
 
@@ -102,7 +102,6 @@ VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJ...
 SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
-SUPABASE_JWT_SECRET=your-jwt-secret
 ```
 
 Restart `npm run dev` after editing `.env` (Vite bakes `VITE_*`; the API loads the rest via python-dotenv).
@@ -114,8 +113,7 @@ Bake the public keys into the image and set backend secrets:
 ```bash
 fly secrets set \
   SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
-  SUPABASE_SERVICE_ROLE_KEY=eyJ... \
-  SUPABASE_JWT_SECRET=your-jwt-secret
+  SUPABASE_SERVICE_ROLE_KEY=eyJ...
 
 fly deploy \
   --build-arg VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co \

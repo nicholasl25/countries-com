@@ -1,11 +1,11 @@
-"""Daily score storage via Supabase (PostgREST + JWT) + HTTP routes.
+"""Daily score storage via Supabase (PostgREST + Auth) + HTTP routes.
 
 Env (all required for score endpoints; missing → 503):
   SUPABASE_URL
   SUPABASE_SERVICE_ROLE_KEY
-  SUPABASE_JWT_SECRET
 
-Mount `router` from `main` (`app.include_router(scores.router)`).
+Access tokens are validated through Supabase Auth (`/auth/v1/user`) so both
+legacy HS256 and newer ES256 signing keys work. Mount `router` from `main`.
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ import os
 from typing import Any
 
 import httpx
-import jwt
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
@@ -34,12 +33,8 @@ def _service_key() -> str:
     return os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or ""
 
 
-def _jwt_secret() -> str:
-    return os.environ.get("SUPABASE_JWT_SECRET") or ""
-
-
 def configured() -> bool:
-    return bool(_url() and _service_key() and _jwt_secret())
+    return bool(_url() and _service_key())
 
 
 def require_configured() -> None:
@@ -56,8 +51,7 @@ def _headers() -> dict[str, str]:
     }
 
 
-def user_id_from_bearer(authorization: str | None) -> str | None:
-    """Return auth.users id from a Supabase access token, or None if absent."""
+def _bearer_token(authorization: str | None) -> str | None:
     if not authorization:
         return None
     parts = authorization.split(None, 1)
@@ -66,28 +60,37 @@ def user_id_from_bearer(authorization: str | None) -> str | None:
     token = parts[1].strip()
     if not token:
         raise HTTPException(401, "Missing access token.")
+    return token
+
+
+async def user_id_from_bearer(authorization: str | None) -> str | None:
+    """Return auth.users id from a Supabase access token, or None if absent."""
+    token = _bearer_token(authorization)
+    if not token:
+        return None
     require_configured()
-    try:
-        payload = jwt.decode(
-            token,
-            _jwt_secret(),
-            algorithms=["HS256"],
-            audience="authenticated",
+    # Prefer Auth API over local JWT verify: new projects sign user tokens with ES256.
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        res = await client.get(
+            f"{_url()}/auth/v1/user",
+            headers={"apikey": _service_key(), "Authorization": f"Bearer {token}"},
         )
-    except jwt.PyJWTError as err:
-        raise HTTPException(401, "Invalid or expired session.") from err
-    sub = payload.get("sub")
-    if not isinstance(sub, str) or not sub:
+    if res.status_code in (401, 403):
+        raise HTTPException(401, "Invalid or expired session.")
+    if res.status_code >= 400:
+        raise HTTPException(502, f"Auth lookup failed ({res.status_code}).")
+    data = res.json()
+    uid = data.get("id") if isinstance(data, dict) else None
+    if not isinstance(uid, str) or not uid:
         raise HTTPException(401, "Invalid session subject.")
-    return sub
+    return uid
 
 
-def require_user_id(authorization: str | None) -> str:
-    uid = user_id_from_bearer(authorization)
+async def require_user_id(authorization: str | None) -> str:
+    uid = await user_id_from_bearer(authorization)
     if not uid:
         raise HTTPException(401, "Sign in required.")
     return uid
-
 
 async def _rpc(name: str, body: dict[str, Any]) -> Any:
     require_configured()
@@ -229,7 +232,7 @@ async def post_daily_score(
     if body.total > max_total:
         raise HTTPException(400, f"Total cannot exceed {max_total}.")
 
-    user_id = user_id_from_bearer(authorization)
+    user_id = await user_id_from_bearer(authorization)
     anon_id = (body.anonId or "").strip() or None
     if not user_id and not anon_id:
         raise HTTPException(400, "anonId is required when not signed in.")
@@ -255,4 +258,4 @@ async def get_daily_stats(date: str = "") -> dict:
 async def get_my_scores(authorization: str | None = Header(default=None)) -> dict:
     """Signed-in player's past daily totals and personal best."""
     require_configured()
-    return await user_scores(require_user_id(authorization))
+    return await user_scores(await require_user_id(authorization))
