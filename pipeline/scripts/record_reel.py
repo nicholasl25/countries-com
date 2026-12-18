@@ -39,7 +39,7 @@ def raw_names() -> set[str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Record a Countries.CoM Short via the reel studio")
+    parser = argparse.ArgumentParser(description="Record a Countries-CoM Short via the reel studio")
     parser.add_argument("--id", required=True, help="Territory slug, e.g. luxembourg")
     parser.add_argument("--from-year", type=int, default=None)
     parser.add_argument("--to-year", type=int, default=None)

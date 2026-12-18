@@ -54,7 +54,7 @@ def load_templates() -> tuple[list[str], str, dict]:
     ]
     if not titles:
         titles = [
-            "Watch {name}'s population center drift {fromYear}–{toYear} #Shorts",
+            "{name}'s population drift {fromYear}-{toYear} #Shorts",
             "{name}: where the people moved ({fromYear}→{toYear}) #Shorts",
         ]
     desc_match = re.search(r"## Description template.*?```(.*?)```", text, flags=re.S)
@@ -139,7 +139,7 @@ def validate(path: Path) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Post a Countries.CoM migration Short")
+    parser = argparse.ArgumentParser(description="Post a Countries-CoM migration Short")
     parser.add_argument("--file", default=None, help="Path to .webm / .mp4 (default: newest in recordings/raw)")
     parser.add_argument("--id", default=None, help="Pick newest raw file for this territory slug")
     parser.add_argument("--list", action="store_true", help="List recordings/raw and exit")

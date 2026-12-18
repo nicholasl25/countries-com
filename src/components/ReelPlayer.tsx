@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DensityGrid, LatLon, MetricId, ReelFrame, ReelTimeline } from '../api'
 import { createMapProjection, densityComInShape, formatKm, formatLatLon, type MapProjection } from '../geo'
-import { renderHeatmap } from '../heatmap'
+import { createHeatmapRenderer } from '../heatmap'
 import { METRIC_ORDER, METRICS } from '../metrics'
 import { drawMetricBadge, metricIconImage, type ReelOverlayCom } from '../reelIcons'
 
@@ -27,16 +27,16 @@ const PROJ_H = 480
 const MAP_SCALE_X = MAP_W / PROJ_W
 const MAP_SCALE_Y = MAP_H / PROJ_H
 
-/** Continuous scrub: brief fade-in, steady glide across years, brief hold at end. */
-const INTRO_MS = 700
-const SEG_MS = 900 // time to glide from one decade to the next (no pause)
+/** Discrete playback: crisp snap per snapshot, slightly longer hold on the final year. */
+const STEP_MS = 750
 const OUTRO_MS = 1200
 const FPS = 30
 
 type PreparedFrame = {
   frame: ReelFrame
-  heat: HTMLImageElement | null
+  heat: HTMLCanvasElement | null
   path: string
+  path2d: Path2D | null
   overlayComs: Partial<Record<MetricId, LatLon | null>>
 }
 
@@ -59,24 +59,6 @@ type Props = {
   onExported?: (blob: Blob, filename: string) => void | boolean | Promise<void | boolean>
   /** Controls that sit on the country map box (heat picker). */
   mapHud?: ReactNode
-}
-
-function easeInOut(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
-}
-
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t
-}
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-  if (!src) return Promise.resolve(null)
-  return new Promise((resolve) => {
-    const img = new Image()
-    img.onload = () => resolve(img)
-    img.onerror = () => resolve(null)
-    img.src = src
-  })
 }
 
 function preferredMime(): string {
@@ -125,7 +107,7 @@ function drawChrome(
   ctx.font = '600 72px Fraunces, "Times New Roman", serif'
   const left = 'Countries'
   const right = 'CoM'
-  const gap = ctx.measureText('.').width
+  const gap = ctx.measureText('-').width
   const leftW = ctx.measureText(left).width
   const rightW = ctx.measureText(right).width
   const totalW = leftW + gap + rightW
@@ -134,7 +116,7 @@ function drawChrome(
   ctx.textAlign = 'left'
   ctx.fillText(left, x0, 100)
   ctx.fillStyle = COM
-  ctx.fillText('.', x0 + leftW, 100)
+  ctx.fillText('-', x0 + leftW, 100)
   ctx.fillStyle = INK
   ctx.fillText(right, x0 + leftW + gap, 100)
   ctx.textAlign = 'center'
@@ -172,6 +154,12 @@ function drawChrome(
     ctx.textAlign = 'center'
     ctx.textBaseline = 'alphabetic'
   }
+
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'alphabetic'
+  ctx.font = '500 28px Figtree, "Segoe UI", sans-serif'
+  ctx.fillStyle = '#555'
+  ctx.fillText('Credit: https://countries-com.com', cx, REEL_H - 68)
 }
 
 function drawBoardSummary(ctx: CanvasRenderingContext2D, com: LatLon, sigmaKm: number) {
@@ -281,15 +269,15 @@ function drawSigmaRings(
   map: MapProjection,
   com: LatLon,
   sigmaKm: number,
-  landPath: string,
+  landPath: Path2D | null,
 ) {
   if (!sigmaKm || sigmaKm <= 0) return
   const rings = [1, 2, 3].map((n) => map.circle(com, n * sigmaKm))
+  const ringPaths = rings.map((d) => (d ? new Path2D(d) : null))
   const dashes: number[][] = [[], [5, 4], [1.5, 4]]
   withMapSpace(ctx, () => {
-    rings.forEach((d, i) => {
-      if (!d) return
-      const p = new Path2D(d)
+    ringPaths.forEach((p, i) => {
+      if (!p) return
       ctx.setLineDash(dashes[i].map((n) => n / MAP_SCALE_X))
       ctx.lineWidth = 1.25 / MAP_SCALE_X
       ctx.strokeStyle = '#000'
@@ -297,13 +285,13 @@ function drawSigmaRings(
     })
     if (landPath) {
       ctx.save()
-      ctx.clip(new Path2D(landPath))
-      rings.forEach((d, i) => {
-        if (!d) return
+      ctx.clip(landPath)
+      ringPaths.forEach((p, i) => {
+        if (!p) return
         ctx.setLineDash(dashes[i].map((n) => n / MAP_SCALE_X))
         ctx.lineWidth = 1.25 / MAP_SCALE_X
         ctx.strokeStyle = '#fff'
-        ctx.stroke(new Path2D(d))
+        ctx.stroke(p)
       })
       ctx.restore()
     }
@@ -313,22 +301,21 @@ function drawSigmaRings(
 
 function strokePath(
   ctx: CanvasRenderingContext2D,
-  path: string,
+  path: Path2D | null,
   style: { stroke?: string; fill?: string; lineWidth?: number; alpha?: number },
 ) {
   if (!path) return
   withMapSpace(ctx, () => {
     ctx.globalAlpha = style.alpha ?? 1
-    const p = new Path2D(path)
     if (style.fill) {
       ctx.fillStyle = style.fill
-      ctx.fill(p)
+      ctx.fill(path)
     }
     if (style.stroke) {
       ctx.strokeStyle = style.stroke
       ctx.lineWidth = (style.lineWidth ?? 2.25) / MAP_SCALE_X
       ctx.lineJoin = 'round'
-      ctx.stroke(p)
+      ctx.stroke(path)
     }
   })
 }
@@ -336,15 +323,15 @@ function strokePath(
 /** Draw heat clipped to land — same as TerritoryMap's clipPath (avoids the full bbox wash). */
 function drawClippedHeat(
   ctx: CanvasRenderingContext2D,
-  path: string,
-  heat: HTMLImageElement | null,
+  path: Path2D | null,
+  heat: HTMLCanvasElement | null,
   alpha: number,
 ) {
   if (!heat || !path || alpha <= 0) return
   withMapSpace(ctx, () => {
     ctx.save()
     ctx.globalAlpha = alpha
-    ctx.clip(new Path2D(path))
+    ctx.clip(path)
     ctx.drawImage(heat, 0, 0, PROJ_W, PROJ_H)
     ctx.restore()
   })
@@ -357,13 +344,6 @@ function hexAlpha(hex: string, alpha: number): string {
   const g = (n >> 8) & 255
   const b = n & 255
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
-}
-
-function lerpCom(a: LatLon | null | undefined, b: LatLon | null | undefined, t: number): LatLon | null {
-  if (!a && !b) return null
-  if (!a) return b ?? null
-  if (!b) return a
-  return { lat: lerp(a.lat, b.lat, t), lon: lerp(a.lon, b.lon, t) }
 }
 
 function drawTrail(
@@ -407,96 +387,39 @@ function drawTrail(
   })
 }
 
-function scrubDurationMs(frameCount: number): number {
-  return Math.max(0, frameCount - 1) * SEG_MS
+function totalDurationMs(frameCount: number): number {
+  if (frameCount <= 0) return OUTRO_MS
+  return (frameCount - 1) * STEP_MS + OUTRO_MS
 }
 
-function totalDurationMs(frameCount: number): number {
-  if (frameCount <= 0) return INTRO_MS + OUTRO_MS
-  return INTRO_MS + scrubDurationMs(frameCount) + OUTRO_MS
+function frameIndexAt(frameCount: number, elapsed: number): number {
+  if (frameCount <= 1) return 0
+  return Math.min(frameCount - 1, Math.max(0, Math.floor(elapsed / STEP_MS)))
 }
 
 type Clock = {
+  idx: number
   year: number
   name: string
   population: number
-  t: number // 0..1 blend from fromIdx → toIdx
-  phase: 'intro' | 'scrub' | 'outro'
   com: { lat: number; lon: number }
   sigmaKm: number
-  fromIdx: number
-  toIdx: number
 }
 
 function clockAt(frames: PreparedFrame[], elapsed: number): Clock {
   const n = frames.length
-  const last = frames[n - 1]?.frame
-  if (!last) {
-    return {
-      year: 0,
-      name: '',
-      population: 0,
-      t: 0,
-      phase: 'outro',
-      com: { lat: 0, lon: 0 },
-      sigmaKm: 0,
-      fromIdx: 0,
-      toIdx: 0,
-    }
+  if (n === 0) {
+    return { idx: 0, year: 0, name: '', population: 0, com: { lat: 0, lon: 0 }, sigmaKm: 0 }
   }
-
-  if (elapsed < INTRO_MS) {
-    const f = frames[0].frame
-    return {
-      year: f.year,
-      name: f.name,
-      population: f.population,
-      t: elapsed / INTRO_MS,
-      phase: 'intro',
-      com: f.trueCom,
-      sigmaKm: f.sigmaKm,
-      fromIdx: 0,
-      toIdx: 0,
-    }
-  }
-
-  const scrubLen = scrubDurationMs(n)
-  const scrubT = elapsed - INTRO_MS
-  if (n === 1 || scrubT >= scrubLen) {
-    const outroT = n === 1 ? scrubT : scrubT - scrubLen
-    return {
-      year: last.year,
-      name: last.name,
-      population: last.population,
-      t: Math.min(1, outroT / OUTRO_MS),
-      phase: 'outro',
-      com: last.trueCom,
-      sigmaKm: last.sigmaKm,
-      fromIdx: n - 1,
-      toIdx: n - 1,
-    }
-  }
-
-  // Continuous fractional index across all frames (no per-year pause).
-  const fPos = (scrubT / scrubLen) * (n - 1)
-  const fromIdx = Math.min(n - 2, Math.floor(fPos))
-  const toIdx = fromIdx + 1
-  const u = easeInOut(fPos - fromIdx)
-  const a = frames[fromIdx].frame
-  const b = frames[toIdx].frame
+  const idx = frameIndexAt(n, elapsed)
+  const f = frames[idx].frame
   return {
-    year: Math.round(lerp(a.year, b.year, u)),
-    name: u < 0.5 ? a.name : b.name,
-    population: Math.round(lerp(a.population, b.population, u)),
-    t: u,
-    phase: 'scrub',
-    com: {
-      lat: lerp(a.trueCom.lat, b.trueCom.lat, u),
-      lon: lerp(a.trueCom.lon, b.trueCom.lon, u),
-    },
-    sigmaKm: lerp(a.sigmaKm, b.sigmaKm, u),
-    fromIdx,
-    toIdx,
+    idx,
+    year: f.year,
+    name: f.name,
+    population: f.population,
+    com: f.trueCom,
+    sigmaKm: f.sigmaKm,
   }
 }
 
@@ -526,6 +449,11 @@ export function ReelPlayer({ timeline, layers, autoRecord = false, onExported, m
   const overlayKey = (layers?.overlays ?? [])
     .map((o) => `${o.id}:${o.density?.length ?? 0}`)
     .join('|')
+  const visibleOverlayKey = (layers?.visibleComs ?? [])
+    .filter((m) => m !== 'population')
+    .sort()
+    .join(',')
+  const computedOverlaysRef = useRef<Set<string>>(new Set())
 
   useEffect(() => {
     layersRef.current = layers
@@ -536,6 +464,7 @@ export function ReelPlayer({ timeline, layers, autoRecord = false, onExported, m
     setReady(false)
     setStatus('Preparing frames…')
     preparedRef.current = []
+    computedOverlaysRef.current = new Set()
     mapRef.current = null
     elapsedRef.current = 0
     setScrub(0)
@@ -555,34 +484,40 @@ export function ReelPlayer({ timeline, layers, autoRecord = false, onExported, m
       if (cancelled) return
       iconsRef.current = Object.fromEntries(iconEntries)
 
-      const density = layers?.heatDensity
+      const renderHeat = createHeatmapRenderer(map, 1)
+      const density = layersRef.current?.heatDensity
       const staticHeat =
-        heatMetric !== 'population' && density?.length
-          ? await loadImage(renderHeatmap(map, density, 1, heatStops))
-          : null
+        heatMetric !== 'population' && density?.length ? renderHeat(density, heatStops) : null
 
+      const heatByKey = new Map<string, HTMLCanvasElement | null>()
       const prepared: PreparedFrame[] = []
       for (let i = 0; i < timeline.frames.length; i++) {
         if (cancelled) return
         const frame = timeline.frames[i]
         setStatus(`Rendering heat map ${i + 1}/${timeline.frames.length}…`)
-        await new Promise((r) => requestAnimationFrame(() => r(null)))
+        if (i % 3 === 0) await new Promise((r) => setTimeout(r, 0))
         let heat = staticHeat
         if (heatMetric === 'population') {
-          const url = frame.density.length ? renderHeatmap(map, frame.density, 1, heatStops) : ''
-          heat = await loadImage(url)
+          if (!frame.density.length) {
+            heat = null
+          } else {
+            const first = frame.density[0]
+            const dKey = `${frame.population}:${frame.density.length}:${first.width}x${first.height}:${first.values.slice(0, 24)}:${first.values.slice(-24)}`
+            if (heatByKey.has(dKey)) {
+              heat = heatByKey.get(dKey) ?? null
+            } else {
+              heat = renderHeat(frame.density, heatStops)
+              heatByKey.set(dKey, heat)
+            }
+          }
         }
-        const overlayComs: Partial<Record<MetricId, LatLon | null>> = {}
-        for (const overlay of layers?.overlays ?? []) {
-          overlayComs[overlay.id] = overlay.density?.length
-            ? densityComInShape(overlay.density, frame.shape)
-            : overlay.trueCom
-        }
+        const path = map.pathFor(frame.shape)
         prepared.push({
           frame,
           heat,
-          path: map.pathFor(frame.shape),
-          overlayComs,
+          path,
+          path2d: path ? new Path2D(path) : null,
+          overlayComs: {},
         })
       }
       if (cancelled) return
@@ -595,7 +530,49 @@ export function ReelPlayer({ timeline, layers, autoRecord = false, onExported, m
     return () => {
       cancelled = true
     }
-  }, [timeline, heatKey, heatStops, heatMetric, layers?.heatDensity, overlayKey, layers?.overlays])
+  }, [timeline, heatKey, heatStops, heatMetric])
+
+  // Compute historical-border-clipped overlay CoMs only for toggled-on overlays,
+  // off the critical render path so initial load stays fast.
+  useEffect(() => {
+    if (!ready) return
+    const live = layersRef.current
+    const active = (live?.overlays ?? []).filter(
+      (o) =>
+        o.id !== 'population' &&
+        live.visibleComs.includes(o.id) &&
+        !computedOverlaysRef.current.has(`${o.id}:${o.density?.length ?? 0}`),
+    )
+    if (!active.length) return
+    let cancelled = false
+    ;(async () => {
+      const prepared = preparedRef.current
+      for (const overlay of active) {
+        if (cancelled) return
+        const cacheTag = `${overlay.id}:${overlay.density?.length ?? 0}`
+        const byPath = new Map<string, LatLon | null>()
+        for (let i = 0; i < prepared.length; i++) {
+          if (cancelled) return
+          const pf = prepared[i]
+          if (!overlay.density?.length) {
+            pf.overlayComs[overlay.id] = overlay.trueCom
+          } else if (byPath.has(pf.path)) {
+            pf.overlayComs[overlay.id] = byPath.get(pf.path) ?? null
+          } else {
+            await new Promise((r) => setTimeout(r, 0))
+            if (cancelled) return
+            const com = densityComInShape(overlay.density, pf.frame.shape)
+            byPath.set(pf.path, com)
+            pf.overlayComs[overlay.id] = com
+          }
+        }
+        computedOverlaysRef.current.add(cacheTag)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [ready, overlayKey, visibleOverlayKey])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -619,7 +596,7 @@ export function ReelPlayer({ timeline, layers, autoRecord = false, onExported, m
         }
         // Avoid setState every frame — that was thrashing React while the canvas painted.
         if (scrubInputRef.current) {
-          scrubInputRef.current.value = String(Math.round((elapsedRef.current / duration) * 1000))
+          scrubInputRef.current.value = String(frameIndexAt(timeline.frames.length, elapsedRef.current))
         }
       }
 
@@ -630,10 +607,7 @@ export function ReelPlayer({ timeline, layers, autoRecord = false, onExported, m
       drawBackdrop(ctx)
 
       if (map && prepared.length) {
-        const from = prepared[clock.fromIdx]
-        const to = prepared[clock.toIdx]
-        const introA = clock.phase === 'intro' ? Math.min(1, clock.t * 1.5) : 1
-        const blending = clock.phase === 'scrub' && clock.fromIdx !== clock.toIdx
+        const cur = prepared[clock.idx]
 
         // White map board (same as `.map-frame`), then land fill, then clipped heat.
         withMapSpace(ctx, () => {
@@ -644,36 +618,27 @@ export function ReelPlayer({ timeline, layers, autoRecord = false, onExported, m
           ctx.strokeRect(1.5 / MAP_SCALE_X, 1.5 / MAP_SCALE_X, PROJ_W - 3 / MAP_SCALE_X, PROJ_H - 3 / MAP_SCALE_X)
         })
 
-        if (blending) {
-          strokePath(ctx, from.path, { fill: LAND, alpha: (1 - clock.t) * 0.35 })
-          strokePath(ctx, to.path, { fill: LAND, alpha: clock.t * 0.35 })
-          drawClippedHeat(ctx, from.path, from.heat, 1 - clock.t)
-          drawClippedHeat(ctx, to.path, to.heat, clock.t)
-          strokePath(ctx, from.path, { stroke: INK, lineWidth: 2.25, alpha: 1 - clock.t })
-          strokePath(ctx, to.path, { stroke: INK, lineWidth: 2.25, alpha: clock.t })
-        } else {
-          strokePath(ctx, from.path, { fill: LAND, alpha: 0.35 * introA })
-          drawClippedHeat(ctx, from.path, from.heat, introA)
-          strokePath(ctx, from.path, { stroke: INK, lineWidth: 2.25, alpha: introA })
-        }
+        strokePath(ctx, cur.path2d, { fill: LAND, alpha: 0.35 })
+        drawClippedHeat(ctx, cur.path2d, cur.heat, 1)
+        strokePath(ctx, cur.path2d, { stroke: INK, lineWidth: 2.25, alpha: 1 })
 
         const live = layersRef.current
         const showPeople = live.visibleComs.includes('population')
         if (showPeople && clock.sigmaKm) {
-          drawSigmaRings(ctx, map, clock.com, clock.sigmaKm, blending ? to.path : from.path)
+          drawSigmaRings(ctx, map, clock.com, clock.sigmaKm, cur.path2d)
         }
         if (showPeople) {
-          const trail = prepared.slice(0, clock.toIdx).map((p) => p.frame.trueCom)
+          const trail = prepared.slice(0, clock.idx).map((p) => p.frame.trueCom)
           drawTrail(ctx, map, trail, clock.com, iconsRef.current.population ?? null)
         }
 
         for (const overlay of live.overlays) {
           if (!live.visibleComs.includes(overlay.id) || overlay.id === 'population') continue
-          const head = lerpCom(from.overlayComs[overlay.id], to.overlayComs[overlay.id], clock.t)
+          const head = cur.overlayComs[overlay.id] ?? overlay.trueCom
           if (!head) continue
           const trail = prepared
-            .slice(0, clock.toIdx)
-            .map((p) => p.overlayComs[overlay.id])
+            .slice(0, clock.idx)
+            .map((p) => p.overlayComs[overlay.id] ?? overlay.trueCom)
             .filter((p): p is LatLon => Boolean(p))
           drawTrail(ctx, map, trail, head, iconsRef.current[overlay.id] ?? null, overlay.comColor)
         }
@@ -816,13 +781,14 @@ export function ReelPlayer({ timeline, layers, autoRecord = false, onExported, m
             ref={scrubInputRef}
             type="range"
             min={0}
-            max={1000}
-            defaultValue={Math.round(scrub * 1000)}
+            max={Math.max(0, timeline.frames.length - 1)}
+            step={1}
+            defaultValue={scrub}
             disabled={!ready || recording}
             onChange={(e) => {
-              const v = Number(e.target.value) / 1000
-              elapsedRef.current = v * duration
-              setScrub(v)
+              const idx = Number(e.target.value)
+              elapsedRef.current = idx * STEP_MS
+              setScrub(idx)
               setPlaying(false)
             }}
           />

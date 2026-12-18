@@ -85,7 +85,7 @@ export default function App() {
             // "Back to present" leaves. In the present, the brand goes to Daily.
             href={routeHref(year ? { page: 'catalog', category: null, year } : { page: 'daily' })}
           >
-            Countries<span className="brand-dot">.</span>CoM (Center of Mass)
+            Countries<span className="brand-dot">-</span>CoM (Center of Mass)
           </a>
           <div className="mast-end">
             <nav className="menu" aria-label="Main">

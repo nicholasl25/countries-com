@@ -1,5 +1,5 @@
 ---
-name: Countries.CoM
+name: Countries-CoM
 description: Daily map game — guess the population center of mass
 colors:
   ink: "#000000"
@@ -43,7 +43,7 @@ components:
 
 ## Overview
 
-Countries.CoM is a light, map-first **Operate** surface with editorial brand type. The visual system is black mast + white stage + blue land fill, with a sharp orange accent for CoM markers and brand punctuation. Metric modes (forest / lights / cows) and time travel recolor `--land` / `--com` without changing structure.
+Countries-CoM is a light, map-first **Operate** surface with editorial brand type. The visual system is black mast + white stage + blue land fill, with a sharp orange accent for CoM markers and brand punctuation. Metric modes (forest / lights / cows) and time travel recolor `--land` / `--com` without changing structure.
 
 ## Colors
 

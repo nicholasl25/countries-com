@@ -9,8 +9,9 @@
     GET  /api/world[?year=]     -> low-detail world map
     GET  /api/years             -> past years the catalog can time travel to
     GET  /api/reel              -> territories with enough history for a CoM reel (local)
-    GET  /api/reel/recordings   -> files already in recordings/raw (local)
+    GET  /api/reel/recordings   -> files in recordings/raw + drafted captions (local)
     POST /api/reel/save         -> stash a recorded Short in recordings/raw (local)
+    POST /api/reel/post         -> upload a raw Short to YouTube (local)
     GET  /api/reel/{id}         -> multi-year CoM + heatmap timeline (local)
     GET  /api/daily?date=YYYY-MM-DD -> DailyGame
     POST /api/daily/score           -> { percentile, plays, betterThan }
@@ -32,6 +33,8 @@ import math
 import os
 import random
 import re
+import subprocess
+import sys
 from functools import cache
 from pathlib import Path
 
@@ -68,6 +71,7 @@ DATA_DIR = Path(__file__).parent / "data"
 # Built frontend. Locally this is the repo's dist/; the image sets STATIC_DIR.
 DIST_DIR = Path(os.environ.get("STATIC_DIR", Path(__file__).resolve().parent.parent / "dist"))
 REPO_DIR = Path(__file__).resolve().parent.parent
+PIPELINE_DIR = REPO_DIR / "pipeline"
 REEL_RAW_DIR = REPO_DIR / "recordings" / "raw"
 REEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 REEL_MAX_BYTES = 200 * 1024 * 1024
@@ -105,7 +109,7 @@ def playable_pool(metric: str, category: str | None):
     ]
 
 
-app = FastAPI(title="Countries.CoM API")
+app = FastAPI(title="Countries-CoM API")
 app.add_middleware(GZipMiddleware)
 app.include_router(scores.router)
 
@@ -276,9 +280,55 @@ def list_reels(min_years: int = 5) -> dict:
     return {"territories": history.reel_catalog(years), "snapshotYears": history.reel_snapshot_years()}
 
 
+def _load_pipeline_helpers():
+    scripts = str(PIPELINE_DIR / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import _yt_paths  # type: ignore[import-not-found]
+    import post_reel  # type: ignore[import-not-found]
+    import validate_short  # type: ignore[import-not-found]
+
+    return _yt_paths, post_reel, validate_short
+
+
+def _yt_cred_status() -> dict:
+    try:
+        yt_paths, _, _ = _load_pipeline_helpers()
+        cred_dir = yt_paths.skill_dir()
+    except Exception:
+        return {"source": "missing", "hasToken": False, "hasEnv": False}
+    has_token = (cred_dir / "token.json").is_file()
+    has_env = (cred_dir / ".env").is_file()
+    if cred_dir.resolve() == PIPELINE_DIR.resolve():
+        source = "local" if (has_token or has_env) else "missing"
+    elif "arena" in str(cred_dir).lower():
+        source = "arena"
+    else:
+        source = "custom"
+    return {"source": source, "hasToken": has_token, "hasEnv": has_env}
+
+
+def _draft_for_file(path: Path) -> dict:
+    try:
+        _, post_reel, validate_short = _load_pipeline_helpers()
+        meta = validate_short.parse_reel_meta(path)
+        titles, desc_tmpl, settings = post_reel.load_templates()
+        return {
+            "territoryId": meta.get("territoryId"),
+            "displayName": meta.get("displayName"),
+            "fromYear": meta.get("fromYear"),
+            "toYear": meta.get("toYear"),
+            "title": post_reel.fill(titles[0], meta),
+            "description": post_reel.fill(desc_tmpl, meta),
+            "privacy": settings.get("default_privacy", "public"),
+        }
+    except Exception:
+        return {"title": path.stem, "description": "#Shorts", "privacy": "public"}
+
+
 @app.get("/api/reel/recordings")
 def list_reel_recordings() -> dict:
-    """Raw Shorts already stashed for the local posting pipeline."""
+    """Raw Shorts stashed for the local posting pipeline, with default captions."""
     require_reel()
     REEL_RAW_DIR.mkdir(parents=True, exist_ok=True)
     files = [
@@ -288,11 +338,65 @@ def list_reel_recordings() -> dict:
     ]
     files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
     return {
+        "auth": _yt_cred_status(),
         "recordings": [
-            {"filename": p.name, "bytes": p.stat().st_size, "mtime": p.stat().st_mtime}
+            {
+                "filename": p.name,
+                "bytes": p.stat().st_size,
+                "mtime": p.stat().st_mtime,
+                "draft": _draft_for_file(p),
+            }
             for p in files
-        ]
+        ],
     }
+
+
+class ReelPostBody(BaseModel):
+    filename: str
+    title: str = Field(..., min_length=1, max_length=100)
+    description: str = ""
+    privacy: str = Field("public", pattern="^(public|unlisted|private)$")
+
+
+@app.post("/api/reel/post")
+def post_reel_endpoint(body: ReelPostBody) -> dict:
+    """Validate, convert, and upload a raw Short via pipeline/scripts/post_reel.py."""
+    require_reel()
+    name = Path(body.filename).name
+    if not REEL_NAME_RE.match(name) or Path(name).suffix.lower() not in {".webm", ".mp4"}:
+        raise HTTPException(400, "Invalid recording filename.")
+    src = REEL_RAW_DIR / name
+    if not src.is_file():
+        raise HTTPException(404, f'Recording "{name}" not found in recordings/raw/.')
+    py = PIPELINE_DIR / ".venv" / "bin" / "python"
+    if not py.is_file():
+        raise HTTPException(500, "Pipeline venv missing. Run: npm run setup:pipeline")
+    cmd = [
+        str(py),
+        str(PIPELINE_DIR / "scripts" / "post_reel.py"),
+        "--file",
+        str(src),
+        "--title",
+        body.title.strip()[:100],
+        "--description",
+        body.description,
+        "--privacy",
+        body.privacy,
+        "--yes",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=600)
+    if proc.returncode != 0:
+        msg = (proc.stderr or proc.stdout or "Upload failed.").strip()
+        raise HTTPException(500, msg)
+    # upload_short.py prints a JSON object near the end of stdout.
+    out = proc.stdout
+    match = re.search(r"\{\s*\"videoId\"[\s\S]*?\}", out)
+    if match:
+        try:
+            return json.loads(match.group(0))
+        except json.JSONDecodeError:
+            pass
+    return {"ok": True, "output": out.strip()}
 
 
 @app.post("/api/reel/save")

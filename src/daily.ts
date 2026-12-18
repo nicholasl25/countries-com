@@ -47,8 +47,7 @@ export function shareText(game: DailyGame, played: PlayedRound[], url: string): 
   const scores = played.map((r) => r.result.score)
   const possible = game.rounds.length * MAX_ROUND_SCORE
   return [
-    // U+2024 looks like a period but is not one, so "Countries.CoM" is not detected as a link.
-    `Countries\u2024CoM Day #${game.number}`,
+    `Countries-CoM.com Day #${game.number}`,
     ...played.map(
       (r, i) => `Round #${i + 1}: ${formatPercent(r.result.score)} ${scoreEmoji(r.result.score)}`,
     ),

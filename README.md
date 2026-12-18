@@ -1,6 +1,6 @@
-# Countries.COM
+# Countries-CoM
 
-**Countries.COM** (Countries. Center of Mass) is a map game: you see a territory, click where you think the population-weighted center of mass is, and get scored on how close you land.
+**Countries-CoM** (Countries Center of Mass) is a map game: you see a territory, click where you think the population-weighted center of mass is, and get scored on how close you land.
 
 There are 304 playable territories: 231 countries and territories, the 50 US states, Canada's 13 provinces and territories, the UK's 4 nations, and the 6 continents. Borders come from [us-atlas](https://github.com/topojson/us-atlas) (US states), [world-atlas](https://github.com/topojson/world-atlas) (countries, 1:50m), and [Natural Earth](https://www.naturalearthdata.com/) 1:50m (Canada and the UK, via `build_subdivisions.py`). Answers are precomputed from the [GHS-POP](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) 2025 population grid (~1 km, European Commission JRC, CC BY 4.0).
 

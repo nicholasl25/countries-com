@@ -31,9 +31,12 @@ def probe_with_ffprobe(path: Path) -> dict | None:
 
 
 def parse_reel_meta(path: Path) -> dict:
-    """united-states-1890-2025.webm → territory + year span."""
+    """united-states-1890-2025.webm (or ...-2.webm) → territory + year span."""
     stem = path.stem
     parts = stem.split("-")
+    # Strip trailing dedup counter added when saving a second copy (e.g. -2).
+    if len(parts) >= 3 and parts[-1].isdigit() and len(parts[-1]) <= 2 and parts[-2].isdigit() and len(parts[-2]) == 4:
+        parts.pop()
     years: list[int] = []
     while parts and parts[-1].isdigit() and len(parts[-1]) == 4:
         years.append(int(parts.pop()))

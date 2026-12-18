@@ -1,9 +1,9 @@
 ---
 name: post-com-short
-description: Upload Countries.CoM reel recordings as YouTube Shorts. Use when the user asks to post, upload, or publish a CoM reel, migration reel, or countries-com video as a YouTube Short.
+description: Upload Countries-CoM reel recordings as YouTube Shorts. Use when the user asks to post, upload, or publish a CoM reel, migration reel, or countries-com video as a YouTube Short.
 ---
 
-# Post a Countries.CoM Short
+# Post a Countries-CoM Short
 
 Upload a vertical CoM migration reel via the in-repo pipeline (mirrors Arena’s YouTube flow).
 

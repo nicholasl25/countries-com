@@ -87,7 +87,7 @@ export function Sources() {
     <div className="sources rise">
       <h1 className="sources-title">Data sources</h1>
       <p className="instruction">
-        Everything Countries.CoM weighs or draws. Dataset names link to the originals.
+        Everything Countries-CoM weighs or draws. Dataset names link to the originals.
       </p>
 
       <div className="sources-table-wrap">

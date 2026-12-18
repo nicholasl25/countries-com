@@ -193,7 +193,7 @@ export function AuthForms({ titleId, embedded = false }: AuthFormsProps) {
   }
 
   const title =
-    view === 'signup' ? 'Create account' : view === 'forgot' ? 'Reset password' : 'Sign in to Countries.CoM'
+    view === 'signup' ? 'Create account' : view === 'forgot' ? 'Reset password' : 'Sign in to Countries-CoM'
 
   return (
     <div className={embedded ? 'auth-embedded' : undefined}>

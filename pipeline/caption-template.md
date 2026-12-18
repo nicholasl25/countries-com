@@ -1,4 +1,4 @@
-# Caption templates — Countries.CoM reels
+# Caption templates — Countries-CoM reels
 
 Customize these for the channel. `post_reel.py` fills `{placeholders}` from the filename
 (`united-states-1890-2025.webm` → name United States, years 1890–2025).
@@ -8,6 +8,7 @@ Customize these for the channel. `post_reel.py` fills `{placeholders}` from the 
 Pick the first pattern (or pass `--title`):
 
 ```
+{name}'s population drift {fromYear}-{toYear} #Shorts
 Watch {name}'s population center drift {fromYear}–{toYear} #Shorts
 {name}: where the people moved ({fromYear}→{toYear}) #Shorts
 The center of mass of {name}, {fromYear} to {toYear} #Shorts
@@ -18,7 +19,7 @@ The center of mass of {name}, {fromYear} to {toYear} #Shorts
 ## Description template
 
 ```
-Population-weighted center of mass over time.
+How {name}'s population center of mass shifted from {fromYear} to {toYear} — the balance point on the map if everyone weighed the same.
 
 Play the map game: https://countries-com.com
 
@@ -37,7 +38,7 @@ Play the map game: https://countries-com.com
 ## Channel settings
 
 ```yaml
-channel_name: "Countries.CoM"
+channel_name: "Countries-CoM"
 default_privacy: public
 category_id: "27"          # 27 = Education
 made_for_kids: false

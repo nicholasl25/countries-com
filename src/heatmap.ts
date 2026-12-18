@@ -59,6 +59,78 @@ function sampleCell(values: Uint8Array, width: number, height: number, row: numb
 }
 
 /**
+ * Precomputes the inverse projection for every pixel once, so rendering a
+ * sequence of frames on the same `MapProjection` (e.g. a reel) skips repeated
+ * `map.unproject()` calls and PNG data-URL encode/decode round-trips.
+ */
+export function createHeatmapRenderer(
+  map: MapProjection,
+  scale = 1,
+): (grids: DensityGrid[], stops?: readonly string[]) => HTMLCanvasElement | null {
+  const mapW = map.width ?? MAP_WIDTH
+  const mapH = map.height ?? MAP_HEIGHT
+  const pixelWidth = Math.round(mapW * scale)
+  const pixelHeight = Math.round(mapH * scale)
+  const total = pixelWidth * pixelHeight
+  const lons = new Float32Array(total)
+  const lats = new Float32Array(total)
+  let idx = 0
+  for (let py = 0; py < pixelHeight; py++) {
+    const y = (py + 0.5) / scale
+    for (let px = 0; px < pixelWidth; px++) {
+      const p = map.unproject((px + 0.5) / scale, y)
+      if (p) {
+        lons[idx] = p.lon
+        lats[idx] = p.lat
+      } else {
+        lons[idx] = NaN
+      }
+      idx++
+    }
+  }
+
+  return (grids: DensityGrid[], stops: readonly string[] = HEAT_STOPS): HTMLCanvasElement | null => {
+    const colors = palette(stops)
+    const decoded = grids.map((grid) => ({
+      grid,
+      values: Uint8Array.from(atob(grid.values), (c) => c.charCodeAt(0)),
+      invCellLon: grid.width / (grid.east - grid.west),
+      invCellLat: grid.height / (grid.north - grid.south),
+    }))
+
+    const canvas = document.createElement('canvas')
+    canvas.width = pixelWidth
+    canvas.height = pixelHeight
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    const image = ctx.createImageData(pixelWidth, pixelHeight)
+    const data = image.data
+
+    for (let i = 0; i < total; i++) {
+      const rawLon = lons[i]
+      if (rawLon !== rawLon) continue // NaN
+      const lat = lats[i]
+      for (const { grid, values, invCellLon, invCellLat } of decoded) {
+        const lon = rawLon < grid.west ? rawLon + 360 : rawLon
+        const col = Math.floor((lon - grid.west) * invCellLon)
+        const row = Math.floor((grid.north - lat) * invCellLat)
+        if (col < 0 || row < 0 || col >= grid.width || row >= grid.height) continue
+        const v = sampleCell(values, grid.width, grid.height, row, col)
+        const o = i * 4
+        data[o] = colors[v * 3]
+        data[o + 1] = colors[v * 3 + 1]
+        data[o + 2] = colors[v * 3 + 2]
+        data[o + 3] = 255
+        break
+      }
+    }
+
+    ctx.putImageData(image, 0, 0)
+    return canvas
+  }
+}
+
+/**
  * Renders the density grids into the map's projection, returning a PNG data URL
  * the size of the map times `scale`. Empty cells use the sparse end of `stops`
  * (sparse end of the scale), except a thin border fringe that borrows from
