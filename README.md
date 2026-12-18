@@ -27,6 +27,12 @@ The precomputed answers are committed in `backend/data/answers.json`, so you don
 | `npm run data:com`  | Recompute `backend/data/answers.json` (downloads the ~480 MB GHS-POP raster into `backend/data/raw/` on first run; gitignored) |
 | `npm run data:metrics` | Recompute forest / lights / cows answers + heat maps under `backend/data/metrics/` (downloads VIIRS, EDGAR, ESA CCI Biomass into `raw/` on first run) |
 | `npm run build`     | Typecheck + production build of the frontend |
+| `npm run setup:pipeline` | One-time venv for local YouTube Shorts posting (`pipeline/`) |
+| `npm run reel:post -- --file recordings/raw/….webm --yes` | Validate + caption + upload a reel Short |
+
+### Local CoM migration reels (not deployed)
+
+With `npm run dev`, open [/reel](http://127.0.0.1:4317/reel) — a dev-only studio that animates a territory’s population heat map and CoM path across decades, then records a 9:16 WebM. Posting uses the same pattern as the Arena Shorts pipeline; see [`pipeline/README.md`](pipeline/README.md). The `/reel` UI is tree-shaken out of production builds; `/api/reel*` is disabled when `STATIC_DIR=/app/dist` (Fly) unless `REEL_ENABLED=1`.
 
 ## How it fits together
 

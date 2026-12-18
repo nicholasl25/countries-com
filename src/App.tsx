@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
 import type { MetricId } from './api'
 import { api } from './api'
 import { AuthMenu } from './components/AuthMenu'
@@ -11,9 +11,33 @@ import { Catalog } from './pages/Catalog'
 import { CatalogTerritory } from './pages/CatalogTerritory'
 import { DailyGame } from './pages/DailyGame'
 import { RandomGame } from './pages/RandomGame'
+import { Reel } from './pages/Reel'
 import { Sources } from './pages/Sources'
 import { routeHref, routeMetric, routeYear, useRoute, type Route } from './router'
 import './styles.css'
+
+class ReelBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
+  state = { error: null as string | null }
+
+  static getDerivedStateFromError(error: Error) {
+    return { error: error.message }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('Reel crashed', error, info.componentStack)
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <p className="error">
+          Reel studio crashed: {this.state.error}. Reload the page.
+        </p>
+      )
+    }
+    return this.props.children
+  }
+}
 
 const MENU: { label: string; route: Route; matches: Route['page'][] }[] = [
   { label: 'Daily Game', route: { page: 'daily' }, matches: ['daily'] },
@@ -23,6 +47,9 @@ const MENU: { label: string; route: Route; matches: Route['page'][] }[] = [
     matches: ['random', 'play'],
   },
   { label: 'Catalog', route: { page: 'catalog', category: null, year: null }, matches: ['catalog', 'territory'] },
+  ...(import.meta.env.DEV
+    ? [{ label: 'Reel', route: { page: 'reel' as const, id: null }, matches: ['reel' as const] }]
+    : []),
 ]
 
 export default function App() {
@@ -118,6 +145,17 @@ export default function App() {
         {route.page === 'about' && <About />}
         {route.page === 'sources' && <Sources />}
         {route.page === 'account' && <Account />}
+        {import.meta.env.DEV && route.page === 'reel' && (
+          <ReelBoundary>
+            <Reel
+              id={route.id}
+              autoRecord={new URLSearchParams(window.location.search).get('auto') === '1'}
+            />
+          </ReelBoundary>
+        )}
+        {import.meta.env.PROD && route.page === 'reel' && (
+          <p className="muted">Reel studio is local-only (run `npm run dev`).</p>
+        )}
       </main>
 
       <footer className="foot">

@@ -20,9 +20,9 @@ from pydantic import BaseModel, Field
 
 import daily_schedule
 
-# Fixed bins for a 5-round day (0–500): 0–99 … 400–500.
-SCORE_BUCKETS = 6
-BUCKET_WIDTH = 100
+# Fixed bins for a 5-round day (0–500): 0–49, 50–99, …, 450–500.
+SCORE_BUCKETS = 10
+BUCKET_WIDTH = 50
 
 
 def _url() -> str:

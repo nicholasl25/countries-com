@@ -26,6 +26,7 @@ export function CatalogTerritory({ id, category, year }: Props) {
   /** Metric the painted grids belong to — swap with density so colors never lead data. */
   const [heatPaintMetric, setHeatPaintMetric] = useState<MetricId>('population')
   const [visibleComs, setVisibleComs] = useState<Set<MetricId>>(() => new Set(['population']))
+  const [missingNotice, setMissingNotice] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -35,6 +36,7 @@ export function CatalogTerritory({ id, category, year }: Props) {
     setHeatPaintMetric('population')
     setHeatDensity(null)
     setVisibleComs(new Set(['population']))
+    setMissingNotice(null)
     api
       .getCatalogDetail(id, year)
       .then((d) => {
@@ -42,14 +44,8 @@ export function CatalogTerritory({ id, category, year }: Props) {
         setDetail(d)
         setHeatDensity(d.density)
         setHeatPaintMetric(d.metric ?? 'population')
-        // Show no-data markers by default so missing metrics are visible as gray pins.
-        if (d.coms) {
-          const show = new Set<MetricId>(['population'])
-          for (const m of METRIC_ORDER) {
-            if (d.coms[m] === null) show.add(m)
-          }
-          setVisibleComs(show)
-        }
+        // Keep missing metrics unselected by default (users can still toggle them on).
+        setVisibleComs(d.coms && d.coms.population === null ? new Set() : new Set(['population']))
       })
       .catch((err: unknown) => {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Something went wrong.')
@@ -146,6 +142,8 @@ export function CatalogTerritory({ id, category, year }: Props) {
   }, [detail, visibleComs, year])
 
   function toggleCom(metric: MetricId) {
+    if (missingMetrics.has(metric)) return
+    setMissingNotice(null)
     setVisibleComs((prev) => {
       const next = new Set(prev)
       if (next.has(metric)) next.delete(metric)
@@ -166,12 +164,21 @@ export function CatalogTerritory({ id, category, year }: Props) {
       {detail?.modernName && <p className="place-modern">Now {detail.modernName}</p>}
 
       {!year && catalogMetrics.length > 1 && (
-        <CatalogMetricControls
-          available={catalogMetrics}
-          visible={visibleComs}
-          onToggle={toggleCom}
-          missing={missingMetrics}
-        />
+        <>
+          <CatalogMetricControls
+            available={catalogMetrics}
+            visible={visibleComs}
+            onToggle={toggleCom}
+            missing={missingMetrics}
+            disableMissing
+            onMissingClick={(m) => setMissingNotice(noDataMessage(m))}
+          />
+          {missingNotice && (
+            <p className="metric-nodata-note" role="status">
+              {missingNotice}
+            </p>
+          )}
+        </>
       )}
 
       <div

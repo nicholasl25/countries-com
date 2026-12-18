@@ -3,6 +3,9 @@ node_modules
 dist
 backend/.venv
 backend/data/raw
+pipeline
+recordings
+.cursor
 **/__pycache__
 *.pyc
 .DS_Store

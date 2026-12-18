@@ -15,6 +15,7 @@ import { parseMetric } from './metrics'
  *   /about                      how the game works
  *   /sources                    data source credits and links
  *   /account                    signed-in score history (or sign-in)
+ *   /reel[/<id>]                local-only CoM migration Shorts studio (dev)
  *
  * Catalog and Random take `y=<year>` to time travel (e.g. /catalog?y=1970).
  * `m` is ignored while time traveling (population only). Daily never time-travels.
@@ -30,6 +31,7 @@ export type Route =
   | { page: 'about' }
   | { page: 'sources' }
   | { page: 'account' }
+  | { page: 'reel'; id: string | null }
 
 const listeners = new Set<() => void>()
 
@@ -77,6 +79,8 @@ export function parseRoute(pathWithSearch: string): Route {
       return { page: 'sources' }
     case 'account':
       return { page: 'account' }
+    case 'reel':
+      return { page: 'reel', id: parts[1] ?? null }
     case 'daily':
     case undefined:
     default:
@@ -117,6 +121,8 @@ export function routeHref(route: Route): string {
       return '/sources'
     case 'account':
       return '/account'
+    case 'reel':
+      return route.id ? `/reel/${encodeURIComponent(route.id)}` : '/reel'
   }
 }
 
@@ -130,7 +136,8 @@ export function routeYear(route: Route): number | null {
   return route.page === 'daily' ||
     route.page === 'about' ||
     route.page === 'sources' ||
-    route.page === 'account'
+    route.page === 'account' ||
+    route.page === 'reel'
     ? null
     : route.year
 }

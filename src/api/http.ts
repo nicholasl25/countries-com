@@ -11,6 +11,8 @@ import {
   type MetricId,
   type MetricInfo,
   type MyScores,
+  type ReelCatalogEntry,
+  type ReelTimeline,
   type Territory,
   type TerritoryQuery,
   type WorldMap,
@@ -30,6 +32,8 @@ import {
  *   GET  /world[?year=]    -> WorldMap
  *   GET  /continents       -> WorldMap
  *   GET  /years            -> { years: number[] }
+ *   GET  /reel[?min_years=] -> { territories, snapshotYears }  (local)
+ *   GET  /reel/{id} -> ReelTimeline  (local)
  *   GET  /daily?date=YYYY-MM-DD -> DailyGame
  *   POST /daily/score      -> DailyScoreResult
  *   GET  /daily/stats?date= -> DailyStats
@@ -96,6 +100,11 @@ export function createHttpApi(baseUrl: string): GameApi {
     getWorld: (year) => request<WorldMap>(`/world${yearQuery(year)}`),
     getTimeTravelYears: () => request<{ years: number[] }>('/years').then((r) => r.years),
     getContinents: () => request<WorldMap>('/continents'),
+    listReels: (minYears = 5) =>
+      request<{ territories: ReelCatalogEntry[]; snapshotYears: number[] }>(
+        `/reel?min_years=${minYears}`,
+      ),
+    getReel: (id) => request<ReelTimeline>(`/reel/${encodeURIComponent(id)}`),
     getDaily: (date) => request<DailyGame>(`/daily?date=${encodeURIComponent(date)}`),
     submitDailyScore: (body, accessToken) =>
       request<DailyScoreResult>('/daily/score', {

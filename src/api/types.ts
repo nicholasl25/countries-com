@@ -158,10 +158,10 @@ export type DailyScoreResult = {
   percentile: number | null
 }
 
-/** Histogram of totals for a day (bins of 100 up to 500). */
+/** Histogram of totals for a day (bins of 50 up to 500). */
 export type DailyStats = {
   plays: number
-  /** Counts for 0–99, 100–199, …, 400–500 */
+  /** Counts for 0–49, 50–99, …, 450–500 */
   buckets: number[]
 }
 
@@ -188,6 +188,41 @@ export type TerritoryQuery = {
   year?: number | null
   /** Present-day CoM weight; ignored when `year` is set */
   metric?: MetricId | null
+}
+
+/** One year in a CoM migration reel (local tooling). */
+export type ReelFrame = {
+  year: number
+  name: string
+  modernName: string | null
+  trueCom: LatLon
+  sigmaKm: number
+  population: number
+  areaKm2: number
+  shape: TerritoryShape
+  density: DensityGrid[]
+  /** Present-day GHS frame */
+  present?: boolean
+  /** hyde = pre-1975 reconstruction; ghs = GHS-POP (1975+) */
+  source?: 'hyde' | 'ghs'
+}
+
+export type ReelCatalogEntry = {
+  id: string
+  name: string
+  modernName: string | null
+  years: number
+  fromYear: number
+  toYear: number
+}
+
+export type ReelTimeline = {
+  id: string
+  name: string
+  fromYear: number
+  toYear: number
+  frames: ReelFrame[]
+  note?: string
 }
 
 export interface GameApi {
@@ -218,6 +253,10 @@ export interface GameApi {
   getTimeTravelYears(): Promise<number[]>
   /** Low-detail continent outlines for the Continents catalog preview. */
   getContinents(): Promise<WorldMap>
+  /** Local reel catalog (disabled on Fly unless REEL_ENABLED). */
+  listReels(minYears?: number): Promise<{ territories: ReelCatalogEntry[]; snapshotYears: number[] }>
+  /** Multi-year CoM + heatmap timeline for one territory (local reel page). */
+  getReel(id: string): Promise<ReelTimeline>
   /** The daily game for a local calendar date (YYYY-MM-DD). */
   getDaily(date: string): Promise<DailyGame>
   /** Record a finished daily total (anon and/or signed-in). Keeps the day's best. */

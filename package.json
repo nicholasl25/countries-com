@@ -10,6 +10,10 @@
     "setup:api": "python3 -m venv backend/.venv && backend/.venv/bin/pip install -r backend/requirements.txt",
     "data:com": "cd backend && .venv/bin/python compute_com.py",
     "data:metrics": "cd backend && .venv/bin/python compute_metrics.py",
+    "setup:pipeline": "python3 -m venv pipeline/.venv && pipeline/.venv/bin/pip install -r pipeline/requirements.txt",
+    "reel": "echo Open http://127.0.0.1:4317/reel \\(npm run dev\\)",
+    "reel:post": "pipeline/.venv/bin/python pipeline/scripts/post_reel.py",
+    "reel:record": "pipeline/.venv/bin/python pipeline/scripts/record_reel.py",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

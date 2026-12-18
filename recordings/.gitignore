@@ -1,0 +1,11 @@
+*
+!.gitignore
+!raw/
+!composed/
+!posted/
+raw/*
+composed/*
+posted/*
+!raw/.gitkeep
+!composed/.gitkeep
+!posted/.gitkeep

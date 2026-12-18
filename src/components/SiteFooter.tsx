@@ -25,6 +25,14 @@ export function SiteFooter({ route, year, metric }: Props) {
       </p>
     )
   }
+  if (route.page === 'reel') {
+    return (
+      <p>
+        Historical: CShapes 2.0 + HYDE 3.2.1. Present: GHS-POP 2025. Local reel studio — not deployed.{' '}
+        <a href={routeHref({ page: 'sources' })}>All sources</a>
+      </p>
+    )
+  }
   if (year) {
     return (
       <p>

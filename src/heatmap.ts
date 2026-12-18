@@ -71,8 +71,10 @@ export function renderHeatmap(
   stops: readonly string[] = HEAT_STOPS,
 ): string {
   const colors = palette(stops)
-  const pixelWidth = MAP_WIDTH * scale
-  const pixelHeight = MAP_HEIGHT * scale
+  const mapW = map.width ?? MAP_WIDTH
+  const mapH = map.height ?? MAP_HEIGHT
+  const pixelWidth = mapW * scale
+  const pixelHeight = mapH * scale
   const decoded = grids.map((grid) => ({
     grid,
     values: Uint8Array.from(atob(grid.values), (c) => c.charCodeAt(0)),

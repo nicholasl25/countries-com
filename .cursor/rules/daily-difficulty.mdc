@@ -1,0 +1,15 @@
+---
+description: Difficulty rules when picking or editing daily game rounds
+globs: backend/data/daily.csv,backend/data/country-difficulty.md
+alwaysApply: false
+---
+
+# Daily round difficulty
+
+When adding or rearranging rows in `backend/data/daily.csv`, use **`backend/data/country-difficulty.md`** as the country tier list. It ranks Easy / Medium / Hard by:
+
+1. **Fame** — school/news map familiarity.
+2. **Dart board vs country size** — population `σ` relative to an equal-area radius (tight target vs generous), mainly for continuous countries.
+3. **Outline shape** — compact is easier to sight; elongated/asymmetric and especially **archipelagos** are harder to eyeball even when famous (Japan, Philippines, Indonesia).
+
+A famous archipelago belongs in **Hard** (or at most Medium), not Easy. State and Misc slots follow their own pools; still avoid putting a brutal outline in Easy. Update `country-difficulty.md` if you systematically re-tier countries.

@@ -8,6 +8,10 @@
     GET  /api/metrics           -> present-day CoM targets that have data built
     GET  /api/world[?year=]     -> low-detail world map
     GET  /api/years             -> past years the catalog can time travel to
+    GET  /api/reel              -> territories with enough history for a CoM reel (local)
+    GET  /api/reel/recordings   -> files already in recordings/raw (local)
+    POST /api/reel/save         -> stash a recorded Short in recordings/raw (local)
+    GET  /api/reel/{id}         -> multi-year CoM + heatmap timeline (local)
     GET  /api/daily?date=YYYY-MM-DD -> DailyGame
     POST /api/daily/score           -> { percentile, plays, betterThan }
     GET  /api/daily/stats?date=     -> { plays, buckets }
@@ -15,6 +19,9 @@
 
 `year` is population-only time travel (see `history.py`). `metric` picks a
 present-day weight (people / forest / lights / cows); ignored when `year` is set.
+
+`/api/reel*` is for the local-only Shorts page. Disabled when STATIC_DIR is
+`/app/dist` (Docker/Fly) unless REEL_ENABLED=1.
 
     uvicorn main:app --reload --port 8787
 """
@@ -24,6 +31,7 @@ import json
 import math
 import os
 import random
+import re
 from functools import cache
 from pathlib import Path
 
@@ -35,7 +43,7 @@ try:
 except ImportError:
     pass
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -59,6 +67,10 @@ SCORE_K = math.log(2)
 DATA_DIR = Path(__file__).parent / "data"
 # Built frontend. Locally this is the repo's dist/; the image sets STATIC_DIR.
 DIST_DIR = Path(os.environ.get("STATIC_DIR", Path(__file__).resolve().parent.parent / "dist"))
+REPO_DIR = Path(__file__).resolve().parent.parent
+REEL_RAW_DIR = REPO_DIR / "recordings" / "raw"
+REEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+REEL_MAX_BYTES = 200 * 1024 * 1024
 PLAYABLE = [t for t in TERRITORIES if t.id in ANSWERS]
 
 # A random-play pool that isn't a catalog group: the largest countries by area.
@@ -241,6 +253,85 @@ def check_year(year: int) -> None:
 @app.get("/api/years")
 def get_years() -> dict:
     return {"years": history.YEARS}
+
+
+def reel_enabled() -> bool:
+    """Reel tooling stays local by default; Fly sets STATIC_DIR=/app/dist."""
+    flag = os.environ.get("REEL_ENABLED")
+    if flag is not None:
+        return flag.strip().lower() in ("1", "true", "yes", "on")
+    return os.environ.get("STATIC_DIR") != "/app/dist"
+
+
+def require_reel() -> None:
+    if not reel_enabled():
+        raise HTTPException(404, "Reel API is disabled on this server.")
+
+
+@app.get("/api/reel")
+def list_reels(min_years: int = 5) -> dict:
+    """Territories with enough historical frames for a migration reel."""
+    require_reel()
+    years = max(2, min(min_years, 20))
+    return {"territories": history.reel_catalog(years), "snapshotYears": history.reel_snapshot_years()}
+
+
+@app.get("/api/reel/recordings")
+def list_reel_recordings() -> dict:
+    """Raw Shorts already stashed for the local posting pipeline."""
+    require_reel()
+    REEL_RAW_DIR.mkdir(parents=True, exist_ok=True)
+    files = [
+        p
+        for p in REEL_RAW_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in {".webm", ".mp4"}
+    ]
+    files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return {
+        "recordings": [
+            {"filename": p.name, "bytes": p.stat().st_size, "mtime": p.stat().st_mtime}
+            for p in files
+        ]
+    }
+
+
+@app.post("/api/reel/save")
+async def save_reel(file: UploadFile = File(...)) -> dict:
+    """Write a recorded 9:16 reel into recordings/raw/ (local pipeline)."""
+    require_reel()
+    name = Path(file.filename or "reel.webm").name
+    if not REEL_NAME_RE.match(name) or Path(name).suffix.lower() not in {".webm", ".mp4"}:
+        raise HTTPException(400, "Filename must be alphanumeric (plus . _ -) and .webm/.mp4.")
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "Empty recording.")
+    if len(data) > REEL_MAX_BYTES:
+        raise HTTPException(413, "Recording is too large.")
+    REEL_RAW_DIR.mkdir(parents=True, exist_ok=True)
+    dest = REEL_RAW_DIR / name
+    n = 2
+    while dest.exists():
+        dest = REEL_RAW_DIR / f"{dest.stem}-{n}{dest.suffix}"
+        n += 1
+    dest.write_bytes(data)
+    return {"filename": dest.name, "path": str(dest), "bytes": len(data)}
+
+
+@app.get("/api/reel/{territory_id}")
+def get_reel(territory_id: str) -> dict:
+    """HYDE before 1975, GHS after. Local reel studio."""
+    require_reel()
+    frames = history.blended_timeline(territory_id)
+    if not frames:
+        raise HTTPException(404, f'No historical frames for "{territory_id}".')
+
+    return {
+        "id": territory_id,
+        "name": frames[-1]["name"],
+        "fromYear": frames[0]["year"],
+        "toYear": frames[-1]["year"],
+        "frames": frames,
+    }
 
 
 @app.get("/api/catalog")

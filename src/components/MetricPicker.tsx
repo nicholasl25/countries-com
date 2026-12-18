@@ -118,29 +118,48 @@ type ToggleProps = {
   onToggle: (metric: MetricId) => void
   /** Metrics with no mass here — still toggleable, shown muted */
   missing?: Set<MetricId>
+  /** When set, missing metrics cannot be turned on (grayed out). */
+  disableMissing?: boolean
+  /** Called when the user clicks a disabled/missing metric (uses aria-disabled so clicks still fire). */
+  onMissingClick?: (metric: MetricId) => void
 }
 
 /** Catalog CoM toggles — land color stays fixed; overlays switch independently. */
-export function CatalogMetricControls({ available, visible, onToggle, missing }: ToggleProps) {
+export function CatalogMetricControls({
+  available,
+  visible,
+  onToggle,
+  missing,
+  disableMissing = false,
+  onMissingClick,
+}: ToggleProps) {
   const options = METRIC_ORDER.filter((id) => available.includes(id)).map((id) => METRICS[id])
 
   return (
     <div className="metric-controls" role="group" aria-label="Show centers of mass">
-      <span className="metric-picker-label">Show CoM</span>
       <div className="metric-picker-options">
         {options.map((m) => {
           const noData = missing?.has(m.id)
+          const locked = Boolean(disableMissing && noData)
+          const softDisabled = Boolean(locked && onMissingClick)
           return (
             <MetricChip
               key={m.id}
               metric={m}
-              pressed={visible.has(m.id)}
+              pressed={locked ? false : visible.has(m.id)}
               nodata={noData}
-              onClick={() => onToggle(m.id)}
+              disabled={locked && !softDisabled}
+              ariaDisabled={softDisabled}
+              onClick={() => {
+                if (locked) onMissingClick?.(m.id)
+                else onToggle(m.id)
+              }}
               title={
-                noData
-                  ? `${m.label}: no data for this territory (show marker)`
-                  : `Toggle ${m.label} center of mass`
+                locked
+                  ? `${m.label}: no data for this territory`
+                  : noData
+                    ? `${m.label}: no data for this territory (show marker)`
+                    : `Toggle ${m.label} center of mass`
               }
             />
           )
@@ -256,12 +275,16 @@ function MetricChip({
   onClick,
   title,
   nodata = false,
+  disabled = false,
+  ariaDisabled = false,
 }: {
   metric: MetricDef
   pressed: boolean
   onClick: () => void
   title?: string
   nodata?: boolean
+  disabled?: boolean
+  ariaDisabled?: boolean
 }) {
   const Icon = metric.icon
   return (
@@ -269,6 +292,8 @@ function MetricChip({
       type="button"
       className={`metric-btn${pressed ? ' is-pressed' : ''}${metric.id === 'cows' ? ' is-light' : ''}${nodata ? ' is-nodata' : ''}`}
       aria-pressed={pressed}
+      disabled={disabled}
+      aria-disabled={ariaDisabled || undefined}
       title={title ?? metric.label}
       onClick={onClick}
       style={{ '--metric-color': nodata ? '#9a9a9a' : metric.accent } as CSSProperties}

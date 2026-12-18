@@ -43,7 +43,7 @@ function search(territories: CatalogEntry[], query: string): CatalogEntry[] {
     .map(({ t }) => t)
 }
 
-/** Keeps the name on one line, shrinking the font when it's wider than the card. */
+/** Shrinks only when a name still overflows after wrapping (e.g. one long word). */
 function FitName({ name }: { name: string }) {
   const ref = useRef<HTMLSpanElement>(null)
 
@@ -53,9 +53,9 @@ function FitName({ name }: { name: string }) {
     function fit() {
       el!.style.fontSize = ''
       const overflow = el!.scrollWidth / el!.clientWidth
-      if (overflow > 1) {
+      if (overflow > 1.02) {
         // A little extra so rounding in scrollWidth never leaves the last letter clipped.
-        el!.style.fontSize = `${(parseFloat(getComputedStyle(el!).fontSize) / overflow) * 0.97}px`
+        el!.style.fontSize = `${(parseFloat(getComputedStyle(el!).fontSize) / overflow) * 0.96}px`
       }
     }
     fit()
