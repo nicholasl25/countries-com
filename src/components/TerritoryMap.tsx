@@ -26,6 +26,10 @@ export type OverlayCom = {
   missingMessage?: string
   /** Screen-space nudge so stacked missing pins stay clickable */
   pixelOffset?: { x: number; y: number }
+  /** Capital city population, when this overlay is a capital pin */
+  population?: number | null
+  /** Territory / region line for a capital popup */
+  location?: string
 }
 
 type Props = {
@@ -51,6 +55,14 @@ type Props = {
   heatStops?: readonly string[]
   /** Extra CoM dots for catalog comparison (land color stays unchanged). */
   overlayComs?: OverlayCom[]
+  /** Capital city population for the primary pin popup */
+  capitalPopulation?: number | null
+  /** Territory / region line for the primary capital popup */
+  capitalLocation?: string
+  /** Capitals play uses an in-map reveal card instead of the small pin popup. */
+  capitalPinPopup?: boolean
+  /** Called when the primary capital pin is clicked and the pin popup is off. */
+  onCapitalPin?: () => void
   /** Called on click with the clicked location. It can be outside the border,
    * since a center of mass can land in the sea or a neighboring country. */
   onPick?: (point: LatLon) => void
@@ -71,7 +83,8 @@ function ComMark({
   icon?: boolean
   missing?: boolean
 }): ReactNode {
-  if (metric === 'population' && !icon) {
+  const useIcon = icon || metric === 'capital'
+  if (metric === 'population' && !useIcon) {
     return <circle r="5" className="pin-core com" style={color ? { fill: color } : undefined} />
   }
   const Icon = METRICS[metric].icon
@@ -154,6 +167,10 @@ type ComPopupProps = {
   onClose: () => void
   /** No-data overlay: red note instead of coords / map links */
   missingMessage?: string
+  /** Capital pin: city name, population, and location instead of a CoM label */
+  capital?: boolean
+  population?: number | null
+  location?: string
 }
 
 function ComPopup({
@@ -164,6 +181,9 @@ function ComPopup({
   top,
   onClose,
   missingMessage,
+  capital = false,
+  population,
+  location,
 }: ComPopupProps) {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -175,7 +195,7 @@ function ComPopup({
 
   return (
     <div
-      className={`com-popup${top < 120 ? ' is-below' : ''}${missingMessage ? ' is-nodata' : ''}`}
+      className={`com-popup${top < 120 ? ' is-below' : ''}${missingMessage ? ' is-nodata' : ''}${capital ? ' is-capital' : ''}`}
       style={{ left, top }}
       role="dialog"
       aria-label={title}
@@ -186,6 +206,33 @@ function ComPopup({
       <p className="com-popup-title">{title}</p>
       {missingMessage ? (
         <p className="com-popup-nodata">{missingMessage}</p>
+      ) : capital ? (
+        <>
+          <dl className="com-popup-facts">
+            {population != null && population > 0 && (
+              <div>
+                <dt>Population</dt>
+                <dd>{population.toLocaleString()}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Location</dt>
+              <dd>{location}</dd>
+              <dd className="com-popup-coords">{formatLatLon(point)}</dd>
+            </div>
+          </dl>
+          <a className="com-popup-link" href={googleMapsUrl(point)} target="_blank" rel="noreferrer">
+            Open in Google Maps ›
+          </a>
+          <a
+            className="com-popup-link"
+            href={appleMapsUrl(point, title)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open in Apple Maps ›
+          </a>
+        </>
       ) : (
         <>
           <p className="com-popup-coords">{formatLatLon(point)}</p>
@@ -220,6 +267,10 @@ export function TerritoryMap({
   density,
   heatStops = HEAT_STOPS,
   overlayComs = [],
+  capitalPopulation,
+  capitalLocation,
+  capitalPinPopup = true,
+  onCapitalPin,
   onPick,
 }: Props) {
   const clipId = `land-${useId().replace(/:/g, '')}`
@@ -503,7 +554,11 @@ export function TerritoryMap({
             role="button"
             tabIndex={0}
             aria-label={
-              o.missing ? `${o.label}: no data for this territory` : `${o.label} center of mass`
+              o.missing
+                ? `${o.label}: no data for this territory`
+                : o.metric === 'capital'
+                  ? o.label
+                  : `${o.label} center of mass`
             }
             aria-expanded={comOpen === o.id}
             onPointerDown={(e) => e.stopPropagation()}
@@ -530,13 +585,23 @@ export function TerritoryMap({
             role="button"
             tabIndex={0}
             aria-label={`${comLabel}: show details`}
-            aria-expanded={comOpen === 'primary'}
+            aria-expanded={capitalPinPopup ? comOpen === 'primary' : undefined}
             // Keep the map from capturing the pointer, which would swallow the click.
             onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => setComOpen((open) => (open === 'primary' ? null : 'primary'))}
+            onClick={() => {
+              if (!capitalPinPopup) {
+                onCapitalPin?.()
+                return
+              }
+              setComOpen((open) => (open === 'primary' ? null : 'primary'))
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
+                if (!capitalPinPopup) {
+                  onCapitalPin?.()
+                  return
+                }
                 setComOpen((open) => (open === 'primary' ? null : 'primary'))
               }
             }}
@@ -551,11 +616,14 @@ export function TerritoryMap({
         )}
       </svg>
 
-      {comOpen === 'primary' && trueCom && comXY && svgSize && (
+      {capitalPinPopup && comOpen === 'primary' && trueCom && comXY && svgSize && (
         <ComPopup
           point={trueCom}
           placeName={placeName}
           title={comLabel}
+          capital={comMetric === 'capital'}
+          population={capitalPopulation}
+          location={capitalLocation}
           {...toBoard(svgSize, view, comXY.x, comXY.y)}
           onClose={() => setComOpen(null)}
         />
@@ -567,8 +635,13 @@ export function TerritoryMap({
           title={
             openOverlay.missing
               ? `${openOverlay.label}: no data`
-              : `${openOverlay.label} center of mass`
+              : openOverlay.metric === 'capital'
+                ? openOverlay.label
+                : `${openOverlay.label} center of mass`
           }
+          capital={openOverlay.metric === 'capital' && !openOverlay.missing}
+          population={openOverlay.population}
+          location={openOverlay.location}
           missingMessage={openOverlay.missing ? openOverlay.missingMessage : undefined}
           {...toBoard(svgSize, view, openOverlay.xy.x, openOverlay.xy.y)}
           onClose={() => setComOpen(null)}

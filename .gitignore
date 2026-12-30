@@ -25,5 +25,6 @@ yarn-error.log*
 agent-tools/
 # Backend: virtualenv, caches, and the raw population raster (downloaded by compute_com.py)
 backend/.venv/
+reel/pipeline/.venv/
 __pycache__/
 backend/data/raw/

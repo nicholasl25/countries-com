@@ -20,6 +20,22 @@ from pydantic import BaseModel, Field
 
 import daily_schedule
 
+GAMES = {
+    "com": {"table": "daily_scores", "rpc": "upsert_daily_score"},
+    "capitals": {"table": "capital_daily_scores", "rpc": "upsert_capital_daily_score"},
+}
+
+
+def parse_game(game: str | None) -> str:
+    value = (game or "com").strip().lower() or "com"
+    if value not in GAMES:
+        raise HTTPException(400, 'game must be "com" or "capitals".')
+    return value
+
+
+def _store(game: str) -> dict[str, str]:
+    return GAMES[parse_game(game)]
+
 # Fixed bins for a 5-round day (0–500): 0–49, 50–99, …, 450–500.
 SCORE_BUCKETS = 10
 BUCKET_WIDTH = 50
@@ -104,9 +120,9 @@ async def _rpc(name: str, body: dict[str, Any]) -> Any:
     return res.json()
 
 
-async def _select_totals(day: dt.date) -> list[int]:
+async def _select_totals(day: dt.date, game: str = "com") -> list[int]:
     require_configured()
-    url = f"{_url()}/rest/v1/daily_scores"
+    url = f"{_url()}/rest/v1/{_store(game)['table']}"
     params = {"date": f"eq.{day.isoformat()}", "select": "total"}
     async with httpx.AsyncClient(timeout=15.0) as client:
         res = await client.get(url, headers=_headers(), params=params)
@@ -118,9 +134,9 @@ async def _select_totals(day: dt.date) -> list[int]:
     return [int(r["total"]) for r in rows if "total" in r]
 
 
-async def _select_user_scores(user_id: str) -> list[dict[str, Any]]:
+async def _select_user_scores(user_id: str, game: str = "com") -> list[dict[str, Any]]:
     require_configured()
-    url = f"{_url()}/rest/v1/daily_scores"
+    url = f"{_url()}/rest/v1/{_store(game)['table']}"
     params = {
         "user_id": f"eq.{user_id}",
         "select": "date,total,rounds",
@@ -161,9 +177,11 @@ async def upsert_score(
     rounds: int,
     user_id: str | None,
     anon_id: str | None,
+    game: str = "com",
 ) -> dict[str, int | None]:
+    store = _store(game)
     await _rpc(
-        "upsert_daily_score",
+        store["rpc"],
         {
             "p_date": day.isoformat(),
             "p_total": total,
@@ -172,17 +190,17 @@ async def upsert_score(
             "p_anon_id": anon_id,
         },
     )
-    totals = await _select_totals(day)
+    totals = await _select_totals(day, game)
     return ranking(totals, total)
 
 
-async def day_stats(day: dt.date) -> dict[str, Any]:
-    totals = await _select_totals(day)
+async def day_stats(day: dt.date, game: str = "com") -> dict[str, Any]:
+    totals = await _select_totals(day, game)
     return {"plays": len(totals), "buckets": bucket_counts(totals)}
 
 
-async def user_scores(user_id: str) -> dict[str, Any]:
-    rows = await _select_user_scores(user_id)
+async def user_scores(user_id: str, game: str = "com") -> dict[str, Any]:
+    rows = await _select_user_scores(user_id, game)
     scores = [
         {"date": r["date"], "total": int(r["total"]), "rounds": int(r["rounds"])}
         for r in rows
@@ -202,6 +220,7 @@ class DailyScoreRequest(BaseModel):
     total: int = Field(ge=0)
     rounds: int = Field(gt=0)
     anonId: str | None = None
+    game: str | None = None
 
 
 def parse_score_date(date: str) -> dt.date:
@@ -222,10 +241,12 @@ async def post_daily_score(
 ) -> dict:
     """Record today's total (anon and/or signed-in). Keeps the higher total per day."""
     require_configured()
+    game = parse_game(body.game)
     day = parse_score_date(body.date)
-    if day not in daily_schedule.DAILY:
+    schedule = daily_schedule.CAPITAL_DAILY if game == "capitals" else daily_schedule.DAILY
+    if day not in schedule:
         raise HTTPException(404, f"No daily game for {day.isoformat()}.")
-    expected_rounds = len(daily_schedule.DAILY[day])
+    expected_rounds = len(schedule[day])
     if body.rounds != expected_rounds:
         raise HTTPException(400, f"Expected {expected_rounds} rounds for this day.")
     max_total = expected_rounds * 100
@@ -243,19 +264,20 @@ async def post_daily_score(
         rounds=body.rounds,
         user_id=user_id,
         anon_id=anon_id,
+        game=game,
     )
 
 
 @router.get("/api/daily/stats")
-async def get_daily_stats(date: str = "") -> dict:
+async def get_daily_stats(date: str = "", game: str = "com") -> dict:
     """Play count and score histogram buckets for a day."""
     require_configured()
     day = parse_score_date(date)
-    return await day_stats(day)
+    return await day_stats(day, parse_game(game))
 
 
 @router.get("/api/me/scores")
-async def get_my_scores(authorization: str | None = Header(default=None)) -> dict:
+async def get_my_scores(authorization: str | None = Header(default=None), game: str = "com") -> dict:
     """Signed-in player's past daily totals and personal best."""
     require_configured()
-    return await user_scores(await require_user_id(authorization))
+    return await user_scores(await require_user_id(authorization), parse_game(game))

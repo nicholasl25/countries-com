@@ -1,4 +1,4 @@
-import type { DailyGame } from './api'
+import type { DailyGame, DailyKind } from './api'
 import type { PlayedRound } from './components/GuessRound'
 
 export const MAX_ROUND_SCORE = 100
@@ -43,11 +43,17 @@ export function scoreEmoji(score: number): string {
 }
 
 /** Spoiler-free summary for pasting into messages. */
-export function shareText(game: DailyGame, played: PlayedRound[], url: string): string {
+export function shareText(
+  game: DailyGame,
+  played: PlayedRound[],
+  url: string,
+  kind: DailyKind = 'com',
+): string {
   const scores = played.map((r) => r.result.score)
   const possible = game.rounds.length * MAX_ROUND_SCORE
+  const title = kind === 'capitals' ? 'Countries-Cap' : 'Countries-CoM.com'
   return [
-    `Countries-CoM.com Day #${game.number}`,
+    `${title} Day #${game.number}`,
     ...played.map(
       (r, i) => `Round #${i + 1}: ${formatPercent(r.result.score)} ${scoreEmoji(r.result.score)}`,
     ),
@@ -57,15 +63,20 @@ export function shareText(game: DailyGame, played: PlayedRound[], url: string): 
 }
 
 const STORAGE_KEY = 'countries-com:daily'
+const CAPITAL_STORAGE_KEY = 'countries-com:capitals-daily'
+
+function storageKey(kind: DailyKind): string {
+  return kind === 'capitals' ? CAPITAL_STORAGE_KEY : STORAGE_KEY
+}
 /** Bumped when the daily shape changes (e.g. 4 → 5 typed rounds). */
-const PROGRESS_VERSION = 2
+const PROGRESS_VERSION = 4
 
 type SavedProgress = { date: string; played: PlayedRound[]; maxScore?: number; version?: number }
 
 /** Rounds already played on `date`, so a reload doesn't reset (or replay) the day. */
-export function loadProgress(date: string): PlayedRound[] {
+export function loadProgress(date: string, kind: DailyKind = 'com'): PlayedRound[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as SavedProgress | null
+    const saved = JSON.parse(localStorage.getItem(storageKey(kind)) ?? 'null') as SavedProgress | null
     if (saved?.date !== date || saved.version !== PROGRESS_VERSION) return []
     // Saves from before heat maps had one grid per part can't be drawn.
     if (!saved.played.every((r) => Array.isArray(r.result.density))) return []
@@ -78,10 +89,10 @@ export function loadProgress(date: string): PlayedRound[] {
 }
 
 /** Only the current day is kept. */
-export function saveProgress(date: string, played: PlayedRound[]) {
+export function saveProgress(date: string, played: PlayedRound[], kind: DailyKind = 'com') {
   try {
     localStorage.setItem(
-      STORAGE_KEY,
+      storageKey(kind),
       JSON.stringify({
         date,
         played,
@@ -110,4 +121,20 @@ export async function copyText(text: string): Promise<boolean> {
     area.remove()
     return ok
   }
+}
+
+/** Native share sheet when the browser has one; otherwise copy the same text. */
+export async function shareScore(
+  text: string,
+  title: string,
+): Promise<'shared' | 'copied' | 'aborted' | false> {
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, text })
+      return 'shared'
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return 'aborted'
+    }
+  }
+  return (await copyText(text)) ? 'copied' : false
 }

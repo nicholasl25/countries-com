@@ -1,0 +1,89 @@
+{
+  "source": "GHS-POP E2025 R2023A mainland outlines",
+  "answers": {
+    "australia": {
+      "lat": -33.545,
+      "lon": 144.9395,
+      "population": 26233248,
+      "area_km2": 7705821,
+      "sigma_km": 558.03
+    },
+    "chile": {
+      "lat": -34.0628,
+      "lon": -71.2872,
+      "population": 19334814,
+      "area_km2": 737339,
+      "sigma_km": 93.4
+    },
+    "ecuador": {
+      "lat": -1.371,
+      "lon": -79.2222,
+      "population": 17918411,
+      "area_km2": 248350,
+      "sigma_km": 122.69
+    },
+    "france": {
+      "lat": 47.0952,
+      "lon": 2.6643,
+      "population": 63529376,
+      "area_km2": 545766,
+      "sigma_km": 246.07
+    },
+    "japan": {
+      "lat": 35.6674,
+      "lon": 137.132,
+      "population": 118003991,
+      "area_km2": 369994,
+      "sigma_km": 217.31
+    },
+    "netherlands": {
+      "lat": 52.1013,
+      "lon": 5.2881,
+      "population": 17486923,
+      "area_km2": 36874,
+      "sigma_km": 54.16
+    },
+    "new-zealand": {
+      "lat": -39.521,
+      "lon": 174.3558,
+      "population": 4878588,
+      "area_km2": 265957,
+      "sigma_km": 261.96
+    },
+    "norway": {
+      "lat": 60.7007,
+      "lon": 9.4961,
+      "population": 4846982,
+      "area_km2": 383821,
+      "sigma_km": 131.05
+    },
+    "portugal": {
+      "lat": 39.9196,
+      "lon": -8.5817,
+      "population": 8874299,
+      "area_km2": 87845,
+      "sigma_km": 136.32
+    },
+    "south-africa": {
+      "lat": -28.2671,
+      "lon": 27.5225,
+      "population": 61270227,
+      "area_km2": 1221269,
+      "sigma_km": 302.53
+    },
+    "spain": {
+      "lat": 40.2918,
+      "lon": -2.4436,
+      "population": 43319501,
+      "area_km2": 499047,
+      "sigma_km": 270.77
+    },
+    "united-states": {
+      "lat": 38.3745,
+      "lon": -92.0994,
+      "population": 336317246,
+      "area_km2": 7932936,
+      "sigma_km": 1011.39
+    }
+  }
+}

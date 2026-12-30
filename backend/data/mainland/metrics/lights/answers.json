@@ -1,0 +1,89 @@
+{
+  "source": "VIIRS Nighttime Lights VNL v2.2 2023 average_masked (Earth Observation Group / Payne Institute; via data-geo) (mainland outlines)",
+  "answers": {
+    "australia": {
+      "lat": -32.3964,
+      "lon": 141.227,
+      "mass": 1781690,
+      "area_km2": 7705872,
+      "sigma_km": 911.47
+    },
+    "chile": {
+      "lat": -33.9968,
+      "lon": -71.142,
+      "mass": 1209540,
+      "area_km2": 737310,
+      "sigma_km": 91.08
+    },
+    "ecuador": {
+      "lat": -1.2636,
+      "lon": -78.8195,
+      "mass": 887433,
+      "area_km2": 248381,
+      "sigma_km": 152.02
+    },
+    "france": {
+      "lat": 47.037,
+      "lon": 3.1022,
+      "mass": 3125180,
+      "area_km2": 545736,
+      "sigma_km": 259.43
+    },
+    "japan": {
+      "lat": 36.0713,
+      "lon": 137.4109,
+      "mass": 3112253,
+      "area_km2": 370018,
+      "sigma_km": 214.62
+    },
+    "netherlands": {
+      "lat": 52.0392,
+      "lon": 5.0799,
+      "mass": 1269573,
+      "area_km2": 36873,
+      "sigma_km": 48.44
+    },
+    "new-zealand": {
+      "lat": -40.0986,
+      "lon": 174.1987,
+      "mass": 241604,
+      "area_km2": 265973,
+      "sigma_km": 312.25
+    },
+    "norway": {
+      "lat": 62.5365,
+      "lon": 11.0319,
+      "mass": 1853818,
+      "area_km2": 322401,
+      "sigma_km": 292.4
+    },
+    "portugal": {
+      "lat": 39.87,
+      "lon": -8.4183,
+      "mass": 1050333,
+      "area_km2": 87856,
+      "sigma_km": 129.56
+    },
+    "south-africa": {
+      "lat": -27.8461,
+      "lon": 27.5013,
+      "mass": 1858613,
+      "area_km2": 1221386,
+      "sigma_km": 252.74
+    },
+    "spain": {
+      "lat": 40.2548,
+      "lon": -2.7393,
+      "mass": 4106086,
+      "area_km2": 499045,
+      "sigma_km": 278.15
+    },
+    "united-states": {
+      "lat": 37.7747,
+      "lon": -92.3843,
+      "mass": 50262137,
+      "area_km2": 7933391,
+      "sigma_km": 889.53
+    }
+  }
+}

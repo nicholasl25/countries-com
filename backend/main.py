@@ -5,21 +5,31 @@
     GET  /api/catalog[?year=]   -> Catalog
     GET  /api/catalog/{id}[?year=&metric=] -> CatalogDetail (+ coms overlay in the present)
     GET  /api/catalog/{id}/density?metric= -> density grids for one present-day metric
-    GET  /api/metrics           -> present-day CoM targets that have data built
+    GET  /api/metrics           -> present-day CoM targets that have data built (+ capital)
     GET  /api/world[?year=]     -> low-detail world map
     GET  /api/years             -> past years the catalog can time travel to
     GET  /api/reel              -> territories with enough history for a CoM reel (local)
-    GET  /api/reel/recordings   -> files in recordings/raw + drafted captions (local)
-    POST /api/reel/save         -> stash a recorded Short in recordings/raw (local)
+    GET  /api/reel/recordings   -> files in reel/recordings/raw + drafted captions (local)
+    GET  /api/reel/recordings/{folder}/{name} -> stream a raw/composed/posted clip (local)
+    DELETE /api/reel/recordings/{folder}/{name} -> delete a local recording (local)
+    POST /api/reel/recordings/{name}/validate -> run validate_short.py (local)
+    POST /api/reel/recordings/{name}/convert  -> webm→mp4 into reel/recordings/composed (local)
+    POST /api/reel/save         -> stash a recorded Short in reel/recordings/raw (local)
     POST /api/reel/post         -> upload a raw Short to YouTube (local)
     GET  /api/reel/{id}         -> multi-year CoM + heatmap timeline (local)
-    GET  /api/daily?date=YYYY-MM-DD -> DailyGame
+    GET  /api/reel/{id}/landuse -> HYDE land-use timeline (local)
+    GET  /api/reel/{id}/urban   -> HYDE urban/rural timeline (local)
+    GET  /api/reel/{id}/overlay -> elevation or climate overlay grids (local)
+    GET  /api/reel/{id}/climate -> temperature or precipitation change timeline (local)
+    GET  /api/reel/{id}/carbon  -> fossil CO2 change timeline (local)
+    GET  /api/daily?date=YYYY-MM-DD[&game=capitals] -> DailyGame
     POST /api/daily/score           -> { percentile, plays, betterThan }
     GET  /api/daily/stats?date=     -> { plays, buckets }
     GET  /api/me/scores             -> { personalBest, scores }  (Bearer JWT)
 
 `year` is population-only time travel (see `history.py`). `metric` picks a
-present-day weight (people / forest / lights / cows); ignored when `year` is set.
+present-day target (people / forest / lights / cows / capital); ignored when
+`year` is set. Capitals Daily is a separate schedule (`game=capitals`).
 
 `/api/reel*` is for the local-only Shorts page. Disabled when STATIC_DIR is
 `/app/dist` (Docker/Fly) unless REEL_ENABLED=1.
@@ -32,8 +42,6 @@ import json
 import math
 import os
 import random
-import re
-import subprocess
 import sys
 from functools import cache
 from pathlib import Path
@@ -46,16 +54,24 @@ try:
 except ImportError:
     pass
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+import capitals as capital_data
 import history
 import metrics as metric_data
 import scores
-from daily_schedule import ANSWERS, DAILY, DAILY_START, DAILY_TYPE_LABELS
+from daily_schedule import (
+    ANSWERS,
+    CAPITAL_DAILY,
+    CAPITAL_DAILY_START,
+    DAILY,
+    DAILY_START,
+    DAILY_TYPE_LABELS,
+)
 from territories import (
     CATEGORIES,
     TERRITORIES,
@@ -70,11 +86,6 @@ SCORE_K = math.log(2)
 DATA_DIR = Path(__file__).parent / "data"
 # Built frontend. Locally this is the repo's dist/; the image sets STATIC_DIR.
 DIST_DIR = Path(os.environ.get("STATIC_DIR", Path(__file__).resolve().parent.parent / "dist"))
-REPO_DIR = Path(__file__).resolve().parent.parent
-PIPELINE_DIR = REPO_DIR / "pipeline"
-REEL_RAW_DIR = REPO_DIR / "recordings" / "raw"
-REEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
-REEL_MAX_BYTES = 200 * 1024 * 1024
 PLAYABLE = [t for t in TERRITORIES if t.id in ANSWERS]
 
 # A random-play pool that isn't a catalog group: the largest countries by area.
@@ -100,6 +111,14 @@ def in_category(t, category: str | None) -> bool:
 
 def playable_pool(metric: str, category: str | None):
     """Present-day random pool: category ∩ territories that have data for `metric`."""
+    if metric == "capital":
+        return [
+            t
+            for t in PLAYABLE
+            if t.source != "continent"
+            and in_category(t, category)
+            and capital_data.capital_for(t.id) is not None
+        ]
     if metric == "population":
         return [t for t in PLAYABLE if in_category(t, category)]
     return [
@@ -112,6 +131,15 @@ def playable_pool(metric: str, category: str | None):
 app = FastAPI(title="Countries-CoM API")
 app.add_middleware(GZipMiddleware)
 app.include_router(scores.router)
+
+# Local Shorts studio (see reel/). Not copied into the Fly image.
+_REEL_API = Path(__file__).resolve().parent.parent / "reel" / "api"
+if _REEL_API.is_dir():
+    if str(_REEL_API) not in sys.path:
+        sys.path.insert(0, str(_REEL_API))
+    from routes import router as reel_router  # noqa: E402
+
+    app.include_router(reel_router)
 
 
 class LatLon(BaseModel):
@@ -147,6 +175,8 @@ class GuessResult(BaseModel):
     score: int
     density: list[DensityGrid]  # one per group of nearby parts of the territory
     metric: str = "population"
+    capitalName: str | None = None
+    capitals: list[dict] | None = None
 
 
 @cache
@@ -161,6 +191,10 @@ def parse_metric(metric: str | None, year: int | None = None) -> str:
     """Time travel is population-only; unknown metrics 400."""
     if year is not None:
         return "population"
+    if metric == "capital":
+        if not capital_data.available():
+            raise HTTPException(404, 'Metric "capital" is not available yet.')
+        return "capital"
     try:
         m = metric_data.normalize_metric(metric)
     except ValueError as err:
@@ -217,8 +251,23 @@ def territory_json(territory_id: str, year: int | None = None) -> dict:
 
 @app.get("/api/metrics")
 def get_metrics() -> dict:
-    """Present-day CoM targets that have answers built (population always)."""
-    return {"metrics": metric_data.available_metrics()}
+    """Present-day play targets that have answers built (population always)."""
+    metrics = metric_data.available_metrics()
+    if capital_data.available():
+        metrics = [
+            *metrics,
+            {
+                "id": "capital",
+                "label": "Capital",
+                "shortLabel": "Capital",
+                "noun": "capital",
+                "massLabel": "Capital",
+                "heatLow": "Fewer people",
+                "heatHigh": "More",
+                "unit": "people",
+            },
+        ]
+    return {"metrics": metrics}
 
 
 @app.get("/api/territory")
@@ -240,7 +289,11 @@ def get_territory(
         return {**territory_json(random.choice(pool), year), "metric": m}
     if id:
         body = territory_json(id)
-        if m != "population" and metric_data.answer_for(m, id, ANSWERS) is None:
+        if m == "capital":
+            t = TERRITORIES_BY_ID.get(id)
+            if t is None or t.source == "continent" or capital_data.capital_for(id) is None:
+                raise HTTPException(404, f'No capital for "{id}".')
+        elif m != "population" and metric_data.answer_for(m, id, ANSWERS) is None:
             raise HTTPException(404, f'No {m} data for "{id}".')
         return {**body, "metric": m}
     pool = playable_pool(m, category)
@@ -257,185 +310,6 @@ def check_year(year: int) -> None:
 @app.get("/api/years")
 def get_years() -> dict:
     return {"years": history.YEARS}
-
-
-def reel_enabled() -> bool:
-    """Reel tooling stays local by default; Fly sets STATIC_DIR=/app/dist."""
-    flag = os.environ.get("REEL_ENABLED")
-    if flag is not None:
-        return flag.strip().lower() in ("1", "true", "yes", "on")
-    return os.environ.get("STATIC_DIR") != "/app/dist"
-
-
-def require_reel() -> None:
-    if not reel_enabled():
-        raise HTTPException(404, "Reel API is disabled on this server.")
-
-
-@app.get("/api/reel")
-def list_reels(min_years: int = 5) -> dict:
-    """Territories with enough historical frames for a migration reel."""
-    require_reel()
-    years = max(2, min(min_years, 20))
-    return {"territories": history.reel_catalog(years), "snapshotYears": history.reel_snapshot_years()}
-
-
-def _load_pipeline_helpers():
-    scripts = str(PIPELINE_DIR / "scripts")
-    if scripts not in sys.path:
-        sys.path.insert(0, scripts)
-    import _yt_paths  # type: ignore[import-not-found]
-    import post_reel  # type: ignore[import-not-found]
-    import validate_short  # type: ignore[import-not-found]
-
-    return _yt_paths, post_reel, validate_short
-
-
-def _yt_cred_status() -> dict:
-    try:
-        yt_paths, _, _ = _load_pipeline_helpers()
-        cred_dir = yt_paths.skill_dir()
-    except Exception:
-        return {"source": "missing", "hasToken": False, "hasEnv": False}
-    has_token = (cred_dir / "token.json").is_file()
-    has_env = (cred_dir / ".env").is_file()
-    if cred_dir.resolve() == PIPELINE_DIR.resolve():
-        source = "local" if (has_token or has_env) else "missing"
-    elif "arena" in str(cred_dir).lower():
-        source = "arena"
-    else:
-        source = "custom"
-    return {"source": source, "hasToken": has_token, "hasEnv": has_env}
-
-
-def _draft_for_file(path: Path) -> dict:
-    try:
-        _, post_reel, validate_short = _load_pipeline_helpers()
-        meta = validate_short.parse_reel_meta(path)
-        titles, desc_tmpl, settings = post_reel.load_templates()
-        return {
-            "territoryId": meta.get("territoryId"),
-            "displayName": meta.get("displayName"),
-            "fromYear": meta.get("fromYear"),
-            "toYear": meta.get("toYear"),
-            "title": post_reel.fill(titles[0], meta),
-            "description": post_reel.fill(desc_tmpl, meta),
-            "privacy": settings.get("default_privacy", "public"),
-        }
-    except Exception:
-        return {"title": path.stem, "description": "#Shorts", "privacy": "public"}
-
-
-@app.get("/api/reel/recordings")
-def list_reel_recordings() -> dict:
-    """Raw Shorts stashed for the local posting pipeline, with default captions."""
-    require_reel()
-    REEL_RAW_DIR.mkdir(parents=True, exist_ok=True)
-    files = [
-        p
-        for p in REEL_RAW_DIR.iterdir()
-        if p.is_file() and p.suffix.lower() in {".webm", ".mp4"}
-    ]
-    files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-    return {
-        "auth": _yt_cred_status(),
-        "recordings": [
-            {
-                "filename": p.name,
-                "bytes": p.stat().st_size,
-                "mtime": p.stat().st_mtime,
-                "draft": _draft_for_file(p),
-            }
-            for p in files
-        ],
-    }
-
-
-class ReelPostBody(BaseModel):
-    filename: str
-    title: str = Field(..., min_length=1, max_length=100)
-    description: str = ""
-    privacy: str = Field("public", pattern="^(public|unlisted|private)$")
-
-
-@app.post("/api/reel/post")
-def post_reel_endpoint(body: ReelPostBody) -> dict:
-    """Validate, convert, and upload a raw Short via pipeline/scripts/post_reel.py."""
-    require_reel()
-    name = Path(body.filename).name
-    if not REEL_NAME_RE.match(name) or Path(name).suffix.lower() not in {".webm", ".mp4"}:
-        raise HTTPException(400, "Invalid recording filename.")
-    src = REEL_RAW_DIR / name
-    if not src.is_file():
-        raise HTTPException(404, f'Recording "{name}" not found in recordings/raw/.')
-    py = PIPELINE_DIR / ".venv" / "bin" / "python"
-    if not py.is_file():
-        raise HTTPException(500, "Pipeline venv missing. Run: npm run setup:pipeline")
-    cmd = [
-        str(py),
-        str(PIPELINE_DIR / "scripts" / "post_reel.py"),
-        "--file",
-        str(src),
-        "--title",
-        body.title.strip()[:100],
-        "--description",
-        body.description,
-        "--privacy",
-        body.privacy,
-        "--yes",
-    ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=600)
-    if proc.returncode != 0:
-        msg = (proc.stderr or proc.stdout or "Upload failed.").strip()
-        raise HTTPException(500, msg)
-    # upload_short.py prints a JSON object near the end of stdout.
-    out = proc.stdout
-    match = re.search(r"\{\s*\"videoId\"[\s\S]*?\}", out)
-    if match:
-        try:
-            return json.loads(match.group(0))
-        except json.JSONDecodeError:
-            pass
-    return {"ok": True, "output": out.strip()}
-
-
-@app.post("/api/reel/save")
-async def save_reel(file: UploadFile = File(...)) -> dict:
-    """Write a recorded 9:16 reel into recordings/raw/ (local pipeline)."""
-    require_reel()
-    name = Path(file.filename or "reel.webm").name
-    if not REEL_NAME_RE.match(name) or Path(name).suffix.lower() not in {".webm", ".mp4"}:
-        raise HTTPException(400, "Filename must be alphanumeric (plus . _ -) and .webm/.mp4.")
-    data = await file.read()
-    if not data:
-        raise HTTPException(400, "Empty recording.")
-    if len(data) > REEL_MAX_BYTES:
-        raise HTTPException(413, "Recording is too large.")
-    REEL_RAW_DIR.mkdir(parents=True, exist_ok=True)
-    dest = REEL_RAW_DIR / name
-    n = 2
-    while dest.exists():
-        dest = REEL_RAW_DIR / f"{dest.stem}-{n}{dest.suffix}"
-        n += 1
-    dest.write_bytes(data)
-    return {"filename": dest.name, "path": str(dest), "bytes": len(data)}
-
-
-@app.get("/api/reel/{territory_id}")
-def get_reel(territory_id: str) -> dict:
-    """HYDE before 1975, GHS after. Local reel studio."""
-    require_reel()
-    frames = history.blended_timeline(territory_id)
-    if not frames:
-        raise HTTPException(404, f'No historical frames for "{territory_id}".')
-
-    return {
-        "id": territory_id,
-        "name": frames[-1]["name"],
-        "fromYear": frames[0]["year"],
-        "toYear": frames[-1]["year"],
-        "frames": frames,
-    }
 
 
 @app.get("/api/catalog")
@@ -492,6 +366,9 @@ def get_continents() -> dict:
 
 @app.get("/api/catalog/{territory_id}")
 def get_catalog_entry(territory_id: str, year: int | None = None, metric: str | None = None) -> dict:
+    # Catalog heat maps stay on CoM metrics; capital is a separate overlay.
+    if metric == "capital":
+        metric = "population"
     m = parse_metric(metric, year)
     if year is not None:
         check_year(year)
@@ -515,6 +392,7 @@ def get_catalog_entry(territory_id: str, year: int | None = None, metric: str | 
             "areaKm2": e["area_km2"],
             "density": history.load_density(year, territory_id),
             "coms": None,
+            "capital": None,
         }
     territory = territory_json(territory_id)
     answer = metric_data.answer_for(m, territory_id, ANSWERS)
@@ -533,6 +411,7 @@ def get_catalog_entry(territory_id: str, year: int | None = None, metric: str | 
         "areaKm2": pop["area_km2"],
         "density": [g.model_dump() for g in density_for(territory_id, m)],
         "coms": metric_data.coms_for(territory_id, ANSWERS),
+        "capital": capital_data.catalog_payload(territory_id),
     }
 
 
@@ -541,6 +420,8 @@ def get_catalog_density(territory_id: str, metric: str | None = None) -> dict:
     """Heat map for one present-day metric (catalog heatmap switcher)."""
     if territory_id not in ANSWERS:
         raise HTTPException(404, f'Unknown territory "{territory_id}".')
+    if metric == "capital":
+        raise HTTPException(400, "Capital is not a heat-map metric.")
     m = parse_metric(metric)
     if m != "population" and metric_data.answer_for(m, territory_id, ANSWERS) is None:
         raise HTTPException(404, f'No {m} data for "{territory_id}".')
@@ -548,7 +429,7 @@ def get_catalog_density(territory_id: str, metric: str | None = None) -> dict:
 
 
 @app.get("/api/daily")
-def get_daily(date: str = "") -> dict:
+def get_daily(date: str = "", game: str = "com") -> dict:
     """`date` is the player's local date, so the game flips at their midnight."""
     try:
         day = dt.date.fromisoformat(date)
@@ -557,7 +438,12 @@ def get_daily(date: str = "") -> dict:
     # The furthest-ahead time zone (UTC+14) is at most a day past UTC.
     if day > dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=1):
         raise HTTPException(403, "That daily game isn't out yet.")
-    slots = DAILY.get(day)
+    capitals_game = (game or "com").strip().lower() == "capitals"
+    if game and game.strip().lower() not in ("", "com", "capitals"):
+        raise HTTPException(400, 'game must be "com" or "capitals".')
+    schedule = CAPITAL_DAILY if capitals_game else DAILY
+    start = CAPITAL_DAILY_START if capitals_game else DAILY_START
+    slots = schedule.get(day)
     if not slots:
         raise HTTPException(404, f"No daily game for {day.isoformat()}.")
     rounds = []
@@ -566,6 +452,8 @@ def get_daily(date: str = "") -> dict:
         metric = slot.get("metric") or "population"
         if slot["year"] is not None:
             label = f"{label} · {slot['year']}"
+        elif metric == "capital":
+            pass
         elif metric != "population":
             label = f"{label} · {metric_data.METRIC_META[metric]['shortLabel']}"
         rounds.append(
@@ -579,8 +467,8 @@ def get_daily(date: str = "") -> dict:
         )
     return {
         "date": day.isoformat(),
-        # Day #1 is the first scheduled date (public launch).
-        "number": (day - DAILY_START).days + 1,
+        # CoM Day #1 is the first scheduled date. Capitals starts at Day #0.
+        "number": (day - start).days + (0 if capitals_game else 1),
         "rounds": rounds,
     }
 
@@ -588,6 +476,29 @@ def get_daily(date: str = "") -> dict:
 @app.post("/api/guess")
 def post_guess(body: GuessRequest) -> GuessResult:
     m = parse_metric(body.metric, body.year)
+    if m == "capital":
+        t = TERRITORIES_BY_ID.get(body.territoryId)
+        cap = capital_data.capital_for(body.territoryId)
+        pop = ANSWERS.get(body.territoryId)
+        if t is None or t.source == "continent" or cap is None or pop is None:
+            raise HTTPException(404, f'No capital for "{body.territoryId}".')
+        points = cap["points"]
+
+        def dist(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+            return distance_km(LatLon(lat=lat1, lon=lon1), LatLon(lat=lat2, lon=lon2))
+
+        nearest, d = capital_data.nearest(body.guess.lat, body.guess.lon, points, dist)
+        scale = capital_data.scale_km(pop["area_km2"])
+        return GuessResult(
+            trueCom=LatLon(lat=nearest["lat"], lon=nearest["lon"]),
+            sigmaKm=scale,
+            distanceKm=d,
+            score=score(d, scale),
+            density=density_for(body.territoryId, "population"),
+            metric="capital",
+            capitalName=nearest["name"],
+            capitals=points,
+        )
     if body.year is not None:
         check_year(body.year)
         answer = history.entry(body.year, body.territoryId)

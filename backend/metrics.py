@@ -108,7 +108,12 @@ def available_metrics() -> list[dict]:
     return [METRIC_META[m] for m in METRIC_IDS if metric_available(m)]
 
 
-def answer_for(metric: str, territory_id: str, population_answers: dict[str, dict]) -> dict | None:
+def answer_for(
+    metric: str,
+    territory_id: str,
+    population_answers: dict[str, dict],
+    metric_answers: dict[str, dict] | None = None,
+) -> dict | None:
     """Raw answer dict with lat/lon/sigma_km/mass (and area for population)."""
     metric = normalize_metric(metric)
     if metric == "population":
@@ -122,7 +127,8 @@ def answer_for(metric: str, territory_id: str, population_answers: dict[str, dic
             "mass": a["population"],
             "area_km2": a["area_km2"],
         }
-    a = load_metric_answers(metric).get(territory_id)
+    answers = load_metric_answers(metric) if metric_answers is None else metric_answers
+    a = answers.get(territory_id)
     if a is None:
         return None
     return {
@@ -134,13 +140,18 @@ def answer_for(metric: str, territory_id: str, population_answers: dict[str, dic
     }
 
 
-def coms_for(territory_id: str, population_answers: dict[str, dict]) -> dict[str, dict | None]:
+def coms_for(
+    territory_id: str,
+    population_answers: dict[str, dict],
+    metric_answers_for=None,
+) -> dict[str, dict | None]:
     """Every metric's CoM for the catalog overlay (null when that place has no mass)."""
     out: dict[str, dict | None] = {}
     for metric in METRIC_IDS:
         if not metric_available(metric):
             continue
-        a = answer_for(metric, territory_id, population_answers)
+        extra = None if metric_answers_for is None or metric == "population" else metric_answers_for(metric)
+        a = answer_for(metric, territory_id, population_answers, extra)
         if a is None:
             out[metric] = None
             continue

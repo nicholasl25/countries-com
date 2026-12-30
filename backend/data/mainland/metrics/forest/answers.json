@@ -1,0 +1,89 @@
+{
+  "source": "ESA CCI Biomass v7 aboveground biomass (Mg), latest year (~10 km or ~50 km aggregate) (mainland outlines)",
+  "answers": {
+    "australia": {
+      "lat": -30.3842,
+      "lon": 142.7742,
+      "mass": 9698292544,
+      "area_km2": 7718899,
+      "sigma_km": 930.85
+    },
+    "chile": {
+      "lat": -41.9593,
+      "lon": -72.3168,
+      "mass": 2453095306,
+      "area_km2": 726815,
+      "sigma_km": 365.95
+    },
+    "ecuador": {
+      "lat": -1.3134,
+      "lon": -77.5836,
+      "mass": 3755018946,
+      "area_km2": 253310,
+      "sigma_km": 148.42
+    },
+    "france": {
+      "lat": 46.2211,
+      "lon": 3.4867,
+      "mass": 2097846278,
+      "area_km2": 537568,
+      "sigma_km": 239.61
+    },
+    "japan": {
+      "lat": 37.0852,
+      "lon": 137.5705,
+      "mass": 2777850888,
+      "area_km2": 384268,
+      "sigma_km": 299.16
+    },
+    "netherlands": {
+      "lat": 52.0288,
+      "lon": 5.8924,
+      "mass": 36320370,
+      "area_km2": 33955,
+      "sigma_km": 50.27
+    },
+    "new-zealand": {
+      "lat": -41.2679,
+      "lon": 173.4207,
+      "mass": 1898118043,
+      "area_km2": 269831,
+      "sigma_km": 259.34
+    },
+    "norway": {
+      "lat": 61.652,
+      "lon": 10.4495,
+      "mass": 599513479,
+      "area_km2": 391935,
+      "sigma_km": 201.58
+    },
+    "portugal": {
+      "lat": 40.3049,
+      "lon": -7.9487,
+      "mass": 282006502,
+      "area_km2": 95240,
+      "sigma_km": 106.41
+    },
+    "south-africa": {
+      "lat": -27.4369,
+      "lon": 28.8278,
+      "mass": 568434537,
+      "area_km2": 1206914,
+      "sigma_km": 321.68
+    },
+    "spain": {
+      "lat": 41.3091,
+      "lon": -3.1369,
+      "mass": 1269521542,
+      "area_km2": 496344,
+      "sigma_km": 261.23
+    },
+    "united-states": {
+      "lat": 40.5167,
+      "lon": -93.5401,
+      "mass": 30861382299,
+      "area_km2": 7913861,
+      "sigma_km": 1125.89
+    }
+  }
+}

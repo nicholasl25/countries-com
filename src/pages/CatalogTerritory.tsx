@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, type CatalogDetail, type DensityGrid, type MetricId } from '../api'
+import { api, type CatalogDetail, type DailyKind, type DensityGrid, type MetricId } from '../api'
+import { EmblemLoader } from '../components/EmblemLoader'
+import { GameVersionLink } from '../components/GameVersionSwitch'
 import { CatalogHeatPicker, CatalogMetricControls } from '../components/MetricPicker'
 import { PlaceHeading } from '../components/PlaceHeading'
 import { HeatLegend, TerritoryMap, type OverlayCom } from '../components/TerritoryMap'
@@ -11,6 +13,8 @@ import { regionForCategory } from '../regions'
 import { routeHref } from '../router'
 
 type Props = {
+  /** Capitals catalog defaults Play to the capital and stays on Cap paths. */
+  game: DailyKind
   id: string
   /** Category the user came from, for the back link */
   category: string | null
@@ -18,7 +22,7 @@ type Props = {
   year: number | null
 }
 
-export function CatalogTerritory({ id, category, year }: Props) {
+export function CatalogTerritory({ game, id, category, year }: Props) {
   const [detail, setDetail] = useState<CatalogDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [heatMetric, setHeatMetric] = useState<MetricId>('population')
@@ -26,6 +30,7 @@ export function CatalogTerritory({ id, category, year }: Props) {
   /** Metric the painted grids belong to — swap with density so colors never lead data. */
   const [heatPaintMetric, setHeatPaintMetric] = useState<MetricId>('population')
   const [visibleComs, setVisibleComs] = useState<Set<MetricId>>(() => new Set(['population']))
+  const [showCapital, setShowCapital] = useState(game === 'capitals')
   const [missingNotice, setMissingNotice] = useState<string | null>(null)
 
   useEffect(() => {
@@ -36,6 +41,7 @@ export function CatalogTerritory({ id, category, year }: Props) {
     setHeatPaintMetric('population')
     setHeatDensity(null)
     setVisibleComs(new Set(['population']))
+    setShowCapital(game === 'capitals')
     setMissingNotice(null)
     api
       .getCatalogDetail(id, year)
@@ -53,7 +59,7 @@ export function CatalogTerritory({ id, category, year }: Props) {
     return () => {
       cancelled = true
     }
-  }, [id, year])
+  }, [id, year, game])
 
   /** Metrics with a real CoM (heat map + Play). */
   const withData = useMemo<MetricId[]>(() => {
@@ -115,7 +121,7 @@ export function CatalogTerritory({ id, category, year }: Props) {
     if (!detail?.coms || year) return []
     const anchor = detail.coms.population?.trueCom ?? detail.trueCom
     let missingIndex = 0
-    return METRIC_ORDER.flatMap((m) => {
+    const metricPins = game === 'capitals' ? [] : METRIC_ORDER.flatMap((m) => {
       if (!visibleComs.has(m)) return []
       if (!(m in detail.coms!)) return []
       const entry = detail.coms?.[m]
@@ -139,7 +145,20 @@ export function CatalogTerritory({ id, category, year }: Props) {
       // Accent keeps People blue in catalog; game/random still uses the red CoM dot.
       return [{ id: m, point: entry.trueCom, color: def.accent, label: def.label, metric: m }]
     })
-  }, [detail, visibleComs, year])
+    const capitalPins: OverlayCom[] =
+      showCapital && detail.capital
+        ? detail.capital.points.map((p) => ({
+            id: `capital-${p.name}`,
+            point: { lat: p.lat, lon: p.lon },
+            color: metricDef('capital').accent,
+            label: p.name,
+            metric: 'capital' as const,
+            population: p.population,
+            location: territory ? `${territory.name}, ${territory.region}` : p.name,
+          }))
+        : []
+    return [...metricPins, ...capitalPins]
+  }, [detail, visibleComs, year, showCapital, game])
 
   function toggleCom(metric: MetricId) {
     if (missingMetrics.has(metric)) return
@@ -156,14 +175,14 @@ export function CatalogTerritory({ id, category, year }: Props) {
 
   return (
     <div className="catalog-detail rise">
-      <a className="back-link" href={routeHref({ page: 'catalog', category, year })}>
+      <a className="back-link" href={routeHref({ page: 'catalog', game, category, year })}>
         ← {category ? (regionForCategory(category)?.title ?? category) : 'Catalog'}
       </a>
 
       {territory && name && <PlaceHeading name={name} region={territory.region} />}
       {detail?.modernName && <p className="place-modern">Now {detail.modernName}</p>}
 
-      {!year && catalogMetrics.length > 1 && (
+      {!year && game === 'com' && (catalogMetrics.length > 1 || detail?.capital) && (
         <>
           <CatalogMetricControls
             available={catalogMetrics}
@@ -172,6 +191,9 @@ export function CatalogTerritory({ id, category, year }: Props) {
             missing={missingMetrics}
             disableMissing
             onMissingClick={(m) => setMissingNotice(noDataMessage(m))}
+            capitalAvailable={Boolean(detail?.capital)}
+            capitalVisible={showCapital}
+            onToggleCapital={() => setShowCapital((v) => !v)}
           />
           {missingNotice && (
             <p className="metric-nodata-note" role="status">
@@ -182,7 +204,7 @@ export function CatalogTerritory({ id, category, year }: Props) {
       )}
 
       <div
-        className={`board${detail ? '' : ' is-loading'}${!year && withData.length > 1 ? ' has-heat-picker' : ''}`}
+        className={`board${detail ? '' : ' is-loading'}${!year && game === 'com' && withData.length > 1 ? ' has-heat-picker' : ''}`}
       >
         {error && (
           <div className="state" role="alert">
@@ -191,8 +213,8 @@ export function CatalogTerritory({ id, category, year }: Props) {
           </div>
         )}
         {!detail && !error && (
-          <div className="state" role="status">
-            <div className="skeleton-map" />
+          <div className="state" role="status" aria-label="Loading territory">
+            <EmblemLoader />
           </div>
         )}
         {detail && territory && name && (
@@ -210,7 +232,7 @@ export function CatalogTerritory({ id, category, year }: Props) {
             comLabel="Population center of mass"
           />
         )}
-        {!year && withData.length > 1 && (
+        {!year && game === 'com' && withData.length > 1 && (
           <CatalogHeatPicker available={withData} value={heatMetric} onChange={setHeatMetric} />
         )}
       </div>
@@ -250,6 +272,12 @@ export function CatalogTerritory({ id, category, year }: Props) {
               <dt>Population</dt>
               <dd>{detail.population.toLocaleString()}</dd>
             </div>
+            {!year && detail.capital && (
+              <div>
+                <dt>Capital</dt>
+                <dd>{detail.capital.name}</dd>
+              </div>
+            )}
             {!year && heatMetric !== 'population' && activeMass != null && (
               <div>
                 <dt>{selectedHeat.massLabel}</dt>
@@ -276,20 +304,9 @@ export function CatalogTerritory({ id, category, year }: Props) {
               </div>
             )}
           </dl>
-          <a
-            className="btn btn-primary"
-            href={routeHref({
-              page: 'play',
-              id: territory.id,
-              year,
-              metric: year ? 'population' : withData.includes(heatMetric) ? heatMetric : 'population',
-            })}
-          >
-            Play{' '}
-            {year
-              ? `${territory.name} (${year})`
-              : `${territory.name} · ${metricDef(withData.includes(heatMetric) ? heatMetric : 'population').label}`}
-          </a>
+          {game === 'capitals' && !detail.capital && (
+            <p className="source-note">This territory has no capital city to play.</p>
+          )}
           {year && (
             <p className="source-note">
               Borders 1 Jan {year}.{' '}
@@ -299,6 +316,43 @@ export function CatalogTerritory({ id, category, year }: Props) {
               ~9 km grid — small places look blocky.
             </p>
           )}
+        </div>
+      )}
+      {detail && territory && (
+        <div className="game-actions">
+          {game === 'capitals' ? (
+            detail.capital ? (
+              <a
+                className="btn btn-primary"
+                href={routeHref({
+                  page: 'play',
+                  game: 'capitals',
+                  id: territory.id,
+                  year: null,
+                  metric: 'capital',
+                })}
+              >
+                Play {territory.name} · Capital
+              </a>
+            ) : null
+          ) : (
+            <a
+              className="btn btn-primary"
+              href={routeHref({
+                page: 'play',
+                game: 'com',
+                id: territory.id,
+                year,
+                metric: year ? 'population' : withData.includes(heatMetric) ? heatMetric : 'population',
+              })}
+            >
+              Play{' '}
+              {year
+                ? `${territory.name} (${year})`
+                : `${territory.name} · ${metricDef(withData.includes(heatMetric) ? heatMetric : 'population').label}`}
+            </a>
+          )}
+          <GameVersionLink route={{ page: 'territory', game, id, category, year }} />
         </div>
       )}
     </div>

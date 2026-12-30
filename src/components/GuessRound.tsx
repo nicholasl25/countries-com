@@ -6,8 +6,10 @@ import { formatPercent } from '../daily'
 import { formatKm, formatLatLon } from '../geo'
 import { PAST_HEAT_STOPS } from '../heatmap'
 import { metricDef } from '../metrics'
+import { CapitalReveal } from './CapitalReveal'
+import { EmblemLoader } from './EmblemLoader'
 import { PlaceHeading } from './PlaceHeading'
-import { HeatLegend, TerritoryMap } from './TerritoryMap'
+import { HeatLegend, TerritoryMap, type OverlayCom } from './TerritoryMap'
 
 export type PlayedRound = { guess: LatLon; result: GuessResult }
 
@@ -50,6 +52,7 @@ export function GuessRound({
 }: Props) {
   const [pending, setPending] = useState<LatLon | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [capitalRevealClosed, setCapitalRevealClosed] = useState(false)
 
   const activeMetric = year ? 'population' : metric
   const def = metricDef(activeMetric)
@@ -74,6 +77,7 @@ export function GuessRound({
   }
 
   const result = played?.result
+  const isCapital = activeMetric === 'capital'
   const heatStops = year ? PAST_HEAT_STOPS : def.heatStops
   const placeName =
     territory &&
@@ -83,12 +87,39 @@ export function GuessRound({
         ? `${territory.name} (${def.label})`
         : territory.name)
   const themeClass = year ? 'is-past' : def.themeClass
+  const capitalPlace = territory ? `${territory.name}, ${territory.region}` : undefined
+  const primaryCapital =
+    isCapital && result?.capitals
+      ? (result.capitals.find((c) => c.name === result.capitalName) ?? result.capitals[0])
+      : null
+  const extraCapitals: OverlayCom[] =
+    isCapital && result?.capitals
+      ? result.capitals
+          .filter((c) => c.lat !== result.trueCom.lat || c.lon !== result.trueCom.lon)
+          .map((c) => ({
+            id: c.name,
+            point: { lat: c.lat, lon: c.lon },
+            color: def.comColor,
+            label: c.name,
+            metric: 'capital' as const,
+            population: c.population,
+            location: capitalPlace,
+          }))
+      : []
+
+  const capitalRevealOpen = Boolean(played && isCapital && !capitalRevealClosed)
 
   return (
     <>
       <p className="instruction rise delay">
         {result ? (
-          <>Your guess versus the true {def.noun} center</>
+          isCapital ? (
+            <>Your guess versus the capital</>
+          ) : (
+            <>Your guess versus the true {def.noun} center</>
+          )
+        ) : isCapital ? (
+          <>Click the map where you think the capital city sits.</>
         ) : (
           <>
             Click the map where you think the {def.noun}{' '}
@@ -110,8 +141,8 @@ export function GuessRound({
         <div className={`board${loading ? ' is-loading' : ''}`}>
           {loading && (
             <div className="state" role="status">
-              <div className="skeleton-map" />
-              <p>Loading territory…</p>
+              <EmblemLoader />
+              <p className="state-loading-label">Loading territory…</p>
             </div>
           )}
 
@@ -136,12 +167,35 @@ export function GuessRound({
               guess={played?.guess ?? pending}
               trueCom={result?.trueCom ?? null}
               comColor={def.comColor}
-              comLabel={`${def.label} center of mass`}
+              comLabel={
+                isCapital
+                  ? (result?.capitalName ?? 'Capital')
+                  : `${def.label} center of mass`
+              }
               comMetric={activeMetric}
-              sigmaKm={result?.sigmaKm ?? null}
+              sigmaKm={isCapital ? null : (result?.sigmaKm ?? null)}
               density={result?.density ?? null}
               heatStops={heatStops}
+              overlayComs={extraCapitals}
+              capitalPopulation={primaryCapital?.population}
+              capitalLocation={capitalPlace}
+              capitalPinPopup={!isCapital}
+              onCapitalPin={isCapital && played ? () => setCapitalRevealClosed(false) : undefined}
               onPick={ready ? onPick : undefined}
+            />
+          )}
+
+          {isCapital && played && capitalRevealOpen && territory && (
+            <CapitalReveal
+              key={played.result.capitalName ?? territory.id}
+              capitalName={played.result.capitalName ?? primaryCapital?.name ?? 'Capital'}
+              territoryId={territory.id}
+              territoryName={territory.name}
+              population={primaryCapital?.population}
+              score={played.result.score}
+              distanceKm={played.result.distanceKm}
+              otherCapitals={extraCapitals.map((c) => c.label)}
+              onClose={() => setCapitalRevealClosed(true)}
             />
           )}
 
@@ -150,17 +204,19 @@ export function GuessRound({
             <p className="round-type">{typeLabel}</p>
           )}
 
-          {played && (
+          {played && !(isCapital && capitalRevealOpen) && (
             <dl className="board-summary">
-              <div>
-                <dt>
-                  <svg className="summary-icon" viewBox="-8 -8 16 16" aria-hidden="true">
-                    <path className="guess-x" d="M -5 -5 L 5 5 M 5 -5 L -5 5" />
-                  </svg>
-                  Guess:
-                </dt>
-                <dd>{formatLatLon(played.guess, true)}</dd>
-              </div>
+              {!isCapital && (
+                <div>
+                  <dt>
+                    <svg className="summary-icon" viewBox="-8 -8 16 16" aria-hidden="true">
+                      <path className="guess-x" d="M -5 -5 L 5 5 M 5 -5 L -5 5" />
+                    </svg>
+                    Guess:
+                  </dt>
+                  <dd>{formatLatLon(played.guess, true)}</dd>
+                </div>
+              )}
               <div>
                 <dt>
                   {activeMetric === 'population' ? (
@@ -172,11 +228,15 @@ export function GuessRound({
                       <MetricIcon />
                     </span>
                   )}
-                  True CoM:
+                  {isCapital ? 'Capital:' : 'True CoM:'}
                 </dt>
-                <dd>{formatLatLon(played.result.trueCom, true)}</dd>
+                <dd>
+                  {isCapital
+                    ? (played.result.capitalName ?? 'Capital')
+                    : formatLatLon(played.result.trueCom, true)}
+                </dd>
               </div>
-              {played.result.sigmaKm && (
+              {!isCapital && played.result.sigmaKm && (
                 <div className="summary-wide-only">
                   <dt>
                     <svg className="summary-icon" viewBox="-8 -8 16 16" aria-hidden="true">
@@ -211,8 +271,14 @@ export function GuessRound({
               <span className="score-value">{formatPercent(result.score)}</span>
             </p>
             <p className="distance">
-              {result.distanceKm < 1 ? 'Less than 1 km' : `${result.distanceKm.toFixed(0)} km`} from
-              the true <span className="nowrap">center of mass (CoM)</span>
+              {result.distanceKm < 1 ? 'Less than 1 km' : `${result.distanceKm.toFixed(0)} km`} from{' '}
+              {isCapital ? (
+                <span className="nowrap">{result.capitalName ?? 'the capital'}</span>
+              ) : (
+                <>
+                  the true <span className="nowrap">center of mass (CoM)</span>
+                </>
+              )}
             </p>
             <HeatLegend stops={heatStops} low={def.heatLow} high={def.heatHigh} />
             {children}

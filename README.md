@@ -26,13 +26,15 @@ The precomputed answers are committed in `backend/data/answers.json`, so you don
 | `npm run setup:api` | Create `backend/.venv` and install `backend/requirements.txt` |
 | `npm run data:com`  | Recompute `backend/data/answers.json` (downloads the ~480 MB GHS-POP raster into `backend/data/raw/` on first run; gitignored) |
 | `npm run data:metrics` | Recompute forest / lights / cows answers + heat maps under `backend/data/metrics/` (downloads VIIRS, EDGAR, ESA CCI Biomass into `raw/` on first run) |
+| `npm run data:mainland` | Recompute mainland-only answers for countries with overseas / far-flung parts (`backend/data/mainland/`) |
+| `npm run data:capitals` | Rebuild `backend/data/capitals.json` from Natural Earth populated places |
 | `npm run build`     | Typecheck + production build of the frontend |
-| `npm run setup:pipeline` | One-time venv for local YouTube Shorts posting (`pipeline/`) |
-| `npm run reel:post -- --file recordings/raw/….webm --yes` | Validate + caption + upload a reel Short |
+| `npm run setup:pipeline` | One-time venv for local YouTube Shorts posting (`reel/pipeline/`) |
+| `npm run reel:post -- --file reel/recordings/raw/….webm --yes` | Validate + caption + upload a reel Short |
 
 ### Local CoM migration reels (not deployed)
 
-With `npm run dev`, open [/reel](http://127.0.0.1:4317/reel) — a dev-only studio that animates a territory’s population heat map and CoM path across decades, then records a 9:16 WebM. Posting uses the same pattern as the Arena Shorts pipeline; see [`pipeline/README.md`](pipeline/README.md). The `/reel` UI is tree-shaken out of production builds; `/api/reel*` is disabled when `STATIC_DIR=/app/dist` (Fly) unless `REEL_ENABLED=1`.
+With `npm run dev`, open [/reel](http://127.0.0.1:4317/reel) — a dev-only studio that animates a territory’s population heat map and CoM path across decades, then records a 9:16 WebM. Countries with overseas land can switch the reel to mainland only (`mainland=1`). Posting uses the same pattern as the Arena Shorts pipeline; see [`reel/README.md`](reel/README.md). Production builds keep `/reel` as a local-only notice; `/api/reel*` is disabled when `STATIC_DIR=/app/dist` (Fly) unless `REEL_ENABLED=1`.
 
 ## How it fits together
 
@@ -41,18 +43,23 @@ src/            frontend (never sees population data or answers up front)
   App.tsx       header menu + page switch (path routes, see router.ts)
   pages/        DailyGame, RandomGame, Catalog, CatalogTerritory, About, Sources
   components/   GuessRound, DailySummary, AuthMenu, TerritoryMap, RegionCard, TimeTravel, …
+  reel/         local-only Shorts studio UI (dev); CSS lives here too
   daily.ts      daily helpers: local date, progress, share text
   auth.ts       optional Supabase email/password session + anon score id
   api/          types + HTTP client (contract shared with the server)
   geo.ts / heatmap.ts / regions.ts / metrics.tsx / analytics.ts
 backend/        Python — see backend/README.md
-  main.py             FastAPI app (game + catalog + SPA)
+  main.py             FastAPI app (game + catalog + SPA); mounts reel/api when present
   daily_schedule.py   validates/loads data/daily.csv
   scores.py           optional Supabase scores + routes
-  territories.py / history.py / metrics.py
+  territories.py / history.py / metrics.py / mainland.py
   compute_*.py / build_*.py   offline data rebuild (not in the Docker image)
-  data/               answers, borders, daily.csv, density, history, …
-supabase/       SQL migration for `daily_scores` (run in Supabase)
+  data/               answers, borders, daily.csv, density, history, mainland, …
+reel/           local Shorts studio (not in the Docker image)
+  api/                /api/reel* routes
+  pipeline/           record / caption / YouTube upload
+  recordings/         raw, composed, and posted clips
+supabase/       SQL migrations for `daily_scores` and `capital_daily_scores` (run in Supabase)
 ```
 
 API (all lat/lon; errors return `{ "error": "message" }`):
@@ -79,9 +86,11 @@ date,easy,state,medium,hard,misc,misc_year,misc_metric
 2026-12-09,germany,us-florida,peru,ghana,siam,1930,
 ```
 
-Slots are Easy → State → Medium → Hard → Misc. Ids are the ones used in the catalog URLs (`/catalog/<id>`). Misc can optionally time-travel (`misc_year`) **or** use a present-day metric (`misc_metric`: `forest`, `lights`, or `cows`) — not both. The API checks every id on startup and refuses to start if one is unknown, so a typo shows up immediately. It only reloads on Python changes, so touch `main.py` after editing the CSV. The day's number (`Daily #N`) counts from the first date in the file as Day #1. Days with no row show "No daily game today". Progress for the current day is saved in the browser, so a reload keeps the day's scores and can't replay a round. Finished totals are also posted to the API when score tracking is configured (see below).
+Slots are Easy → State → Medium → Hard → Misc. Ids are the ones used in the catalog URLs (`/catalog/<id>`). Misc can optionally time-travel (`misc_year`) **or** use a present-day metric (`misc_metric`: `forest`, `lights`, or `cows`) — not both. The API checks every id on startup and refuses to start if one is unknown, so a typo shows up immediately. It only reloads on Python changes, so touch `main.py` after editing the CSV. The CoM day's number (`Daily #N`) counts from the first date in the file as Day #1. Capitals Daily starts at Day #0. Days with no row show "No daily game today". Progress for the current day is saved in the browser, so a reload keeps the day's scores and can't replay a round. Finished totals are also posted to the API when score tracking is configured (see below).
 
 **Difficulty (Easy / Medium / Hard)** weighs fame, outline shape, and (for continuous countries) dart-board size (`σ` vs land size). See the full country tier list in [`backend/data/country-difficulty.md`](backend/data/country-difficulty.md). Compact / rounded places play easier; long asymmetric shapes and archipelagos play harder (even famous ones like Japan or the Philippines).
+
+Capitals Daily is `backend/data/daily_capitals.csv`. From 2026-12-24, each date must be scheduled in both files, and the five Capitals territories must all differ from that day's Countries-CoM territories. The API refuses to start if either rule is broken.
 
 Set `VITE_API_URL` (see `.env.example`) to point the frontend at a server other than `/api`.
 
@@ -96,7 +105,7 @@ Accounts (email/password) and score history use [Supabase](https://supabase.com)
 **One-time setup**
 
 1. Create a free Supabase project.
-2. In **SQL Editor**, run [`supabase/migrations/001_daily_scores.sql`](supabase/migrations/001_daily_scores.sql).
+2. In **SQL Editor**, run [`supabase/migrations/001_daily_scores.sql`](supabase/migrations/001_daily_scores.sql), then [`supabase/migrations/002_capital_daily_scores.sql`](supabase/migrations/002_capital_daily_scores.sql). Capitals Daily scores and the finish histogram need the second table.
 3. **Authentication → Providers → Email**: enable Email with password sign-ins (you can leave Google off). Confirm email optional for local testing.
 4. **Authentication → URL configuration**: Site URL `https://countries-com.com`. Redirect URLs: `http://127.0.0.1:4317/**`, `http://localhost:4317/**`, `https://countries-com.com/**`, `https://www.countries-com.com/**`.
 5. **Project Settings → API Keys**: copy Project URL, `anon` public key, and `service_role` secret.
@@ -138,7 +147,9 @@ To add or rename a country, edit `backend/data/countries.csv` (`atlas_name` must
 
 ### Other centers of mass (forest / lights / cows)
 
-Present-day Random and catalog can switch the weight from people to:
+Countries-Cap is a peer game on the same site. Its Daily, Random, Catalog, About, Sources, and Account pages live under `/capitals`, so opening Catalog from Capitals stays Countries-Cap. Random ends with Open Catalog, which opens that territory, beside a white button to the other game's version. A catalog territory puts that version button beside Play. After a Daily finishes, the page offers the other game. CoM Random stays on people, forest, lights, and cows. Capital practice lives on Cap.
+
+Present-day CoM Random and catalog can switch the weight from people to:
 
 - **Forest** (green) — ESA CCI Biomass aboveground biomass
 - **Lights** (black, yellow highs on the heat map) — VIIRS night lights

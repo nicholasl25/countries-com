@@ -1,7 +1,8 @@
-import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
 import type { MetricId } from './api'
 import { api } from './api'
 import { AuthMenu } from './components/AuthMenu'
+import { GameVersionSwitch } from './components/GameVersionSwitch'
 import { SiteFooter } from './components/SiteFooter'
 import { TimeTravelBanner } from './components/TimeTravel'
 import { metricDef } from './metrics'
@@ -11,10 +12,18 @@ import { Catalog } from './pages/Catalog'
 import { CatalogTerritory } from './pages/CatalogTerritory'
 import { DailyGame } from './pages/DailyGame'
 import { RandomGame } from './pages/RandomGame'
-import { Reel } from './pages/Reel'
 import { Sources } from './pages/Sources'
-import { routeHref, routeMetric, routeYear, useRoute, type Route } from './router'
+import {
+  gameHome,
+  routeGame,
+  routeHref,
+  routeMetric,
+  routeYear,
+  useRoute,
+} from './router'
 import './styles.css'
+
+const Reel = lazy(() => import('./reel/Reel').then((m) => ({ default: m.Reel })))
 
 class ReelBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
   state = { error: null as string | null }
@@ -39,21 +48,9 @@ class ReelBoundary extends Component<{ children: ReactNode }, { error: string | 
   }
 }
 
-const MENU: { label: string; route: Route; matches: Route['page'][] }[] = [
-  { label: 'Daily Game', route: { page: 'daily' }, matches: ['daily'] },
-  {
-    label: 'Random',
-    route: { page: 'random', category: null, year: null, metric: 'population' },
-    matches: ['random', 'play'],
-  },
-  { label: 'Catalog', route: { page: 'catalog', category: null, year: null }, matches: ['catalog', 'territory'] },
-  ...(import.meta.env.DEV
-    ? [{ label: 'Reel', route: { page: 'reel' as const, id: null }, matches: ['reel' as const] }]
-    : []),
-]
-
 export default function App() {
   const route = useRoute()
+  const game = routeGame(route)
   // Time travel: Catalog and Random as they were in this year. Daily never joins.
   const year = routeYear(route)
   const metric = year ? 'population' : routeMetric(route)
@@ -67,7 +64,48 @@ export default function App() {
       .catch(() => setAvailable(['population']))
   }, [])
 
+  useEffect(() => {
+    document.title =
+      game === 'capitals' ? 'Countries-Cap: guess the capital' : 'Countries-CoM: guess the population center'
+  }, [game])
+
+  const comMetrics = available.filter((id) => id !== 'capital')
   const pageClass = ['page', year ? 'is-past' : null, !year && theme ? theme : null].filter(Boolean).join(' ')
+
+  const menu: { label: string; href: string; active: boolean }[] = [
+    {
+      label: 'Daily Game',
+      href: routeHref(gameHome(game)),
+      active: route.page === 'daily' || route.page === 'capitals',
+    },
+    {
+      label: 'Random',
+      href: routeHref(
+        game === 'capitals'
+          ? { page: 'random', game, category: null, year: null, metric: 'capital' }
+          : {
+              page: 'random',
+              game,
+              category: null,
+              year,
+              metric: year ? 'population' : route.page === 'random' || route.page === 'play' ? route.metric : 'population',
+            },
+      ),
+      active: route.page === 'random' || route.page === 'play',
+    },
+    {
+      label: 'Catalog',
+      href: routeHref({ page: 'catalog', game, category: null, year }),
+      active: route.page === 'catalog' || route.page === 'territory',
+    },
+  ]
+  if (import.meta.env.DEV) {
+    menu.push({
+      label: 'Reel',
+      href: routeHref({ page: 'reel', id: null }),
+      active: route.page === 'reel',
+    })
+  }
 
   return (
     <div className={pageClass}>
@@ -82,33 +120,33 @@ export default function App() {
           <a
             className="brand"
             // Time travel is a closed subsection: the brand stays in-year; only
-            // "Back to present" leaves. In the present, the brand goes to Daily.
-            href={routeHref(year ? { page: 'catalog', category: null, year } : { page: 'daily' })}
+            // "Back to present" leaves. In the present, the brand goes to the active game.
+            href={routeHref(year ? { page: 'catalog', game: 'com', category: null, year } : gameHome(game))}
           >
-            Countries<span className="brand-dot">-</span>CoM (Center of Mass)
+            {game === 'capitals' ? (
+              <>
+                Countries<span className="brand-dot">-</span>Cap
+              </>
+            ) : (
+              <>
+                Countries<span className="brand-dot">-</span>CoM (Center of Mass)
+              </>
+            )}
           </a>
           <div className="mast-end">
             <nav className="menu" aria-label="Main">
-              {MENU.filter((item) => !(year && item.route.page === 'daily')).map((item) => {
-                const active = item.matches.includes(route.page)
-                // Inside time travel, Random and Catalog keep the year. Daily is hidden.
-                let target: Route = item.route
-                if (item.route.page === 'random') {
-                  target = { page: 'random', category: null, year, metric: year ? 'population' : metric }
-                } else if (item.route.page === 'catalog') {
-                  target = { page: 'catalog', category: null, year }
-                }
-                return (
+              {menu
+                .filter((item) => !(year && item.label === 'Daily Game'))
+                .map((item) => (
                   <a
                     key={item.label}
-                    className={`menu-item${active ? ' is-active' : ''}`}
-                    href={routeHref(target)}
-                    aria-current={active ? 'page' : undefined}
+                    className={`menu-item${item.active ? ' is-active' : ''}`}
+                    href={item.href}
+                    aria-current={item.active ? 'page' : undefined}
                   >
                     {item.label}
                   </a>
-                )
-              })}
+                ))}
             </nav>
             <AuthMenu />
           </div>
@@ -119,38 +157,56 @@ export default function App() {
         {year && <TimeTravelBanner year={year} />}
         {route.page === 'random' && (
           <RandomGame
-            key={`random-${route.category ?? ''}-${route.year ?? 'present'}-${route.metric}`}
+            key={`random-${route.game}-${route.category ?? ''}-${route.year ?? 'present'}-${route.metric}`}
+            game={route.game}
             category={route.category}
             year={route.year}
             metric={route.metric}
-            availableMetrics={available}
+            availableMetrics={route.game === 'capitals' ? ['capital'] : comMetrics}
           />
         )}
         {route.page === 'play' && (
           <RandomGame
-            key={`play-${route.id}-${route.year ?? 'present'}-${route.metric}`}
+            key={`play-${route.game}-${route.id}-${route.year ?? 'present'}-${route.metric}`}
+            game={route.game}
             territoryId={route.id}
             year={route.year}
             metric={route.metric}
-            availableMetrics={available}
+            availableMetrics={route.game === 'capitals' ? ['capital'] : comMetrics}
           />
         )}
         {route.page === 'catalog' && (
-          <Catalog key={route.year ?? 'present'} category={route.category} year={route.year} />
+          <Catalog
+            key={`${route.game}-${route.year ?? 'present'}`}
+            game={route.game}
+            category={route.category}
+            year={route.year}
+          />
         )}
         {route.page === 'territory' && (
-          <CatalogTerritory id={route.id} category={route.category} year={route.year} />
+          <CatalogTerritory
+            key={`${route.game}-${route.id}-${route.year ?? 'present'}`}
+            game={route.game}
+            id={route.id}
+            category={route.category}
+            year={route.year}
+          />
         )}
         {route.page === 'daily' && <DailyGame />}
+        {route.page === 'capitals' && <DailyGame kind="capitals" />}
         {route.page === 'about' && <About />}
         {route.page === 'sources' && <Sources />}
         {route.page === 'account' && <Account />}
+        {route.page === 'catalog' && <GameVersionSwitch route={route} />}
         {import.meta.env.DEV && route.page === 'reel' && (
           <ReelBoundary>
-            <Reel
-              id={route.id}
-              autoRecord={new URLSearchParams(window.location.search).get('auto') === '1'}
-            />
+            <Suspense fallback={<p className="muted">Loading reel studio…</p>}>
+              <Reel
+                id={route.id}
+                mainland={Boolean(route.mainland)}
+                autoRecord={new URLSearchParams(window.location.search).get('auto') === '1'}
+              />
+            </Suspense>
           </ReelBoundary>
         )}
         {import.meta.env.PROD && route.page === 'reel' && (
@@ -160,6 +216,19 @@ export default function App() {
 
       <footer className="foot">
         <SiteFooter route={route} year={year} metric={metric} />
+        <a
+          className="foot-badge"
+          href="https://mydaily.games/"
+          target="_blank"
+          rel="noopener"
+        >
+          <img
+            src="https://mydaily.games/badge/listed-light.svg"
+            alt="Listed on mydaily.games"
+            width={230}
+            height={64}
+          />
+        </a>
       </footer>
     </div>
   )

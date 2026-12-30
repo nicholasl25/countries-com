@@ -2,11 +2,12 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { api } from '../api'
 import { routeHref, useRoute, type Route } from '../router'
 
-/** Stay on Random or Catalog when changing year; never send Daily into the past. */
+/** Stay on Random or Catalog when changing year; never send Daily into the past. Time travel is CoM-only. */
 function withYear(route: Route, year: number | null): Route {
   if (route.page === 'random' || route.page === 'play') {
     return {
       page: 'random',
+      game: 'com',
       category: route.page === 'random' ? route.category : null,
       year,
       // Time travel is population-only.
@@ -14,9 +15,9 @@ function withYear(route: Route, year: number | null): Route {
     }
   }
   if (route.page === 'catalog' || route.page === 'territory') {
-    return { page: 'catalog', category: null, year }
+    return { page: 'catalog', game: 'com', category: null, year }
   }
-  return { page: 'catalog', category: null, year }
+  return { page: 'catalog', game: 'com', category: null, year }
 }
 
 /**

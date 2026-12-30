@@ -1,9 +1,9 @@
 import { cowHead } from '@lucide/lab'
-import { Icon, Lightbulb, TreePine, User, type LucideProps } from 'lucide-react'
+import { Icon, Landmark, Lightbulb, TreePine, User, type LucideProps } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-/** Present-day CoM targets. Time travel is always population. */
-export type MetricId = 'population' | 'forest' | 'lights' | 'cows'
+/** Present-day play targets. Time travel is always population. */
+export type MetricId = 'population' | 'forest' | 'lights' | 'cows' | 'capital'
 
 export type MetricDef = {
   id: MetricId
@@ -46,6 +46,10 @@ function LightsIcon(props: LucideProps) {
 
 function CowsIcon(props: LucideProps) {
   return <Icon iconNode={cowHead} {...iconDefaults} {...props} />
+}
+
+function CapitalIcon(props: LucideProps) {
+  return <Landmark {...iconDefaults} {...props} />
 }
 
 /** Blue people (default), green forest, black lights, yellow cows. */
@@ -110,6 +114,20 @@ export const METRICS: Record<MetricId, MetricDef> = {
     heatStops: ['#c9a000', '#e0c43a', '#f0d86a', '#fff1b8', '#fffceb'],
     icon: CowsIcon,
   },
+  capital: {
+    id: 'capital',
+    label: 'Capital',
+    noun: 'capital',
+    massLabel: 'Capital',
+    unit: 'people',
+    heatLow: 'Fewer people',
+    heatHigh: 'More',
+    accent: '#0f6b4c',
+    comColor: '#0f6b4c',
+    themeClass: 'is-capital',
+    heatStops: ['#1d5fd1', '#1fa7c9', '#8fdc5a', '#ffd23f', '#fff6d5'],
+    icon: CapitalIcon,
+  },
 }
 
 /** Catalog fact totals: `12,345,678 metric tons`, etc. */
@@ -118,6 +136,9 @@ export function formatMass(value: number, unit: string): string {
 }
 
 export const METRIC_ORDER: MetricId[] = ['population', 'forest', 'lights', 'cows']
+
+/** Random / Play targets, including the capital city. */
+export const PLAY_ORDER: MetricId[] = [...METRIC_ORDER, 'capital']
 
 export function metricDef(id: string | null | undefined): MetricDef {
   if (id && id in METRICS) return METRICS[id as MetricId]
@@ -131,6 +152,9 @@ export function parseMetric(value: string | null | undefined): MetricId {
 
 /** Catalog / popup copy when a territory has no mass for this metric. */
 export function noDataMessage(metric: MetricId): string {
+  if (metric === 'capital') {
+    return 'No capital for this territory — continents are not in the Capitals game.'
+  }
   const { noun } = METRICS[metric]
   return `No ${noun} in this territory in our dataset — it isn’t included in Random for this metric.`
 }

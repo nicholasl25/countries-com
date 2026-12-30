@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import type { MetricId } from '../api'
-import { METRIC_ORDER, METRICS, type MetricDef } from '../metrics'
+import { METRIC_ORDER, METRICS, PLAY_ORDER, type MetricDef } from '../metrics'
 
 type Props = {
   /** Metrics that currently have server data (plus population). */
@@ -16,10 +16,10 @@ type Props = {
 
 /**
  * Quiet outlined button + popover, same pattern as `TimeTravelPicker`.
- * Picks which mass the Random/Play game weights (people, forest, lights, cows).
+ * Picks the Random/Play target (people, forest, lights, cows, or capital).
  */
 export function MetricPicker({ available, value, onChange, label = 'Change target?' }: Props) {
-  const options = METRIC_ORDER.filter((id) => available.includes(id)).map((id) => METRICS[id])
+  const options = PLAY_ORDER.filter((id) => available.includes(id)).map((id) => METRICS[id])
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -103,7 +103,7 @@ export function MetricPicker({ available, value, onChange, label = 'Change targe
             </ul>
           )}
           <p className="tt-panel-note">
-            People is the default. Forest, lights and cows use different maps of the same borders.
+            People is the default. Forest, lights, cows, and capital use different targets on the same borders.
           </p>
         </div>
       )}
@@ -122,6 +122,9 @@ type ToggleProps = {
   disableMissing?: boolean
   /** Called when the user clicks a disabled/missing metric (uses aria-disabled so clicks still fire). */
   onMissingClick?: (metric: MetricId) => void
+  capitalAvailable?: boolean
+  capitalVisible?: boolean
+  onToggleCapital?: () => void
 }
 
 /** Catalog CoM toggles — land color stays fixed; overlays switch independently. */
@@ -132,6 +135,9 @@ export function CatalogMetricControls({
   missing,
   disableMissing = false,
   onMissingClick,
+  capitalAvailable = false,
+  capitalVisible = false,
+  onToggleCapital,
 }: ToggleProps) {
   const options = METRIC_ORDER.filter((id) => available.includes(id)).map((id) => METRICS[id])
 
@@ -164,6 +170,14 @@ export function CatalogMetricControls({
             />
           )
         })}
+        {capitalAvailable && onToggleCapital && (
+          <MetricChip
+            metric={METRICS.capital}
+            pressed={capitalVisible}
+            onClick={onToggleCapital}
+            title="Toggle capital city"
+          />
+        )}
       </div>
     </div>
   )

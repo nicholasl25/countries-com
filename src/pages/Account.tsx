@@ -1,49 +1,53 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, type MyDailyScore, type MyScores } from '../api'
+import { api, ApiError, type DailyKind, type MyDailyScore, type MyScores } from '../api'
 import { AuthForms } from '../components/AuthMenu'
 import { accessToken, signOut, useAuth } from '../auth'
 import { formatDay, localDate, MAX_ROUND_SCORE } from '../daily'
-import { navigate, routeHref } from '../router'
+import { navigate, routeGame, routeHref, useRoute } from '../router'
 
-/** Consecutive days with a score, ending today or yesterday (Wordle-style). */
-export function currentStreak(scores: MyDailyScore[], today = localDate()): number {
-  const days = new Set(scores.map((s) => s.date))
-  if (days.size === 0) return 0
-
-  const start = days.has(today) ? today : shiftDate(today, -1)
-  if (!days.has(start)) return 0
-
-  let streak = 0
-  let cursor = start
-  while (days.has(cursor)) {
-    streak += 1
-    cursor = shiftDate(cursor, -1)
+function loadError(err: unknown): string {
+  if (err instanceof ApiError && err.status != null && err.status >= 500) {
+    return 'Could not load scores.'
   }
-  return streak
-}
-
-function shiftDate(iso: string, deltaDays: number): string {
-  const d = new Date(`${iso}T12:00:00`)
-  d.setDate(d.getDate() + deltaDays)
-  return localDate(d)
+  if (err instanceof ApiError && err.status === 404) {
+    return 'Could not load scores.'
+  }
+  return err instanceof Error ? err.message : 'Could not load scores.'
 }
 
 function scoreByDate(scores: MyDailyScore[]): Map<string, MyDailyScore> {
   return new Map(scores.map((s) => [s.date, s]))
 }
 
+const GAMES: { id: DailyKind; label: string }[] = [
+  { id: 'com', label: 'CoM Daily' },
+  { id: 'capitals', label: 'Capitals Daily' },
+]
+
 export function Account() {
   const { ready, user } = useAuth()
-  const [mine, setMine] = useState<MyScores | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const route = useRoute()
+  const game: DailyKind = routeGame(route)
+  const capitals = game === 'capitals'
+  const [scores, setScores] = useState<Record<DailyKind, MyScores | null>>({
+    com: null,
+    capitals: null,
+  })
+  const [errors, setErrors] = useState<Record<DailyKind, string | null>>({
+    com: null,
+    capitals: null,
+  })
   const [loading, setLoading] = useState(true)
   const year = new Date().getFullYear()
+  const today = localDate()
+  const mine = scores[game]
+  const error = errors[game]
 
   useEffect(() => {
     if (!ready) return
     if (!user) {
-      setMine(null)
-      setError(null)
+      setScores({ com: null, capitals: null })
+      setErrors({ com: null, capitals: null })
       setLoading(false)
       return
     }
@@ -54,15 +58,24 @@ export function Account() {
       try {
         const token = await accessToken()
         if (!token) throw new Error('Not signed in.')
-        const next = await api.getMyScores(token)
-        if (!cancelled) {
-          setMine(next)
-          setError(null)
-        }
+        const [com, cap] = await Promise.allSettled([
+          api.getMyScores(token, 'com'),
+          api.getMyScores(token, 'capitals'),
+        ])
+        if (cancelled) return
+        setScores({
+          com: com.status === 'fulfilled' ? com.value : null,
+          capitals: cap.status === 'fulfilled' ? cap.value : null,
+        })
+        setErrors({
+          com: com.status === 'rejected' ? loadError(com.reason) : null,
+          capitals: cap.status === 'rejected' ? loadError(cap.reason) : null,
+        })
       } catch (err) {
         if (!cancelled) {
-          setMine(null)
-          setError(err instanceof Error ? err.message : 'Could not load scores.')
+          const message = loadError(err)
+          setScores({ com: null, capitals: null })
+          setErrors({ com: message, capitals: message })
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -74,14 +87,16 @@ export function Account() {
   }, [ready, user])
 
   const byDate = useMemo(() => scoreByDate(mine?.scores ?? []), [mine])
-  const streak = mine ? currentStreak(mine.scores) : 0
-  const daysPlayed = mine?.scores.length ?? 0
+  const todayScore = mine?.scores.find((s) => s.date === today)?.total ?? null
+  const avg =
+    mine && mine.scores.length > 0
+      ? Math.round(mine.scores.reduce((sum, s) => sum + s.total, 0) / mine.scores.length)
+      : null
   const best = mine?.personalBest ?? null
-  const bestEntry = mine?.scores.find((s) => s.total === best) ?? null
 
   async function onSignOut() {
     await signOut()
-    navigate({ page: 'daily' })
+    navigate(capitals ? { page: 'capitals' } : { page: 'daily' })
   }
 
   if (!ready) {
@@ -98,7 +113,7 @@ export function Account() {
       <div className="account account-gate rise">
         <h1 className="account-title">Account</h1>
         <p className="account-lead">
-          Sign in to keep a daily streak, high score, and play history across devices.
+          Sign in to keep today’s score, average, best, and play calendar across devices.
         </p>
         <AuthForms titleId="account-auth-title" embedded />
       </div>
@@ -112,78 +127,81 @@ export function Account() {
         <p className="account-email">{user.email}</p>
       </header>
 
-      {loading && <p className="account-muted">Loading scores…</p>}
-      {!loading && error && (
-        <p className="account-error" role="status">
-          {error}
-        </p>
-      )}
+      <div className="account-games" role="tablist" aria-label="Daily calendars">
+        {GAMES.map((item) => {
+          const selected = item.id === game
+          return (
+            <a
+              key={item.id}
+              role="tab"
+              id={`account-game-${item.id}`}
+              className={`account-game${selected ? ' is-selected' : ''}`}
+              href={routeHref({ page: 'account', game: item.id })}
+              aria-selected={selected}
+              aria-controls="account-game-panel"
+              tabIndex={selected ? 0 : -1}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+                e.preventDefault()
+                const next = item.id === 'com' ? 'capitals' : 'com'
+                navigate({ page: 'account', game: next })
+                window.setTimeout(() => {
+                  document.getElementById(`account-game-${next}`)?.focus()
+                }, 0)
+              }}
+            >
+              {item.label}
+            </a>
+          )
+        })}
+      </div>
 
-      {!loading && !error && mine && (
-        <>
-          <dl className="account-stats">
-            <div>
-              <dt>Streak</dt>
-              <dd>
-                {streak}
-                <span className="account-stat-unit">{streak === 1 ? ' day' : ' days'}</span>
-              </dd>
-            </div>
-            <div>
-              <dt>High score</dt>
-              <dd>
-                {best == null ? '—' : best}
-                {bestEntry && (
-                  <span className="account-stat-unit">/{bestEntry.rounds * MAX_ROUND_SCORE}</span>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>Days played</dt>
-              <dd>{daysPlayed}</dd>
-            </div>
-          </dl>
+      <div id="account-game-panel" role="tabpanel" aria-labelledby={`account-game-${game}`}>
+        {loading && <p className="account-muted">Loading scores…</p>}
+        {!loading && error && (
+          <p className="account-error" role="status">
+            {error}
+          </p>
+        )}
 
-          <section className="account-section" aria-labelledby="account-calendar-heading">
-            <div className="account-section-head">
-              <h2 id="account-calendar-heading" className="account-section-title">
-                {year}
-              </h2>
-              <p className="account-muted">Daily finishes this year</p>
-            </div>
-            <PlayCalendar year={year} byDate={byDate} />
-          </section>
+        {!loading && !error && mine && (
+          <>
+            <dl className="account-stats">
+              <div>
+                <dd className="is-today">{todayScore ?? '—'}</dd>
+                <dt>Today</dt>
+              </div>
+              <div>
+                <dd className="is-avg">{avg ?? '—'}</dd>
+                <dt>Avg</dt>
+              </div>
+              <div>
+                <dd className="is-best">{best ?? '—'}</dd>
+                <dt>Best</dt>
+              </div>
+            </dl>
 
-          <section className="account-section" aria-labelledby="account-history-heading">
-            <div className="account-section-head">
-              <h2 id="account-history-heading" className="account-section-title">
-                Recent dailies
-              </h2>
-            </div>
-            {mine.scores.length === 0 ? (
-              <p className="account-muted">
-                Finish today’s Daily to start a history.{' '}
-                <a href={routeHref({ page: 'daily' })}>Play Daily</a>
-              </p>
-            ) : (
-              <ol className="account-history">
-                {mine.scores.slice(0, 30).map((s) => (
-                  <li key={s.date}>
-                    <time dateTime={s.date}>{formatDay(s.date)}</time>
-                    <span className="account-history-score">
-                      {s.total}/{s.rounds * MAX_ROUND_SCORE}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        </>
-      )}
+            <section className="account-section" aria-labelledby="account-calendar-heading">
+              <div className="account-section-head">
+                <h2 id="account-calendar-heading" className="account-section-title">
+                  {year}
+                </h2>
+                <p className="account-muted">
+                  {capitals ? 'Capitals Daily finishes this year' : 'Daily finishes this year'}
+                </p>
+              </div>
+              <PlayCalendar year={year} byDate={byDate} />
+            </section>
+          </>
+        )}
+      </div>
 
       <div className="account-actions">
-        <a className="btn btn-primary" href={routeHref({ page: 'daily' })}>
-          Play today’s Daily
+        <a
+          className="btn btn-primary"
+          href={routeHref(capitals ? { page: 'capitals' } : { page: 'daily' })}
+        >
+          {capitals ? 'Play today’s Capitals Daily' : 'Play today’s Daily'}
         </a>
         <button type="button" className="btn" onClick={() => void onSignOut()}>
           Sign out

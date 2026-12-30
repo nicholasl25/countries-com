@@ -22,7 +22,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8080
 COPY backend/requirements-serve.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
-COPY backend/main.py backend/territories.py backend/history.py backend/metrics.py backend/scores.py backend/daily_schedule.py ./
+COPY backend/main.py backend/territories.py backend/history.py backend/metrics.py backend/scores.py backend/daily_schedule.py backend/capitals.py ./
 COPY backend/data ./data
 COPY --from=web /src/dist ./dist
 EXPOSE 8080

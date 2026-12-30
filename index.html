@@ -41,18 +41,132 @@
       href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap"
       rel="stylesheet"
     />
+    <style>
+      /* Inline so the pre-JS first paint matches the site before the CSS bundle loads. */
+      html,
+      body {
+        margin: 0;
+        background: #fff;
+        color: #000;
+        font-family: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+      }
+      .about-crawl {
+        min-height: 100dvh;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 1.25rem;
+        background-color: #fff;
+        background-image:
+          linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+          linear-gradient(to bottom, #f2f2f2 0%, #fff 35%, #f2f2f2 100%);
+        background-size: 56px 56px, 56px 56px, 100% 100%;
+        background-position: center;
+      }
+      .about-crawl h1 {
+        margin: 0;
+        font-family: 'Fraunces', 'Times New Roman', serif;
+        font-weight: 600;
+        font-size: clamp(2.4rem, 7.5vw, 3.6rem);
+        letter-spacing: -0.03em;
+        line-height: 1.02;
+      }
+      .about-crawl h1 span {
+        color: #ff4d1a;
+      }
+      .about-crawl-rule {
+        width: 48px;
+        height: 3px;
+        background: #ff4d1a;
+        margin: 0.6rem 0 1rem;
+      }
+      .about-crawl-board {
+        width: min(82vw, 340px);
+        aspect-ratio: 4 / 3;
+        background: #fff;
+        border: 2px solid #000;
+        box-shadow: 6px 6px 0 #000;
+        display: grid;
+        place-items: center;
+        margin-bottom: 1rem;
+      }
+      .about-crawl-board svg {
+        width: 72%;
+        height: auto;
+        overflow: visible;
+      }
+      .about-crawl-pulse {
+        transform-box: view-box;
+        transform-origin: 16px 14.75px;
+        animation: ac-pulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .about-crawl-lead {
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.35;
+        color: #555;
+      }
+      .about-crawl-links {
+        margin: 0.45rem 0 0;
+        font-size: 0.9rem;
+        color: #666;
+      }
+      .about-crawl-links a {
+        color: #1d5fd1;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      @keyframes ac-pulse {
+        from {
+          transform: scale(1);
+          opacity: 0.75;
+        }
+        to {
+          transform: scale(3.1);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .about-crawl-pulse {
+          animation: none;
+          opacity: 0;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root">
       <!-- Visible before JS; also what non-JS crawlers read. React replaces this on boot. -->
       <article class="about-crawl">
-        <h1>Countries-CoM</h1>
-        <p>
-          A daily map game. Guess the population center of mass — where people actually balance out —
-          not the geographic middle of the land. Closer clicks score higher.
-        </p>
-        <p>Five new rounds each day, plus Random and a Catalog with answers and heat maps.</p>
-        <p><a href="/about">How it works</a> · <a href="/daily">Play today’s Daily</a></p>
+        <h1>Countries<span>-</span>CoM</h1>
+        <div class="about-crawl-rule" aria-hidden="true"></div>
+        <div class="about-crawl-board" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <defs>
+              <clipPath id="ac-land">
+                <path d="M6.96,7.85L8.34,7.86L9.47,6.58L10.43,8.08L11.05,6.46L12.45,7.11L12.45,6.20L13.07,6.33L13.11,5.56L14.08,5.77L14.53,5.29L16.19,5.03L16.58,5.96L18.93,6.40L18.36,7.03L18.81,7.24L18.55,7.70L19.25,8.61L18.05,8.22L16.38,9.02L16.28,9.52L16.82,10.18L16.33,10.78L16.59,12.00L18.68,13.59L19.48,15.74L20.44,16.82L21.56,17.58L23.35,17.67L22.87,18.61L26.55,20.70L27.46,21.75L27.34,22.52L26.77,22.44L26.39,21.61L24.72,21.17L23.99,22.90L25.04,23.80L25.15,24.73L24.15,25.21L24.03,26.17L23.15,27.31L22.55,27.31L22.41,26.74L23.43,24.87L22.50,22.32L21.17,21.71L20.84,20.66L20.08,20.83L20.29,20.51L19.55,20.31L18.99,19.28L17.75,19.21L15.23,16.71L14.34,16.46L14.39,16.11L13.22,15.06L12.38,12.49L10.09,11.51L8.72,12.84L7.81,13.11L8.07,12.14L6.74,11.72L6.91,10.52L6.27,9.94L7.19,9.17L6.55,8.30L6.96,7.85ZM22.29,26.63L21.44,28.48L21.79,29.47L21.46,30.36L20.37,30.09L16.67,27.60L17.20,26.72L19.09,27.21L22.29,26.63ZM10.92,19.23L11.95,21.07L11.52,24.32L10.61,24.14L10.45,24.82L9.88,24.91L9.47,24.22L9.70,22.68L9.08,20.17L9.97,20.11L10.92,19.23Z" />
+              </clipPath>
+            </defs>
+            <path d="M6.96,7.85L8.34,7.86L9.47,6.58L10.43,8.08L11.05,6.46L12.45,7.11L12.45,6.20L13.07,6.33L13.11,5.56L14.08,5.77L14.53,5.29L16.19,5.03L16.58,5.96L18.93,6.40L18.36,7.03L18.81,7.24L18.55,7.70L19.25,8.61L18.05,8.22L16.38,9.02L16.28,9.52L16.82,10.18L16.33,10.78L16.59,12.00L18.68,13.59L19.48,15.74L20.44,16.82L21.56,17.58L23.35,17.67L22.87,18.61L26.55,20.70L27.46,21.75L27.34,22.52L26.77,22.44L26.39,21.61L24.72,21.17L23.99,22.90L25.04,23.80L25.15,24.73L24.15,25.21L24.03,26.17L23.15,27.31L22.55,27.31L22.41,26.74L23.43,24.87L22.50,22.32L21.17,21.71L20.84,20.66L20.08,20.83L20.29,20.51L19.55,20.31L18.99,19.28L17.75,19.21L15.23,16.71L14.34,16.46L14.39,16.11L13.22,15.06L12.38,12.49L10.09,11.51L8.72,12.84L7.81,13.11L8.07,12.14L6.74,11.72L6.91,10.52L6.27,9.94L7.19,9.17L6.55,8.30L6.96,7.85ZM22.29,26.63L21.44,28.48L21.79,29.47L21.46,30.36L20.37,30.09L16.67,27.60L17.20,26.72L19.09,27.21L22.29,26.63ZM10.92,19.23L11.95,21.07L11.52,24.32L10.61,24.14L10.45,24.82L9.88,24.91L9.47,24.22L9.70,22.68L9.08,20.17L9.97,20.11L10.92,19.23Z" fill="#1d5fd1" stroke="#000" stroke-width="0.45" stroke-linejoin="round" stroke-linecap="round" />
+            <circle cx="16" cy="14.75" r="4.2" stroke="#000" stroke-width="0.28" />
+            <circle cx="16" cy="14.75" r="7.4" stroke="#000" stroke-width="0.28" stroke-dasharray="1.1 0.9" />
+            <circle cx="16" cy="14.75" r="11.6" stroke="#000" stroke-width="0.28" stroke-dasharray="0.4 0.9" />
+            <g clip-path="url(#ac-land)">
+              <circle cx="16" cy="14.75" r="4.2" stroke="#fff" stroke-width="0.28" />
+              <circle cx="16" cy="14.75" r="7.4" stroke="#fff" stroke-width="0.28" stroke-dasharray="1.1 0.9" />
+              <circle cx="16" cy="14.75" r="11.6" stroke="#fff" stroke-width="0.28" stroke-dasharray="0.4 0.9" />
+            </g>
+            <circle class="about-crawl-pulse" cx="16" cy="14.75" r="1.6" stroke="#ff4d1a" stroke-width="0.5" />
+            <circle cx="16" cy="14.75" r="1.8" fill="#fff" stroke="#000" stroke-width="0.32" />
+            <circle cx="16" cy="14.75" r="1.15" fill="#ff4d1a" />
+          </svg>
+        </div>
+        <p class="about-crawl-lead">Guess the population center of mass.</p>
+        <p class="about-crawl-links"><a href="/about">About</a> · <a href="/daily">Play</a></p>
       </article>
     </div>
     <script type="module" src="/src/main.tsx"></script>

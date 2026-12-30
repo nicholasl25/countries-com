@@ -1,0 +1,3013 @@
+{
+  "source": "Natural Earth 1:10m populated places",
+  "capitals": {
+    "afghanistan": {
+      "name": "Kabul",
+      "points": [
+        {
+          "name": "Kabul",
+          "lat": 34.518636,
+          "lon": 69.181314,
+          "population": 3277000
+        }
+      ]
+    },
+    "us-alabama": {
+      "name": "Montgomery",
+      "points": [
+        {
+          "name": "Montgomery",
+          "lat": 32.361602,
+          "lon": -86.279189,
+          "population": 198325
+        }
+      ]
+    },
+    "us-alaska": {
+      "name": "Juneau",
+      "points": [
+        {
+          "name": "Juneau",
+          "lat": 58.314127,
+          "lon": -134.419997,
+          "population": 30711
+        }
+      ]
+    },
+    "albania": {
+      "name": "Tirana",
+      "points": [
+        {
+          "name": "Tirana",
+          "lat": 41.327541,
+          "lon": 19.818883,
+          "population": 895350
+        }
+      ]
+    },
+    "ca-alberta": {
+      "name": "Edmonton",
+      "points": [
+        {
+          "name": "Edmonton",
+          "lat": 53.551971,
+          "lon": -113.501928,
+          "population": 1058000
+        }
+      ]
+    },
+    "algeria": {
+      "name": "Algiers",
+      "points": [
+        {
+          "name": "Algiers",
+          "lat": 36.765011,
+          "lon": 3.048607,
+          "population": 3354000
+        }
+      ]
+    },
+    "andorra": {
+      "name": "Andorra la Vella",
+      "points": [
+        {
+          "name": "Andorra la Vella",
+          "lat": 42.500001,
+          "lon": 1.516486,
+          "population": 53998
+        }
+      ]
+    },
+    "angola": {
+      "name": "Luanda",
+      "points": [
+        {
+          "name": "Luanda",
+          "lat": -8.83634,
+          "lon": 13.232481,
+          "population": 5172900
+        }
+      ]
+    },
+    "antigua-and-barbuda": {
+      "name": "Saint John's",
+      "points": [
+        {
+          "name": "Saint John's",
+          "lat": 17.118037,
+          "lon": -61.850034,
+          "population": 35499
+        }
+      ]
+    },
+    "argentina": {
+      "name": "Buenos Aires",
+      "points": [
+        {
+          "name": "Buenos Aires",
+          "lat": -34.600556,
+          "lon": -58.399477,
+          "population": 12795000
+        }
+      ]
+    },
+    "us-arizona": {
+      "name": "Phoenix",
+      "points": [
+        {
+          "name": "Phoenix",
+          "lat": 33.541926,
+          "lon": -112.071938,
+          "population": 3551000
+        }
+      ]
+    },
+    "us-arkansas": {
+      "name": "Little Rock",
+      "points": [
+        {
+          "name": "Little Rock",
+          "lat": 34.736083,
+          "lon": -92.331093,
+          "population": 270893
+        }
+      ]
+    },
+    "armenia": {
+      "name": "Yerevan",
+      "points": [
+        {
+          "name": "Yerevan",
+          "lat": 40.183097,
+          "lon": 44.511606,
+          "population": 1102000
+        }
+      ]
+    },
+    "australia": {
+      "name": "Canberra",
+      "points": [
+        {
+          "name": "Canberra",
+          "lat": -35.283029,
+          "lon": 149.129026,
+          "population": 327700
+        }
+      ]
+    },
+    "austria": {
+      "name": "Vienna",
+      "points": [
+        {
+          "name": "Vienna",
+          "lat": 48.201961,
+          "lon": 16.364693,
+          "population": 2400000
+        }
+      ]
+    },
+    "azerbaijan": {
+      "name": "Baku",
+      "points": [
+        {
+          "name": "Baku",
+          "lat": 40.397218,
+          "lon": 49.860271,
+          "population": 2122300
+        }
+      ]
+    },
+    "bahamas": {
+      "name": "Nassau",
+      "points": [
+        {
+          "name": "Nassau",
+          "lat": 25.08339,
+          "lon": -77.350044,
+          "population": 227940
+        }
+      ]
+    },
+    "bahrain": {
+      "name": "Manama",
+      "points": [
+        {
+          "name": "Manama",
+          "lat": 26.236136,
+          "lon": 50.583052,
+          "population": 563920
+        }
+      ]
+    },
+    "bangladesh": {
+      "name": "Dhaka",
+      "points": [
+        {
+          "name": "Dhaka",
+          "lat": 23.725006,
+          "lon": 90.406634,
+          "population": 12797394
+        }
+      ]
+    },
+    "barbados": {
+      "name": "Bridgetown",
+      "points": [
+        {
+          "name": "Bridgetown",
+          "lat": 13.102003,
+          "lon": -59.616527,
+          "population": 191152
+        }
+      ]
+    },
+    "belarus": {
+      "name": "Minsk",
+      "points": [
+        {
+          "name": "Minsk",
+          "lat": 53.901923,
+          "lon": 27.564681,
+          "population": 1805000
+        }
+      ]
+    },
+    "belgium": {
+      "name": "Brussels",
+      "points": [
+        {
+          "name": "Brussels",
+          "lat": 50.835263,
+          "lon": 4.331371,
+          "population": 1743000
+        }
+      ]
+    },
+    "belize": {
+      "name": "Belmopan",
+      "points": [
+        {
+          "name": "Belmopan",
+          "lat": 17.252034,
+          "lon": -88.767073,
+          "population": 15220
+        }
+      ]
+    },
+    "benin": {
+      "name": "Porto-Novo",
+      "points": [
+        {
+          "name": "Porto-Novo",
+          "lat": 6.483311,
+          "lon": 2.616626,
+          "population": 300000
+        }
+      ]
+    },
+    "bhutan": {
+      "name": "Thimphu",
+      "points": [
+        {
+          "name": "Thimphu",
+          "lat": 27.472986,
+          "lon": 89.639014,
+          "population": 98676
+        }
+      ]
+    },
+    "bolivia": {
+      "name": "Sucre / La Paz",
+      "points": [
+        {
+          "name": "Sucre",
+          "lat": -19.040971,
+          "lon": -65.259516,
+          "population": 224838
+        },
+        {
+          "name": "La Paz",
+          "lat": -16.496028,
+          "lon": -68.151931,
+          "population": 1590000
+        }
+      ]
+    },
+    "bosnia-and-herzegovina": {
+      "name": "Sarajevo",
+      "points": [
+        {
+          "name": "Sarajevo",
+          "lat": 43.850022,
+          "lon": 18.383002,
+          "population": 696731
+        }
+      ]
+    },
+    "botswana": {
+      "name": "Gaborone",
+      "points": [
+        {
+          "name": "Gaborone",
+          "lat": -24.646314,
+          "lon": 25.911948,
+          "population": 208411
+        }
+      ]
+    },
+    "brazil": {
+      "name": "Bras\u00edlia",
+      "points": [
+        {
+          "name": "Bras\u00edlia",
+          "lat": -15.781394,
+          "lon": -47.917998,
+          "population": 3716996
+        }
+      ]
+    },
+    "ca-british-columbia": {
+      "name": "Victoria",
+      "points": [
+        {
+          "name": "Victoria",
+          "lat": 48.433283,
+          "lon": -123.350001,
+          "population": 289625
+        }
+      ]
+    },
+    "brunei": {
+      "name": "Bandar Seri Begawan",
+      "points": [
+        {
+          "name": "Bandar Seri Begawan",
+          "lat": 4.883331,
+          "lon": 114.933284,
+          "population": 296500
+        }
+      ]
+    },
+    "bulgaria": {
+      "name": "Sofia",
+      "points": [
+        {
+          "name": "Sofia",
+          "lat": 42.685295,
+          "lon": 23.314708,
+          "population": 1185000
+        }
+      ]
+    },
+    "burkina-faso": {
+      "name": "Ouagadougou",
+      "points": [
+        {
+          "name": "Ouagadougou",
+          "lat": 12.372262,
+          "lon": -1.52667,
+          "population": 1149000
+        }
+      ]
+    },
+    "burundi": {
+      "name": "Bujumbura",
+      "points": [
+        {
+          "name": "Bujumbura",
+          "lat": -3.376087,
+          "lon": 29.360006,
+          "population": 331700
+        }
+      ]
+    },
+    "cabo-verde": {
+      "name": "Praia",
+      "points": [
+        {
+          "name": "Praia",
+          "lat": 14.916698,
+          "lon": -23.516689,
+          "population": 113364
+        }
+      ]
+    },
+    "us-california": {
+      "name": "Sacramento",
+      "points": [
+        {
+          "name": "Sacramento",
+          "lat": 38.576967,
+          "lon": -121.471984,
+          "population": 1604000
+        }
+      ]
+    },
+    "cambodia": {
+      "name": "Phnom Penh",
+      "points": [
+        {
+          "name": "Phnom Penh",
+          "lat": 11.551976,
+          "lon": 104.914689,
+          "population": 1466000
+        }
+      ]
+    },
+    "cameroon": {
+      "name": "Yaound\u00e9",
+      "points": [
+        {
+          "name": "Yaound\u00e9",
+          "lat": 3.868647,
+          "lon": 11.514705,
+          "population": 1611000
+        }
+      ]
+    },
+    "canada": {
+      "name": "Ottawa",
+      "points": [
+        {
+          "name": "Ottawa",
+          "lat": 45.418643,
+          "lon": -75.701961,
+          "population": 1145000
+        }
+      ]
+    },
+    "central-african-republic": {
+      "name": "Bangui",
+      "points": [
+        {
+          "name": "Bangui",
+          "lat": 4.366644,
+          "lon": 18.558288,
+          "population": 831925
+        }
+      ]
+    },
+    "chad": {
+      "name": "N'Djamena",
+      "points": [
+        {
+          "name": "N'Djamena",
+          "lat": 12.115042,
+          "lon": 15.047203,
+          "population": 989000
+        }
+      ]
+    },
+    "chile": {
+      "name": "Santiago",
+      "points": [
+        {
+          "name": "Santiago",
+          "lat": -33.448068,
+          "lon": -70.668987,
+          "population": 5720000
+        }
+      ]
+    },
+    "china": {
+      "name": "Beijing",
+      "points": [
+        {
+          "name": "Beijing",
+          "lat": 39.930838,
+          "lon": 116.38634,
+          "population": 11106000
+        }
+      ]
+    },
+    "colombia": {
+      "name": "Bogot\u00e1",
+      "points": [
+        {
+          "name": "Bogot\u00e1",
+          "lat": 4.598369,
+          "lon": -74.08529,
+          "population": 7772000
+        }
+      ]
+    },
+    "us-colorado": {
+      "name": "Denver",
+      "points": [
+        {
+          "name": "Denver",
+          "lat": 39.741134,
+          "lon": -104.985962,
+          "population": 2313000
+        }
+      ]
+    },
+    "comoros": {
+      "name": "Moroni",
+      "points": [
+        {
+          "name": "Moroni",
+          "lat": -11.704158,
+          "lon": 43.240244,
+          "population": 128698
+        }
+      ]
+    },
+    "congo": {
+      "name": "Brazzaville",
+      "points": [
+        {
+          "name": "Brazzaville",
+          "lat": -4.25724,
+          "lon": 15.282744,
+          "population": 1355000
+        }
+      ]
+    },
+    "us-connecticut": {
+      "name": "Hartford",
+      "points": [
+        {
+          "name": "Hartford",
+          "lat": 41.771966,
+          "lon": -72.681913,
+          "population": 913000
+        }
+      ]
+    },
+    "costa-rica": {
+      "name": "San Jos\u00e9",
+      "points": [
+        {
+          "name": "San Jos\u00e9",
+          "lat": 9.936958,
+          "lon": -84.085997,
+          "population": 1284000
+        }
+      ]
+    },
+    "croatia": {
+      "name": "Zagreb",
+      "points": [
+        {
+          "name": "Zagreb",
+          "lat": 45.800007,
+          "lon": 15.999995,
+          "population": 722526
+        }
+      ]
+    },
+    "cuba": {
+      "name": "Havana",
+      "points": [
+        {
+          "name": "Havana",
+          "lat": 23.133905,
+          "lon": -82.366128,
+          "population": 2174000
+        }
+      ]
+    },
+    "cyprus": {
+      "name": "Nicosia",
+      "points": [
+        {
+          "name": "Nicosia",
+          "lat": 35.166677,
+          "lon": 33.366635,
+          "population": 224300
+        }
+      ]
+    },
+    "czechia": {
+      "name": "Prague",
+      "points": [
+        {
+          "name": "Prague",
+          "lat": 50.085283,
+          "lon": 14.464034,
+          "population": 1162000
+        }
+      ]
+    },
+    "cote-d-ivoire": {
+      "name": "Yamoussoukro",
+      "points": [
+        {
+          "name": "Yamoussoukro",
+          "lat": 6.818381,
+          "lon": -5.275503,
+          "population": 206499
+        }
+      ]
+    },
+    "us-delaware": {
+      "name": "Dover",
+      "points": [
+        {
+          "name": "Dover",
+          "lat": 39.158087,
+          "lon": -75.524703,
+          "population": 76039
+        }
+      ]
+    },
+    "democratic-republic-of-the-congo": {
+      "name": "Kinshasa",
+      "points": [
+        {
+          "name": "Kinshasa",
+          "lat": -4.327778,
+          "lon": 15.313026,
+          "population": 7843000
+        }
+      ]
+    },
+    "denmark": {
+      "name": "Copenhagen",
+      "points": [
+        {
+          "name": "Copenhagen",
+          "lat": 55.68051,
+          "lon": 12.56154,
+          "population": 1085000
+        }
+      ]
+    },
+    "djibouti": {
+      "name": "Djibouti",
+      "points": [
+        {
+          "name": "Djibouti",
+          "lat": 11.595015,
+          "lon": 43.148002,
+          "population": 923000
+        }
+      ]
+    },
+    "dominica": {
+      "name": "Roseau",
+      "points": [
+        {
+          "name": "Roseau",
+          "lat": 15.301016,
+          "lon": -61.387013,
+          "population": 23336
+        }
+      ]
+    },
+    "dominican-republic": {
+      "name": "Santo Domingo",
+      "points": [
+        {
+          "name": "Santo Domingo",
+          "lat": 18.472019,
+          "lon": -69.902031,
+          "population": 2154000
+        }
+      ]
+    },
+    "ecuador": {
+      "name": "Quito",
+      "points": [
+        {
+          "name": "Quito",
+          "lat": -0.213042,
+          "lon": -78.501997,
+          "population": 1701000
+        }
+      ]
+    },
+    "egypt": {
+      "name": "Cairo",
+      "points": [
+        {
+          "name": "Cairo",
+          "lat": 30.051906,
+          "lon": 31.248022,
+          "population": 11893000
+        }
+      ]
+    },
+    "el-salvador": {
+      "name": "San Salvador",
+      "points": [
+        {
+          "name": "San Salvador",
+          "lat": 13.711948,
+          "lon": -89.204987,
+          "population": 1433000
+        }
+      ]
+    },
+    "uk-england": {
+      "name": "London",
+      "points": [
+        {
+          "name": "London",
+          "lat": 51.501941,
+          "lon": -0.118668,
+          "population": 8567000
+        }
+      ]
+    },
+    "equatorial-guinea": {
+      "name": "Malabo",
+      "points": [
+        {
+          "name": "Malabo",
+          "lat": 3.750015,
+          "lon": 8.783278,
+          "population": 155963
+        }
+      ]
+    },
+    "eritrea": {
+      "name": "Asmara",
+      "points": [
+        {
+          "name": "Asmara",
+          "lat": 15.333339,
+          "lon": 38.933324,
+          "population": 620802
+        }
+      ]
+    },
+    "estonia": {
+      "name": "Tallinn",
+      "points": [
+        {
+          "name": "Tallinn",
+          "lat": 59.433877,
+          "lon": 24.728041,
+          "population": 394024
+        }
+      ]
+    },
+    "eswatini": {
+      "name": "Mbabane",
+      "points": [
+        {
+          "name": "Mbabane",
+          "lat": -26.316651,
+          "lon": 31.133335,
+          "population": 90138
+        }
+      ]
+    },
+    "ethiopia": {
+      "name": "Addis Ababa",
+      "points": [
+        {
+          "name": "Addis Ababa",
+          "lat": 9.035256,
+          "lon": 38.698059,
+          "population": 3100000
+        }
+      ]
+    },
+    "fiji": {
+      "name": "Suva",
+      "points": [
+        {
+          "name": "Suva",
+          "lat": -18.133016,
+          "lon": 178.441707,
+          "population": 175399
+        }
+      ]
+    },
+    "finland": {
+      "name": "Helsinki",
+      "points": [
+        {
+          "name": "Helsinki",
+          "lat": 60.177509,
+          "lon": 24.932181,
+          "population": 1115000
+        }
+      ]
+    },
+    "us-florida": {
+      "name": "Tallahassee",
+      "points": [
+        {
+          "name": "Tallahassee",
+          "lat": 30.449988,
+          "lon": -84.280034,
+          "population": 221222
+        }
+      ]
+    },
+    "france": {
+      "name": "Paris",
+      "points": [
+        {
+          "name": "Paris",
+          "lat": 48.868639,
+          "lon": 2.33139,
+          "population": 9904000
+        }
+      ]
+    },
+    "french-polynesia": {
+      "name": "Papeete",
+      "points": [
+        {
+          "name": "Papeete",
+          "lat": -17.533363,
+          "lon": -149.566669,
+          "population": 131695
+        }
+      ]
+    },
+    "gabon": {
+      "name": "Libreville",
+      "points": [
+        {
+          "name": "Libreville",
+          "lat": 0.385389,
+          "lon": 9.457965,
+          "population": 578156
+        }
+      ]
+    },
+    "gambia": {
+      "name": "Banjul",
+      "points": [
+        {
+          "name": "Banjul",
+          "lat": 13.453877,
+          "lon": -16.591702,
+          "population": 43094
+        }
+      ]
+    },
+    "us-georgia": {
+      "name": "Atlanta",
+      "points": [
+        {
+          "name": "Atlanta",
+          "lat": 33.83196,
+          "lon": -84.401895,
+          "population": 4506000
+        }
+      ]
+    },
+    "georgia": {
+      "name": "Tbilisi",
+      "points": [
+        {
+          "name": "Tbilisi",
+          "lat": 41.726956,
+          "lon": 44.78885,
+          "population": 1100000
+        }
+      ]
+    },
+    "germany": {
+      "name": "Berlin",
+      "points": [
+        {
+          "name": "Berlin",
+          "lat": 52.523765,
+          "lon": 13.399603,
+          "population": 3406000
+        }
+      ]
+    },
+    "ghana": {
+      "name": "Accra",
+      "points": [
+        {
+          "name": "Accra",
+          "lat": 5.551981,
+          "lon": -0.218662,
+          "population": 2121000
+        }
+      ]
+    },
+    "greece": {
+      "name": "Athens",
+      "points": [
+        {
+          "name": "Athens",
+          "lat": 37.985272,
+          "lon": 23.731375,
+          "population": 3242000
+        }
+      ]
+    },
+    "greenland": {
+      "name": "Nuuk",
+      "points": [
+        {
+          "name": "Nuuk",
+          "lat": 64.198282,
+          "lon": -51.732659,
+          "population": 14798
+        }
+      ]
+    },
+    "grenada": {
+      "name": "St. George's",
+      "points": [
+        {
+          "name": "St. George's",
+          "lat": 12.052633,
+          "lon": -61.741643,
+          "population": 33734
+        }
+      ]
+    },
+    "guatemala": {
+      "name": "Guatemala City",
+      "points": [
+        {
+          "name": "Guatemala City",
+          "lat": 14.623081,
+          "lon": -90.528911,
+          "population": 1024000
+        }
+      ]
+    },
+    "guinea": {
+      "name": "Conakry",
+      "points": [
+        {
+          "name": "Conakry",
+          "lat": 9.533469,
+          "lon": -13.682181,
+          "population": 1494000
+        }
+      ]
+    },
+    "guinea-bissau": {
+      "name": "Bissau",
+      "points": [
+        {
+          "name": "Bissau",
+          "lat": 11.865024,
+          "lon": -15.598361,
+          "population": 403339
+        }
+      ]
+    },
+    "guyana": {
+      "name": "Georgetown",
+      "points": [
+        {
+          "name": "Georgetown",
+          "lat": 6.801974,
+          "lon": -58.167029,
+          "population": 264350
+        }
+      ]
+    },
+    "haiti": {
+      "name": "Port-au-Prince",
+      "points": [
+        {
+          "name": "Port-au-Prince",
+          "lat": 18.542971,
+          "lon": -72.33798,
+          "population": 1998000
+        }
+      ]
+    },
+    "us-hawaii": {
+      "name": "Honolulu",
+      "points": [
+        {
+          "name": "Honolulu",
+          "lat": 21.308822,
+          "lon": -157.859944,
+          "population": 786000
+        }
+      ]
+    },
+    "honduras": {
+      "name": "Tegucigalpa",
+      "points": [
+        {
+          "name": "Tegucigalpa",
+          "lat": 14.103991,
+          "lon": -87.219475,
+          "population": 946000
+        }
+      ]
+    },
+    "hong-kong": {
+      "name": "Hong Kong",
+      "points": [
+        {
+          "name": "Hong Kong",
+          "lat": 22.306927,
+          "lon": 114.183064,
+          "population": 7206000
+        }
+      ]
+    },
+    "hungary": {
+      "name": "Budapest",
+      "points": [
+        {
+          "name": "Budapest",
+          "lat": 47.501952,
+          "lon": 19.081375,
+          "population": 1679000
+        }
+      ]
+    },
+    "iceland": {
+      "name": "Reykjav\u00edk",
+      "points": [
+        {
+          "name": "Reykjav\u00edk",
+          "lat": 64.150024,
+          "lon": -21.950015,
+          "population": 166212
+        }
+      ]
+    },
+    "us-idaho": {
+      "name": "Boise",
+      "points": [
+        {
+          "name": "Boise",
+          "lat": 43.60859,
+          "lon": -116.22749,
+          "population": 338071
+        }
+      ]
+    },
+    "us-illinois": {
+      "name": "Springfield",
+      "points": [
+        {
+          "name": "Springfield",
+          "lat": 39.82001,
+          "lon": -89.650017,
+          "population": 134715
+        }
+      ]
+    },
+    "india": {
+      "name": "New Delhi",
+      "points": [
+        {
+          "name": "New Delhi",
+          "lat": 28.600023,
+          "lon": 77.19998,
+          "population": 317797
+        }
+      ]
+    },
+    "us-indiana": {
+      "name": "Indianapolis",
+      "points": [
+        {
+          "name": "Indianapolis",
+          "lat": 39.751934,
+          "lon": -86.171994,
+          "population": 1436000
+        }
+      ]
+    },
+    "indonesia": {
+      "name": "Jakarta",
+      "points": [
+        {
+          "name": "Jakarta",
+          "lat": -6.172472,
+          "lon": 106.827492,
+          "population": 9125000
+        }
+      ]
+    },
+    "us-iowa": {
+      "name": "Des Moines",
+      "points": [
+        {
+          "name": "Des Moines",
+          "lat": 41.57998,
+          "lon": -93.619981,
+          "population": 380655
+        }
+      ]
+    },
+    "iran": {
+      "name": "Tehran",
+      "points": [
+        {
+          "name": "Tehran",
+          "lat": 35.673889,
+          "lon": 51.422398,
+          "population": 7873000
+        }
+      ]
+    },
+    "iraq": {
+      "name": "Baghdad",
+      "points": [
+        {
+          "name": "Baghdad",
+          "lat": 33.340594,
+          "lon": 44.391923,
+          "population": 5054000
+        }
+      ]
+    },
+    "ireland": {
+      "name": "Dublin",
+      "points": [
+        {
+          "name": "Dublin",
+          "lat": 53.335007,
+          "lon": -6.250852,
+          "population": 1059000
+        }
+      ]
+    },
+    "israel": {
+      "name": "Jerusalem",
+      "points": [
+        {
+          "name": "Jerusalem",
+          "lat": 31.778408,
+          "lon": 35.206626,
+          "population": 1029300
+        }
+      ]
+    },
+    "italy": {
+      "name": "Rome",
+      "points": [
+        {
+          "name": "Rome",
+          "lat": 41.897902,
+          "lon": 12.481313,
+          "population": 3339000
+        }
+      ]
+    },
+    "jamaica": {
+      "name": "Kingston",
+      "points": [
+        {
+          "name": "Kingston",
+          "lat": 17.977077,
+          "lon": -76.767434,
+          "population": 937700
+        }
+      ]
+    },
+    "japan": {
+      "name": "Tokyo",
+      "points": [
+        {
+          "name": "Tokyo",
+          "lat": 35.686963,
+          "lon": 139.749462,
+          "population": 35676000
+        }
+      ]
+    },
+    "jordan": {
+      "name": "Amman",
+      "points": [
+        {
+          "name": "Amman",
+          "lat": 31.951971,
+          "lon": 35.931354,
+          "population": 1060000
+        }
+      ]
+    },
+    "us-kansas": {
+      "name": "Topeka",
+      "points": [
+        {
+          "name": "Topeka",
+          "lat": 39.050005,
+          "lon": -95.669985,
+          "population": 132091
+        }
+      ]
+    },
+    "kazakhstan": {
+      "name": "Nur-Sultan",
+      "points": [
+        {
+          "name": "Nur-Sultan",
+          "lat": 51.181125,
+          "lon": 71.427774,
+          "population": 345604
+        }
+      ]
+    },
+    "us-kentucky": {
+      "name": "Frankfort",
+      "points": [
+        {
+          "name": "Frankfort",
+          "lat": 38.200807,
+          "lon": -84.873357,
+          "population": 36688
+        }
+      ]
+    },
+    "kenya": {
+      "name": "Nairobi",
+      "points": [
+        {
+          "name": "Nairobi",
+          "lat": -1.281401,
+          "lon": 36.814711,
+          "population": 3010000
+        }
+      ]
+    },
+    "kiribati": {
+      "name": "South Tarawa",
+      "points": [
+        {
+          "name": "South Tarawa",
+          "lat": 1.338188,
+          "lon": 173.017571,
+          "population": 28802
+        }
+      ]
+    },
+    "kosovo": {
+      "name": "Pristina",
+      "points": [
+        {
+          "name": "Pristina",
+          "lat": 42.66671,
+          "lon": 21.165984,
+          "population": 465186
+        }
+      ]
+    },
+    "kuwait": {
+      "name": "Kuwait City",
+      "points": [
+        {
+          "name": "Kuwait City",
+          "lat": 29.371664,
+          "lon": 47.976355,
+          "population": 2063000
+        }
+      ]
+    },
+    "kyrgyzstan": {
+      "name": "Bishkek",
+      "points": [
+        {
+          "name": "Bishkek",
+          "lat": 42.875025,
+          "lon": 74.583258,
+          "population": 837000
+        }
+      ]
+    },
+    "laos": {
+      "name": "Vientiane",
+      "points": [
+        {
+          "name": "Vientiane",
+          "lat": 17.966693,
+          "lon": 102.59998,
+          "population": 754000
+        }
+      ]
+    },
+    "latvia": {
+      "name": "Riga",
+      "points": [
+        {
+          "name": "Riga",
+          "lat": 56.950024,
+          "lon": 24.099965,
+          "population": 742572
+        }
+      ]
+    },
+    "lebanon": {
+      "name": "Beirut",
+      "points": [
+        {
+          "name": "Beirut",
+          "lat": 33.873921,
+          "lon": 35.507762,
+          "population": 1846000
+        }
+      ]
+    },
+    "lesotho": {
+      "name": "Maseru",
+      "points": [
+        {
+          "name": "Maseru",
+          "lat": -29.316674,
+          "lon": 27.483273,
+          "population": 361324
+        }
+      ]
+    },
+    "liberia": {
+      "name": "Monrovia",
+      "points": [
+        {
+          "name": "Monrovia",
+          "lat": 6.314582,
+          "lon": -10.79966,
+          "population": 1041000
+        }
+      ]
+    },
+    "libya": {
+      "name": "Tripoli",
+      "points": [
+        {
+          "name": "Tripoli",
+          "lat": 32.8925,
+          "lon": 13.180012,
+          "population": 2189000
+        }
+      ]
+    },
+    "liechtenstein": {
+      "name": "Vaduz",
+      "points": [
+        {
+          "name": "Vaduz",
+          "lat": 47.133724,
+          "lon": 9.51667,
+          "population": 36281
+        }
+      ]
+    },
+    "lithuania": {
+      "name": "Vilnius",
+      "points": [
+        {
+          "name": "Vilnius",
+          "lat": 54.683366,
+          "lon": 25.316635,
+          "population": 542366
+        }
+      ]
+    },
+    "us-louisiana": {
+      "name": "Baton Rouge",
+      "points": [
+        {
+          "name": "Baton Rouge",
+          "lat": 30.457946,
+          "lon": -91.140158,
+          "population": 422072
+        }
+      ]
+    },
+    "luxembourg": {
+      "name": "Luxembourg",
+      "points": [
+        {
+          "name": "Luxembourg",
+          "lat": 49.61166,
+          "lon": 6.130003,
+          "population": 107260
+        }
+      ]
+    },
+    "macao": {
+      "name": "Macau",
+      "points": [
+        {
+          "name": "Macau",
+          "lat": 22.202998,
+          "lon": 113.545048,
+          "population": 568700
+        }
+      ]
+    },
+    "madagascar": {
+      "name": "Antananarivo",
+      "points": [
+        {
+          "name": "Antananarivo",
+          "lat": -18.914692,
+          "lon": 47.514678,
+          "population": 1697000
+        }
+      ]
+    },
+    "us-maine": {
+      "name": "Augusta",
+      "points": [
+        {
+          "name": "Augusta",
+          "lat": 44.310563,
+          "lon": -69.779989,
+          "population": 24042
+        }
+      ]
+    },
+    "malawi": {
+      "name": "Lilongwe",
+      "points": [
+        {
+          "name": "Lilongwe",
+          "lat": -13.983295,
+          "lon": 33.783302,
+          "population": 646750
+        }
+      ]
+    },
+    "malaysia": {
+      "name": "Kuala Lumpur",
+      "points": [
+        {
+          "name": "Kuala Lumpur",
+          "lat": 3.168612,
+          "lon": 101.698037,
+          "population": 1448000
+        }
+      ]
+    },
+    "maldives": {
+      "name": "Mal\u00e9",
+      "points": [
+        {
+          "name": "Mal\u00e9",
+          "lat": 4.166708,
+          "lon": 73.499948,
+          "population": 112927
+        }
+      ]
+    },
+    "mali": {
+      "name": "Bamako",
+      "points": [
+        {
+          "name": "Bamako",
+          "lat": 12.651961,
+          "lon": -8.001985,
+          "population": 1494000
+        }
+      ]
+    },
+    "malta": {
+      "name": "Valletta",
+      "points": [
+        {
+          "name": "Valletta",
+          "lat": 35.899733,
+          "lon": 14.514711,
+          "population": 368250
+        }
+      ]
+    },
+    "ca-manitoba": {
+      "name": "Winnipeg",
+      "points": [
+        {
+          "name": "Winnipeg",
+          "lat": 49.882988,
+          "lon": -97.165992,
+          "population": 632063
+        }
+      ]
+    },
+    "marshall-islands": {
+      "name": "Majuro",
+      "points": [
+        {
+          "name": "Majuro",
+          "lat": 7.103004,
+          "lon": 171.38,
+          "population": 25400
+        }
+      ]
+    },
+    "us-maryland": {
+      "name": "Annapolis",
+      "points": [
+        {
+          "name": "Annapolis",
+          "lat": 38.97833,
+          "lon": -76.492499,
+          "population": 81300
+        }
+      ]
+    },
+    "us-massachusetts": {
+      "name": "Boston",
+      "points": [
+        {
+          "name": "Boston",
+          "lat": 42.331906,
+          "lon": -71.07196,
+          "population": 4467000
+        }
+      ]
+    },
+    "mauritania": {
+      "name": "Nouakchott",
+      "points": [
+        {
+          "name": "Nouakchott",
+          "lat": 18.086427,
+          "lon": -15.97534,
+          "population": 742144
+        }
+      ]
+    },
+    "mauritius": {
+      "name": "Port Louis",
+      "points": [
+        {
+          "name": "Port Louis",
+          "lat": -20.166639,
+          "lon": 57.499994,
+          "population": 595491
+        }
+      ]
+    },
+    "mexico": {
+      "name": "Mexico City",
+      "points": [
+        {
+          "name": "Mexico City",
+          "lat": 19.444388,
+          "lon": -99.132934,
+          "population": 19028000
+        }
+      ]
+    },
+    "us-michigan": {
+      "name": "Lansing",
+      "points": [
+        {
+          "name": "Lansing",
+          "lat": 42.733527,
+          "lon": -84.546736,
+          "population": 279952
+        }
+      ]
+    },
+    "micronesia": {
+      "name": "Palikir",
+      "points": [
+        {
+          "name": "Palikir",
+          "lat": 6.916644,
+          "lon": 158.149974,
+          "population": 4645
+        }
+      ]
+    },
+    "us-minnesota": {
+      "name": "Saint Paul",
+      "points": [
+        {
+          "name": "Saint Paul",
+          "lat": 44.943987,
+          "lon": -93.084975,
+          "population": 734854
+        }
+      ]
+    },
+    "us-mississippi": {
+      "name": "Jackson",
+      "points": [
+        {
+          "name": "Jackson",
+          "lat": 32.298815,
+          "lon": -90.184997,
+          "population": 250902
+        }
+      ]
+    },
+    "us-missouri": {
+      "name": "Jefferson City",
+      "points": [
+        {
+          "name": "Jefferson City",
+          "lat": 38.576623,
+          "lon": -92.173325,
+          "population": 55139
+        }
+      ]
+    },
+    "moldova": {
+      "name": "Chi\u0219in\u0103u",
+      "points": [
+        {
+          "name": "Chi\u0219in\u0103u",
+          "lat": 47.005024,
+          "lon": 28.857711,
+          "population": 688134
+        }
+      ]
+    },
+    "monaco": {
+      "name": "Monaco",
+      "points": [
+        {
+          "name": "Monaco",
+          "lat": 43.739646,
+          "lon": 7.406913,
+          "population": 36371
+        }
+      ]
+    },
+    "mongolia": {
+      "name": "Ulaanbaatar",
+      "points": [
+        {
+          "name": "Ulaanbaatar",
+          "lat": 47.918619,
+          "lon": 106.91467,
+          "population": 885000
+        }
+      ]
+    },
+    "us-montana": {
+      "name": "Helena",
+      "points": [
+        {
+          "name": "Helena",
+          "lat": 46.592749,
+          "lon": -112.035291,
+          "population": 38725
+        }
+      ]
+    },
+    "montenegro": {
+      "name": "Podgorica",
+      "points": [
+        {
+          "name": "Podgorica",
+          "lat": 42.465973,
+          "lon": 19.266307,
+          "population": 145850
+        }
+      ]
+    },
+    "morocco": {
+      "name": "Rabat",
+      "points": [
+        {
+          "name": "Rabat",
+          "lat": 34.025307,
+          "lon": -6.836408,
+          "population": 1705000
+        }
+      ]
+    },
+    "mozambique": {
+      "name": "Maputo",
+      "points": [
+        {
+          "name": "Maputo",
+          "lat": -25.953332,
+          "lon": 32.587217,
+          "population": 1446000
+        }
+      ]
+    },
+    "myanmar": {
+      "name": "Naypyidaw",
+      "points": [
+        {
+          "name": "Naypyidaw",
+          "lat": 19.768503,
+          "lon": 96.116673,
+          "population": 930000
+        }
+      ]
+    },
+    "namibia": {
+      "name": "Windhoek",
+      "points": [
+        {
+          "name": "Windhoek",
+          "lat": -22.570006,
+          "lon": 17.083546,
+          "population": 268132
+        }
+      ]
+    },
+    "nauru": {
+      "name": "Yaren",
+      "points": [
+        {
+          "name": "Yaren",
+          "lat": -0.5477,
+          "lon": 166.9209
+        }
+      ]
+    },
+    "us-nebraska": {
+      "name": "Lincoln",
+      "points": [
+        {
+          "name": "Lincoln",
+          "lat": 40.819975,
+          "lon": -96.680001,
+          "population": 246220
+        }
+      ]
+    },
+    "nepal": {
+      "name": "Kathmandu",
+      "points": [
+        {
+          "name": "Kathmandu",
+          "lat": 27.718638,
+          "lon": 85.314696,
+          "population": 895000
+        }
+      ]
+    },
+    "netherlands": {
+      "name": "Amsterdam",
+      "points": [
+        {
+          "name": "Amsterdam",
+          "lat": 52.351915,
+          "lon": 4.914694,
+          "population": 1031000
+        }
+      ]
+    },
+    "us-nevada": {
+      "name": "Carson City",
+      "points": [
+        {
+          "name": "Carson City",
+          "lat": 39.163849,
+          "lon": -119.766395,
+          "population": 57341
+        }
+      ]
+    },
+    "ca-new-brunswick": {
+      "name": "Fredericton",
+      "points": [
+        {
+          "name": "Fredericton",
+          "lat": 45.949998,
+          "lon": -66.633308,
+          "population": 52337
+        }
+      ]
+    },
+    "new-caledonia": {
+      "name": "Noumea",
+      "points": [
+        {
+          "name": "Noumea",
+          "lat": -22.262528,
+          "lon": 166.444285,
+          "population": 93060
+        }
+      ]
+    },
+    "us-new-hampshire": {
+      "name": "Concord",
+      "points": [
+        {
+          "name": "Concord",
+          "lat": 43.208072,
+          "lon": -71.538047,
+          "population": 44606
+        }
+      ]
+    },
+    "us-new-jersey": {
+      "name": "Trenton",
+      "points": [
+        {
+          "name": "Trenton",
+          "lat": 40.216963,
+          "lon": -74.743355,
+          "population": 366513
+        }
+      ]
+    },
+    "us-new-mexico": {
+      "name": "Santa Fe",
+      "points": [
+        {
+          "name": "Santa Fe",
+          "lat": 35.686929,
+          "lon": -105.937239,
+          "population": 92681
+        }
+      ]
+    },
+    "us-new-york": {
+      "name": "Albany",
+      "points": [
+        {
+          "name": "Albany",
+          "lat": 42.670017,
+          "lon": -73.819949,
+          "population": 870716
+        }
+      ]
+    },
+    "new-zealand": {
+      "name": "Wellington",
+      "points": [
+        {
+          "name": "Wellington",
+          "lat": -41.299988,
+          "lon": 174.783266,
+          "population": 393400
+        }
+      ]
+    },
+    "ca-newfoundland-and-labrador": {
+      "name": "St. John's",
+      "points": [
+        {
+          "name": "St. John's",
+          "lat": 47.584988,
+          "lon": -52.681007,
+          "population": 131469
+        }
+      ]
+    },
+    "nicaragua": {
+      "name": "Managua",
+      "points": [
+        {
+          "name": "Managua",
+          "lat": 12.154962,
+          "lon": -86.270438,
+          "population": 920000
+        }
+      ]
+    },
+    "niger": {
+      "name": "Niamey",
+      "points": [
+        {
+          "name": "Niamey",
+          "lat": 13.518652,
+          "lon": 2.11471,
+          "population": 915000
+        }
+      ]
+    },
+    "nigeria": {
+      "name": "Abuja",
+      "points": [
+        {
+          "name": "Abuja",
+          "lat": 9.085279,
+          "lon": 7.531382,
+          "population": 1576000
+        }
+      ]
+    },
+    "us-north-carolina": {
+      "name": "Raleigh",
+      "points": [
+        {
+          "name": "Raleigh",
+          "lat": 35.818781,
+          "lon": -78.644693,
+          "population": 1163515
+        }
+      ]
+    },
+    "us-north-dakota": {
+      "name": "Bismarck",
+      "points": [
+        {
+          "name": "Bismarck",
+          "lat": 46.808317,
+          "lon": -100.783316,
+          "population": 63871
+        }
+      ]
+    },
+    "north-korea": {
+      "name": "Pyongyang",
+      "points": [
+        {
+          "name": "Pyongyang",
+          "lat": 39.021385,
+          "lon": 125.752745,
+          "population": 3300000
+        }
+      ]
+    },
+    "north-macedonia": {
+      "name": "Skopje",
+      "points": [
+        {
+          "name": "Skopje",
+          "lat": 42.000006,
+          "lon": 21.433462,
+          "population": 494087
+        }
+      ]
+    },
+    "northern-cyprus": {
+      "name": "North Nicosia",
+      "points": [
+        {
+          "name": "North Nicosia",
+          "lat": 35.1856,
+          "lon": 33.3823
+        }
+      ]
+    },
+    "uk-northern-ireland": {
+      "name": "Belfast",
+      "points": [
+        {
+          "name": "Belfast",
+          "lat": 54.600012,
+          "lon": -5.960034,
+          "population": 450406
+        }
+      ]
+    },
+    "ca-northwest-territories": {
+      "name": "Yellowknife",
+      "points": [
+        {
+          "name": "Yellowknife",
+          "lat": 62.442014,
+          "lon": -114.396981,
+          "population": 19234
+        }
+      ]
+    },
+    "norway": {
+      "name": "Oslo",
+      "points": [
+        {
+          "name": "Oslo",
+          "lat": 59.918636,
+          "lon": 10.748033,
+          "population": 835000
+        }
+      ]
+    },
+    "ca-nova-scotia": {
+      "name": "Halifax",
+      "points": [
+        {
+          "name": "Halifax",
+          "lat": 44.650025,
+          "lon": -63.600005,
+          "population": 359111
+        }
+      ]
+    },
+    "ca-nunavut": {
+      "name": "Iqaluit",
+      "points": [
+        {
+          "name": "Iqaluit",
+          "lat": 63.750459,
+          "lon": -68.500192,
+          "population": 6124
+        }
+      ]
+    },
+    "us-ohio": {
+      "name": "Columbus",
+      "points": [
+        {
+          "name": "Columbus",
+          "lat": 39.98192,
+          "lon": -82.991956,
+          "population": 1270000
+        }
+      ]
+    },
+    "us-oklahoma": {
+      "name": "Oklahoma City",
+      "points": [
+        {
+          "name": "Oklahoma City",
+          "lat": 35.471989,
+          "lon": -97.520629,
+          "population": 788000
+        }
+      ]
+    },
+    "oman": {
+      "name": "Muscat",
+      "points": [
+        {
+          "name": "Muscat",
+          "lat": 23.613325,
+          "lon": 58.593312,
+          "population": 734697
+        }
+      ]
+    },
+    "ca-ontario": {
+      "name": "Toronto",
+      "points": [
+        {
+          "name": "Toronto",
+          "lat": 43.701926,
+          "lon": -79.421967,
+          "population": 5213000
+        }
+      ]
+    },
+    "us-oregon": {
+      "name": "Salem",
+      "points": [
+        {
+          "name": "Salem",
+          "lat": 44.92807,
+          "lon": -123.023897,
+          "population": 229010
+        }
+      ]
+    },
+    "pakistan": {
+      "name": "Islamabad",
+      "points": [
+        {
+          "name": "Islamabad",
+          "lat": 33.701942,
+          "lon": 73.164689,
+          "population": 780000
+        }
+      ]
+    },
+    "palau": {
+      "name": "Melekeok",
+      "points": [
+        {
+          "name": "Melekeok",
+          "lat": 7.487396,
+          "lon": 134.626549,
+          "population": 7026
+        }
+      ]
+    },
+    "palestine": {
+      "name": "Ramallah",
+      "points": [
+        {
+          "name": "Ramallah",
+          "lat": 31.9038,
+          "lon": 35.2034,
+          "population": 24599
+        }
+      ]
+    },
+    "panama": {
+      "name": "Panama City",
+      "points": [
+        {
+          "name": "Panama City",
+          "lat": 8.969963,
+          "lon": -79.534983,
+          "population": 1281000
+        }
+      ]
+    },
+    "papua-new-guinea": {
+      "name": "Port Moresby",
+      "points": [
+        {
+          "name": "Port Moresby",
+          "lat": -9.464708,
+          "lon": 147.192504,
+          "population": 283733
+        }
+      ]
+    },
+    "paraguay": {
+      "name": "Asunci\u00f3n",
+      "points": [
+        {
+          "name": "Asunci\u00f3n",
+          "lat": -25.294457,
+          "lon": -57.643451,
+          "population": 1870000
+        }
+      ]
+    },
+    "us-pennsylvania": {
+      "name": "Harrisburg",
+      "points": [
+        {
+          "name": "Harrisburg",
+          "lat": 40.2736,
+          "lon": -76.884749,
+          "population": 528892
+        }
+      ]
+    },
+    "peru": {
+      "name": "Lima",
+      "points": [
+        {
+          "name": "Lima",
+          "lat": -12.046067,
+          "lon": -77.052008,
+          "population": 8012000
+        }
+      ]
+    },
+    "philippines": {
+      "name": "Manila",
+      "points": [
+        {
+          "name": "Manila",
+          "lat": 14.606105,
+          "lon": 120.980271,
+          "population": 11100000
+        }
+      ]
+    },
+    "poland": {
+      "name": "Warsaw",
+      "points": [
+        {
+          "name": "Warsaw",
+          "lat": 52.251947,
+          "lon": 20.998054,
+          "population": 1707000
+        }
+      ]
+    },
+    "portugal": {
+      "name": "Lisbon",
+      "points": [
+        {
+          "name": "Lisbon",
+          "lat": 38.724669,
+          "lon": -9.146812,
+          "population": 2812000
+        }
+      ]
+    },
+    "ca-prince-edward-island": {
+      "name": "Charlottetown",
+      "points": [
+        {
+          "name": "Charlottetown",
+          "lat": 46.249282,
+          "lon": -63.131325,
+          "population": 42402
+        }
+      ]
+    },
+    "puerto-rico": {
+      "name": "San Juan",
+      "points": [
+        {
+          "name": "San Juan",
+          "lat": 18.440023,
+          "lon": -66.129979,
+          "population": 2478905
+        }
+      ]
+    },
+    "qatar": {
+      "name": "Doha",
+      "points": [
+        {
+          "name": "Doha",
+          "lat": 25.286556,
+          "lon": 51.532968,
+          "population": 1450000
+        }
+      ]
+    },
+    "ca-quebec": {
+      "name": "Quebec City",
+      "points": [
+        {
+          "name": "Quebec City",
+          "lat": 46.839969,
+          "lon": -71.24561,
+          "population": 624177
+        }
+      ]
+    },
+    "us-rhode-island": {
+      "name": "Providence",
+      "points": [
+        {
+          "name": "Providence",
+          "lat": 41.823048,
+          "lon": -71.416926,
+          "population": 1277000
+        }
+      ]
+    },
+    "romania": {
+      "name": "Bucharest",
+      "points": [
+        {
+          "name": "Bucharest",
+          "lat": 44.435318,
+          "lon": 26.098001,
+          "population": 1942000
+        }
+      ]
+    },
+    "russia": {
+      "name": "Moscow",
+      "points": [
+        {
+          "name": "Moscow",
+          "lat": 55.75411,
+          "lon": 37.613577,
+          "population": 10452000
+        }
+      ]
+    },
+    "rwanda": {
+      "name": "Kigali",
+      "points": [
+        {
+          "name": "Kigali",
+          "lat": -1.951644,
+          "lon": 30.058586,
+          "population": 860000
+        }
+      ]
+    },
+    "saint-kitts-and-nevis": {
+      "name": "Basseterre",
+      "points": [
+        {
+          "name": "Basseterre",
+          "lat": 17.302031,
+          "lon": -62.717009,
+          "population": 21887
+        }
+      ]
+    },
+    "saint-lucia": {
+      "name": "Castries",
+      "points": [
+        {
+          "name": "Castries",
+          "lat": 14.001974,
+          "lon": -61.000008,
+          "population": 37963
+        }
+      ]
+    },
+    "saint-vincent-and-the-grenadines": {
+      "name": "Kingstown",
+      "points": [
+        {
+          "name": "Kingstown",
+          "lat": 13.148279,
+          "lon": -61.212062,
+          "population": 49485
+        }
+      ]
+    },
+    "samoa": {
+      "name": "Apia",
+      "points": [
+        {
+          "name": "Apia",
+          "lat": -13.841545,
+          "lon": -171.738642,
+          "population": 61916
+        }
+      ]
+    },
+    "san-marino": {
+      "name": "San Marino",
+      "points": [
+        {
+          "name": "San Marino",
+          "lat": 43.936096,
+          "lon": 12.44177,
+          "population": 29579
+        }
+      ]
+    },
+    "ca-saskatchewan": {
+      "name": "Regina",
+      "points": [
+        {
+          "name": "Regina",
+          "lat": 50.450033,
+          "lon": -104.61701,
+          "population": 176183
+        }
+      ]
+    },
+    "saudi-arabia": {
+      "name": "Riyadh",
+      "points": [
+        {
+          "name": "Riyadh",
+          "lat": 24.642779,
+          "lon": 46.770796,
+          "population": 4465000
+        }
+      ]
+    },
+    "uk-scotland": {
+      "name": "Edinburgh",
+      "points": [
+        {
+          "name": "Edinburgh",
+          "lat": 55.948328,
+          "lon": -3.219091,
+          "population": 504966
+        }
+      ]
+    },
+    "senegal": {
+      "name": "Dakar",
+      "points": [
+        {
+          "name": "Dakar",
+          "lat": 14.717778,
+          "lon": -17.475076,
+          "population": 2604000
+        }
+      ]
+    },
+    "serbia": {
+      "name": "Belgrade",
+      "points": [
+        {
+          "name": "Belgrade",
+          "lat": 44.820591,
+          "lon": 20.466045,
+          "population": 1099000
+        }
+      ]
+    },
+    "seychelles": {
+      "name": "Victoria",
+      "points": [
+        {
+          "name": "Victoria",
+          "lat": -4.616632,
+          "lon": 55.44999,
+          "population": 33576
+        }
+      ]
+    },
+    "sierra-leone": {
+      "name": "Freetown",
+      "points": [
+        {
+          "name": "Freetown",
+          "lat": 8.471957,
+          "lon": -13.236162,
+          "population": 827000
+        }
+      ]
+    },
+    "singapore": {
+      "name": "Singapore",
+      "points": [
+        {
+          "name": "Singapore",
+          "lat": 1.294979,
+          "lon": 103.853875,
+          "population": 5183700
+        }
+      ]
+    },
+    "slovakia": {
+      "name": "Bratislava",
+      "points": [
+        {
+          "name": "Bratislava",
+          "lat": 48.150018,
+          "lon": 17.116981,
+          "population": 423737
+        }
+      ]
+    },
+    "slovenia": {
+      "name": "Ljubljana",
+      "points": [
+        {
+          "name": "Ljubljana",
+          "lat": 46.055288,
+          "lon": 14.514969,
+          "population": 314807
+        }
+      ]
+    },
+    "solomon-islands": {
+      "name": "Honiara",
+      "points": [
+        {
+          "name": "Honiara",
+          "lat": -9.437994,
+          "lon": 159.949766,
+          "population": 76328
+        }
+      ]
+    },
+    "somalia": {
+      "name": "Mogadishu",
+      "points": [
+        {
+          "name": "Mogadishu",
+          "lat": 2.068627,
+          "lon": 45.364732,
+          "population": 1100000
+        }
+      ]
+    },
+    "somaliland": {
+      "name": "Hargeisa",
+      "points": [
+        {
+          "name": "Hargeisa",
+          "lat": 9.5616,
+          "lon": 44.065,
+          "population": 477876
+        }
+      ]
+    },
+    "south-africa": {
+      "name": "Pretoria / Cape Town / Bloemfontein",
+      "points": [
+        {
+          "name": "Pretoria",
+          "lat": -25.704975,
+          "lon": 28.227483,
+          "population": 1338000
+        },
+        {
+          "name": "Cape Town",
+          "lat": -33.918065,
+          "lon": 18.433042,
+          "population": 3215000
+        },
+        {
+          "name": "Bloemfontein",
+          "lat": -29.119994,
+          "lon": 26.229913,
+          "population": 463064
+        }
+      ]
+    },
+    "us-south-carolina": {
+      "name": "Columbia",
+      "points": [
+        {
+          "name": "Columbia",
+          "lat": 34.039975,
+          "lon": -80.899982,
+          "population": 398093
+        }
+      ]
+    },
+    "us-south-dakota": {
+      "name": "Pierre",
+      "points": [
+        {
+          "name": "Pierre",
+          "lat": 44.368337,
+          "lon": -100.350552,
+          "population": 13879
+        }
+      ]
+    },
+    "south-korea": {
+      "name": "Seoul",
+      "points": [
+        {
+          "name": "Seoul",
+          "lat": 37.568295,
+          "lon": 126.997785,
+          "population": 9796000
+        }
+      ]
+    },
+    "south-sudan": {
+      "name": "Juba",
+      "points": [
+        {
+          "name": "Juba",
+          "lat": 4.829975,
+          "lon": 31.580026,
+          "population": 111975
+        }
+      ]
+    },
+    "spain": {
+      "name": "Madrid",
+      "points": [
+        {
+          "name": "Madrid",
+          "lat": 40.401972,
+          "lon": -3.685298,
+          "population": 5567000
+        }
+      ]
+    },
+    "sri-lanka": {
+      "name": "Sri Jayawardenepura Kotte",
+      "points": [
+        {
+          "name": "Sri Jayawardenepura Kotte",
+          "lat": 6.900004,
+          "lon": 79.949993,
+          "population": 115826
+        }
+      ]
+    },
+    "sudan": {
+      "name": "Khartoum",
+      "points": [
+        {
+          "name": "Khartoum",
+          "lat": 15.590024,
+          "lon": 32.532233,
+          "population": 4754000
+        }
+      ]
+    },
+    "suriname": {
+      "name": "Paramaribo",
+      "points": [
+        {
+          "name": "Paramaribo",
+          "lat": 5.83503,
+          "lon": -55.167031,
+          "population": 254169
+        }
+      ]
+    },
+    "sweden": {
+      "name": "Stockholm",
+      "points": [
+        {
+          "name": "Stockholm",
+          "lat": 59.352706,
+          "lon": 18.095389,
+          "population": 1264000
+        }
+      ]
+    },
+    "switzerland": {
+      "name": "Bern",
+      "points": [
+        {
+          "name": "Bern",
+          "lat": 46.916683,
+          "lon": 7.466976,
+          "population": 275329
+        }
+      ]
+    },
+    "syria": {
+      "name": "Damascus",
+      "points": [
+        {
+          "name": "Damascus",
+          "lat": 33.50198,
+          "lon": 36.29805,
+          "population": 2466000
+        }
+      ]
+    },
+    "sao-tome-and-principe": {
+      "name": "S\u00e3o Tom\u00e9",
+      "points": [
+        {
+          "name": "S\u00e3o Tom\u00e9",
+          "lat": 0.333402,
+          "lon": 6.733325,
+          "population": 88219
+        }
+      ]
+    },
+    "taiwan": {
+      "name": "Taipei",
+      "points": [
+        {
+          "name": "Taipei",
+          "lat": 25.035833,
+          "lon": 121.568333,
+          "population": 6900273
+        }
+      ]
+    },
+    "tajikistan": {
+      "name": "Dushanbe",
+      "points": [
+        {
+          "name": "Dushanbe",
+          "lat": 38.560035,
+          "lon": 68.773879,
+          "population": 1086244
+        }
+      ]
+    },
+    "tanzania": {
+      "name": "Dodoma",
+      "points": [
+        {
+          "name": "Dodoma",
+          "lat": -6.183306,
+          "lon": 35.750004,
+          "population": 218269
+        }
+      ]
+    },
+    "us-tennessee": {
+      "name": "Nashville",
+      "points": [
+        {
+          "name": "Nashville",
+          "lat": 36.17192,
+          "lon": -86.781931,
+          "population": 877000
+        }
+      ]
+    },
+    "us-texas": {
+      "name": "Austin",
+      "points": [
+        {
+          "name": "Austin",
+          "lat": 30.268896,
+          "lon": -97.744724,
+          "population": 1161000
+        }
+      ]
+    },
+    "thailand": {
+      "name": "Bangkok",
+      "points": [
+        {
+          "name": "Bangkok",
+          "lat": 13.751945,
+          "lon": 100.514699,
+          "population": 6704000
+        }
+      ]
+    },
+    "timor-leste": {
+      "name": "Dili",
+      "points": [
+        {
+          "name": "Dili",
+          "lat": -8.559388,
+          "lon": 125.579456,
+          "population": 234331
+        }
+      ]
+    },
+    "togo": {
+      "name": "Lom\u00e9",
+      "points": [
+        {
+          "name": "Lom\u00e9",
+          "lat": 6.133883,
+          "lon": 1.220811,
+          "population": 1452000
+        }
+      ]
+    },
+    "tonga": {
+      "name": "Nuku'alofa",
+      "points": [
+        {
+          "name": "Nuku'alofa",
+          "lat": -21.138512,
+          "lon": -175.220565,
+          "population": 42620
+        }
+      ]
+    },
+    "trinidad-and-tobago": {
+      "name": "Port of Spain",
+      "points": [
+        {
+          "name": "Port of Spain",
+          "lat": 10.651997,
+          "lon": -61.517031,
+          "population": 294934
+        }
+      ]
+    },
+    "tunisia": {
+      "name": "Tunis",
+      "points": [
+        {
+          "name": "Tunis",
+          "lat": 36.802778,
+          "lon": 10.179678,
+          "population": 2412500
+        }
+      ]
+    },
+    "turkey": {
+      "name": "Ankara",
+      "points": [
+        {
+          "name": "Ankara",
+          "lat": 39.929184,
+          "lon": 32.862446,
+          "population": 3716000
+        }
+      ]
+    },
+    "turkmenistan": {
+      "name": "Ashgabat",
+      "points": [
+        {
+          "name": "Ashgabat",
+          "lat": 37.949995,
+          "lon": 58.383299,
+          "population": 727700
+        }
+      ]
+    },
+    "uganda": {
+      "name": "Kampala",
+      "points": [
+        {
+          "name": "Kampala",
+          "lat": 0.318605,
+          "lon": 32.581378,
+          "population": 1420000
+        }
+      ]
+    },
+    "ukraine": {
+      "name": "Kyiv",
+      "points": [
+        {
+          "name": "Kyiv",
+          "lat": 50.435313,
+          "lon": 30.514682,
+          "population": 2709000
+        }
+      ]
+    },
+    "united-arab-emirates": {
+      "name": "Abu Dhabi",
+      "points": [
+        {
+          "name": "Abu Dhabi",
+          "lat": 24.466684,
+          "lon": 54.366593,
+          "population": 603492
+        }
+      ]
+    },
+    "united-kingdom": {
+      "name": "London",
+      "points": [
+        {
+          "name": "London",
+          "lat": 51.501941,
+          "lon": -0.118668,
+          "population": 8567000
+        }
+      ]
+    },
+    "united-states": {
+      "name": "Washington",
+      "points": [
+        {
+          "name": "Washington",
+          "lat": 38.901495,
+          "lon": -77.011364,
+          "population": 4338000
+        }
+      ]
+    },
+    "uruguay": {
+      "name": "Montevideo",
+      "points": [
+        {
+          "name": "Montevideo",
+          "lat": -34.856096,
+          "lon": -56.172998,
+          "population": 1513000
+        }
+      ]
+    },
+    "us-utah": {
+      "name": "Salt Lake City",
+      "points": [
+        {
+          "name": "Salt Lake City",
+          "lat": 40.776962,
+          "lon": -111.931998,
+          "population": 966000
+        }
+      ]
+    },
+    "uzbekistan": {
+      "name": "Tashkent",
+      "points": [
+        {
+          "name": "Tashkent",
+          "lat": 41.313648,
+          "lon": 69.292987,
+          "population": 2184000
+        }
+      ]
+    },
+    "vanuatu": {
+      "name": "Port Vila",
+      "points": [
+        {
+          "name": "Port Vila",
+          "lat": -17.73335,
+          "lon": 168.316641,
+          "population": 44040
+        }
+      ]
+    },
+    "vatican": {
+      "name": "Vatican City",
+      "points": [
+        {
+          "name": "Vatican City",
+          "lat": 41.903282,
+          "lon": 12.453387,
+          "population": 832
+        }
+      ]
+    },
+    "venezuela": {
+      "name": "Caracas",
+      "points": [
+        {
+          "name": "Caracas",
+          "lat": 10.502944,
+          "lon": -66.918983,
+          "population": 2985000
+        }
+      ]
+    },
+    "us-vermont": {
+      "name": "Montpelier",
+      "points": [
+        {
+          "name": "Montpelier",
+          "lat": 44.259972,
+          "lon": -72.575813,
+          "population": 8538
+        }
+      ]
+    },
+    "vietnam": {
+      "name": "Hanoi",
+      "points": [
+        {
+          "name": "Hanoi",
+          "lat": 21.035273,
+          "lon": 105.848068,
+          "population": 4378000
+        }
+      ]
+    },
+    "us-virginia": {
+      "name": "Richmond",
+      "points": [
+        {
+          "name": "Richmond",
+          "lat": 37.551965,
+          "lon": -77.451932,
+          "population": 912000
+        }
+      ]
+    },
+    "uk-wales": {
+      "name": "Cardiff",
+      "points": [
+        {
+          "name": "Cardiff",
+          "lat": 51.499995,
+          "lon": -3.225008,
+          "population": 861400
+        }
+      ]
+    },
+    "us-washington": {
+      "name": "Olympia",
+      "points": [
+        {
+          "name": "Olympia",
+          "lat": 47.038045,
+          "lon": -122.899434,
+          "population": 156984
+        }
+      ]
+    },
+    "us-west-virginia": {
+      "name": "Charleston",
+      "points": [
+        {
+          "name": "Charleston",
+          "lat": 38.349738,
+          "lon": -81.632728,
+          "population": 123799
+        }
+      ]
+    },
+    "western-sahara": {
+      "name": "Laayoune",
+      "points": [
+        {
+          "name": "Laayoune",
+          "lat": 27.15,
+          "lon": -13.2,
+          "population": 188084
+        }
+      ]
+    },
+    "us-wisconsin": {
+      "name": "Madison",
+      "points": [
+        {
+          "name": "Madison",
+          "lat": 43.073016,
+          "lon": -89.401117,
+          "population": 327447
+        }
+      ]
+    },
+    "us-wyoming": {
+      "name": "Cheyenne",
+      "points": [
+        {
+          "name": "Cheyenne",
+          "lat": 41.140007,
+          "lon": -104.819711,
+          "population": 72927
+        }
+      ]
+    },
+    "yemen": {
+      "name": "Sanaa",
+      "points": [
+        {
+          "name": "Sanaa",
+          "lat": 15.356679,
+          "lon": 44.204648,
+          "population": 2008000
+        }
+      ]
+    },
+    "ca-yukon": {
+      "name": "Whitehorse",
+      "points": [
+        {
+          "name": "Whitehorse",
+          "lat": 60.716719,
+          "lon": -135.049984,
+          "population": 23276
+        }
+      ]
+    },
+    "zambia": {
+      "name": "Lusaka",
+      "points": [
+        {
+          "name": "Lusaka",
+          "lat": -15.414698,
+          "lon": 28.281382,
+          "population": 1328000
+        }
+      ]
+    },
+    "zimbabwe": {
+      "name": "Harare",
+      "points": [
+        {
+          "name": "Harare",
+          "lat": -17.815844,
+          "lon": 31.042764,
+          "population": 1572000
+        }
+      ]
+    }
+  }
+}

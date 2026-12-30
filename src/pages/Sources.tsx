@@ -80,6 +80,22 @@ const SOURCES: Source[] = [
     credit: 'Natural Earth',
     license: 'Public domain',
   },
+  {
+    use: 'Capitals',
+    name: 'Natural Earth populated places',
+    href: 'https://www.naturalearthdata.com/',
+    usedFor: 'Capital city coordinates and population (1:10m)',
+    credit: 'Natural Earth',
+    license: 'Public domain',
+  },
+  {
+    use: 'Capitals',
+    name: 'Wikipedia',
+    href: 'https://en.wikipedia.org/',
+    usedFor: 'Capital city photos after a Capitals guess',
+    credit: 'Wikipedia / Wikimedia Commons',
+    license: 'CC BY-SA',
+  },
 ]
 
 export function Sources() {
@@ -87,7 +103,7 @@ export function Sources() {
     <div className="sources rise">
       <h1 className="sources-title">Data sources</h1>
       <p className="instruction">
-        Everything Countries-CoM weighs or draws. Dataset names link to the originals.
+        Everything these games weigh or draw. Dataset names link to the originals.
       </p>
 
       <div className="sources-table-wrap">

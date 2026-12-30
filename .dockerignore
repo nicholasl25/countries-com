@@ -3,8 +3,7 @@ node_modules
 dist
 backend/.venv
 backend/data/raw
-pipeline
-recordings
+reel
 .cursor
 **/__pycache__
 *.pyc

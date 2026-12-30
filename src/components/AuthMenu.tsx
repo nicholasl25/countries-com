@@ -7,7 +7,7 @@ import {
   signUpWithPassword,
   useAuth,
 } from '../auth'
-import { routeHref, useRoute } from '../router'
+import { routeGame, routeHref, useRoute } from '../router'
 
 type AuthView = 'signin' | 'signup' | 'forgot'
 
@@ -33,7 +33,7 @@ export function AuthMenu() {
       <div className="auth-menu">
         <a
           className={`auth-trigger is-signed-in${onAccount ? ' is-open' : ''}`}
-          href={routeHref({ page: 'account' })}
+          href={routeHref({ page: 'account', game: routeGame(route) })}
           aria-label="Account"
           aria-current={onAccount ? 'page' : undefined}
         >
@@ -140,6 +140,7 @@ type AuthFormsProps = {
 }
 
 export function AuthForms({ titleId, embedded = false }: AuthFormsProps) {
+  const route = useRoute()
   const [view, setView] = useState<AuthView>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -193,7 +194,13 @@ export function AuthForms({ titleId, embedded = false }: AuthFormsProps) {
   }
 
   const title =
-    view === 'signup' ? 'Create account' : view === 'forgot' ? 'Reset password' : 'Sign in to Countries-CoM'
+    view === 'signup'
+      ? 'Create account'
+      : view === 'forgot'
+        ? 'Reset password'
+        : routeGame(route) === 'capitals'
+          ? 'Sign in to Countries-Cap'
+          : 'Sign in to Countries-CoM'
 
   return (
     <div className={embedded ? 'auth-embedded' : undefined}>
@@ -292,7 +299,7 @@ export function AuthForms({ titleId, embedded = false }: AuthFormsProps) {
         )}
         <p className="auth-legal">
           By creating an account, you agree to our{' '}
-          <a href={routeHref({ page: 'about' })}>About</a> page and data practices.
+          <a href={routeHref({ page: 'about', game: routeGame(route) })}>About</a> page and data practices.
         </p>
       </div>
     </div>

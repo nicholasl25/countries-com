@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useState } from 'react'
-import type { MetricId } from '../api'
+import type { DailyKind, MetricId } from '../api'
 import { api, type Territory } from '../api'
+import { GameVersionLink } from '../components/GameVersionSwitch'
 import { GuessRound, type PlayedRound } from '../components/GuessRound'
 import { MetricPicker } from '../components/MetricPicker'
 import { regionForCategory } from '../regions'
-import { navigate } from '../router'
+import { navigate, routeHref, type Route } from '../router'
 
 type Mode = { label: string; route: string | null; category?: string; past?: boolean }
 
@@ -37,6 +38,8 @@ const MODE_GROUPS: { label?: string; modes: Mode[] }[] = [
 const MODES = MODE_GROUPS.flatMap((g) => g.modes)
 
 type Props = {
+  /** Which game owns this practice round. */
+  game: DailyKind
   /** Play this territory first instead of a random one. */
   territoryId?: string
   /** A mode's `route` value, or a catalog category to pick from. */
@@ -50,6 +53,7 @@ type Props = {
 }
 
 export function RandomGame({
+  game,
   territoryId,
   category = null,
   year = null,
@@ -61,10 +65,32 @@ export function RandomGame({
   const [played, setPlayed] = useState<PlayedRound | null>(null)
 
   const activeMetric = year ? 'population' : metric
-  const modes = year ? MODES.filter((m) => m.past !== false) : MODES
+  const modes = (year ? MODES.filter((m) => m.past !== false) : MODES).filter(
+    (m) => activeMetric !== 'capital' || m.category !== 'Continents',
+  )
   const mode = territoryId ? undefined : modes.find((m) => m.route === category)
   // Not one of the modes: a catalog category, e.g. from a region's "Play random".
   const catalogCategory = !territoryId && !mode ? category : null
+  const route: Route = territoryId
+    ? { page: 'play', game, id: territoryId, year, metric: activeMetric }
+    : { page: 'random', game, category, year, metric: activeMetric }
+  // Open the territory on screen. Before it loads, fall back to the catalog list.
+  const catalogId = territoryId ?? territory?.id ?? null
+  const catalogGroup = category && regionForCategory(category) ? category : null
+  const catalogHref = catalogId
+    ? routeHref({
+        page: 'territory',
+        game,
+        id: catalogId,
+        category: territoryId ? null : catalogGroup,
+        year,
+      })
+    : routeHref({
+        page: 'catalog',
+        game,
+        category: catalogGroup,
+        year,
+      })
 
   function loadTerritory(id?: string) {
     setError(null)
@@ -74,9 +100,13 @@ export function RandomGame({
       ? { id, year, metric: activeMetric }
       : {
           // Present-only pools (US States…) aren't available in the past.
-          category: mode?.category ?? (year && catalogCategory && !modes.some((m) => m.route === catalogCategory)
-            ? '100 Largest Countries'
-            : (catalogCategory ?? undefined)),
+          category:
+            activeMetric === 'capital' && (mode?.category === 'Continents' || catalogCategory === 'Continents')
+              ? '100 Largest Countries'
+              : (mode?.category ??
+                (year && catalogCategory && !modes.some((m) => m.route === catalogCategory)
+                  ? '100 Largest Countries'
+                  : (catalogCategory ?? undefined))),
           year,
           metric: activeMetric,
         }
@@ -90,73 +120,83 @@ export function RandomGame({
   useEffect(() => loadTerritory(territoryId), [])
 
   function playAgain() {
-    if (territoryId) navigate({ page: 'random', category: null, year, metric: activeMetric })
+    if (territoryId) navigate({ page: 'random', game, category: null, year, metric: activeMetric })
     else loadTerritory()
   }
 
   function setMetric(next: MetricId) {
-    if (territoryId) navigate({ page: 'play', id: territoryId, year, metric: next })
-    else navigate({ page: 'random', category, year, metric: next })
+    if (territoryId) navigate({ page: 'play', game, id: territoryId, year, metric: next })
+    else navigate({ page: 'random', game, category, year, metric: next })
   }
 
   return (
-    <GuessRound
-      key={`${territory?.id}-${activeMetric}`}
-      territory={territory}
-      year={year}
-      metric={activeMetric}
-      loadError={error}
-      onRetry={() => loadTerritory(territoryId)}
-      header={
-        <div className="game-toolbar">
-          <label className="mode-picker">
-            <span className="mode-picker-label">Random from</span>
-            <select
-              value={mode ? String(modes.indexOf(mode)) : ''}
-              onChange={(e) =>
-                navigate({
-                  page: 'random',
-                  category: modes[Number(e.target.value)].route,
-                  year,
-                  metric: activeMetric,
-                })
-              }
-            >
-              {!mode && (
-                <option value="" disabled>
-                  {catalogCategory ? (regionForCategory(catalogCategory)?.title ?? catalogCategory) : 'Choose…'}
-                </option>
-              )}
-              {MODE_GROUPS.map((g, gi) => {
-                const groupModes = g.modes.filter((m) => modes.includes(m))
-                if (groupModes.length === 0) return null
-                const options = groupModes.map((m) => (
-                  <option key={m.label} value={modes.indexOf(m)}>
-                    {m.label}
+    <>
+      <GuessRound
+        key={`${territory?.id}-${activeMetric}`}
+        territory={territory}
+        year={year}
+        metric={activeMetric}
+        loadError={error}
+        onRetry={() => loadTerritory(territoryId)}
+        header={
+          <div className="game-toolbar">
+            <label className="mode-picker">
+              <span className="mode-picker-label">Random from</span>
+              <select
+                aria-label="Random from"
+                value={mode ? String(modes.indexOf(mode)) : ''}
+                onChange={(e) =>
+                  navigate({
+                    page: 'random',
+                    game,
+                    category: modes[Number(e.target.value)].route,
+                    year,
+                    metric: activeMetric,
+                  })
+                }
+              >
+                {!mode && (
+                  <option value="" disabled>
+                    {catalogCategory ? (regionForCategory(catalogCategory)?.title ?? catalogCategory) : 'Choose…'}
                   </option>
-                ))
-                return g.label ? (
-                  <optgroup key={g.label} label={g.label}>
-                    {options}
-                  </optgroup>
-                ) : (
-                  <Fragment key={gi}>{options}</Fragment>
-                )
-              })}
-            </select>
-          </label>
-          {!year && availableMetrics.length > 1 && (
-            <MetricPicker available={availableMetrics} value={activeMetric} onChange={setMetric} />
-          )}
-        </div>
-      }
-      played={played}
-      onPlayed={setPlayed}
-      action={
-        <button type="button" className="btn btn-primary" onClick={playAgain}>
-          Next ›
-        </button>
-      }
-    />
+                )}
+                {MODE_GROUPS.map((g, gi) => {
+                  const groupModes = g.modes.filter((m) => modes.includes(m))
+                  if (groupModes.length === 0) return null
+                  const options = groupModes.map((m) => (
+                    <option key={m.label} value={modes.indexOf(m)}>
+                      {m.label}
+                    </option>
+                  ))
+                  return g.label ? (
+                    <optgroup key={g.label} label={g.label}>
+                      {options}
+                    </optgroup>
+                  ) : (
+                    <Fragment key={gi}>{options}</Fragment>
+                  )
+                })}
+              </select>
+            </label>
+            {!year && availableMetrics.length > 1 && (
+              <MetricPicker available={availableMetrics} value={activeMetric} onChange={setMetric} />
+            )}
+          </div>
+        }
+        played={played}
+        onPlayed={setPlayed}
+        action={
+          <button type="button" className="btn btn-primary" onClick={playAgain}>
+            Next ›
+          </button>
+        }
+      />
+      <div className="game-actions">
+        <a className="btn btn-primary" href={catalogHref}>
+          Open Catalog
+        </a>
+        <GameVersionLink route={route} />
+      </div>
+    </>
   )
 }

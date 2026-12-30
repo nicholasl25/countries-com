@@ -1,0 +1,89 @@
+{
+  "source": "EDGAR 2025 enteric fermentation CH\u2084 (ENF), latest year \u2014 cow/livestock proxy (mainland outlines)",
+  "answers": {
+    "australia": {
+      "lat": -30.0209,
+      "lon": 146.4178,
+      "mass": 2796950,
+      "area_km2": 7706818,
+      "sigma_km": 521.6
+    },
+    "chile": {
+      "lat": -35.7835,
+      "lon": -71.6694,
+      "mass": 222034,
+      "area_km2": 738619,
+      "sigma_km": 203.88
+    },
+    "ecuador": {
+      "lat": -1.2876,
+      "lon": -79.1009,
+      "mass": 241554,
+      "area_km2": 248741,
+      "sigma_km": 131.03
+    },
+    "france": {
+      "lat": 47.5818,
+      "lon": 0.0014,
+      "mass": 1185579,
+      "area_km2": 545616,
+      "sigma_km": 212.9
+    },
+    "japan": {
+      "lat": 37.9981,
+      "lon": 137.6663,
+      "mass": 760269,
+      "area_km2": 370362,
+      "sigma_km": 548.18
+    },
+    "netherlands": {
+      "lat": 52.0668,
+      "lon": 5.7757,
+      "mass": 296441,
+      "area_km2": 36774,
+      "sigma_km": 63.02
+    },
+    "new-zealand": {
+      "lat": -40.7787,
+      "lon": 173.8896,
+      "mass": 904493,
+      "area_km2": 265594,
+      "sigma_km": 317.7
+    },
+    "norway": {
+      "lat": 61.3848,
+      "lon": 8.972,
+      "mass": 74341,
+      "area_km2": 383777,
+      "sigma_km": 186.54
+    },
+    "portugal": {
+      "lat": 39.4753,
+      "lon": -8.3201,
+      "mass": 110310,
+      "area_km2": 87901,
+      "sigma_km": 81.09
+    },
+    "south-africa": {
+      "lat": -30.2625,
+      "lon": 24.5248,
+      "mass": 865939,
+      "area_km2": 1220587,
+      "sigma_km": 542.11
+    },
+    "spain": {
+      "lat": 40.77,
+      "lon": -2.8081,
+      "mass": 551564,
+      "area_km2": 499316,
+      "sigma_km": 266.51
+    },
+    "united-states": {
+      "lat": 38.7304,
+      "lon": -108.406,
+      "mass": 6440959,
+      "area_km2": 7932705,
+      "sigma_km": 924.12
+    }
+  }
+}

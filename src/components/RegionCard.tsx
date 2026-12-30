@@ -1,7 +1,7 @@
 import { geoMercator, geoPath } from 'd3-geo'
 import type { MultiPoint } from 'geojson'
 import { useMemo } from 'react'
-import type { WorldMap } from '../api'
+import type { DailyKind, WorldMap } from '../api'
 import type { Region } from '../regions'
 import { routeHref } from '../router'
 
@@ -22,6 +22,8 @@ type Props = {
   highlight: Set<string>
   /** Time-travel year; Random keeps playing in that year */
   year: number | null
+  /** Which game owns these catalog links */
+  game: DailyKind
 }
 
 /** Mercator projection framing the region's bounds in the visible part of the card. */
@@ -43,7 +45,7 @@ function regionProjection([west, south, east, north]: Region['bounds']) {
     ])
 }
 
-export function RegionCard({ region, world, count, highlight, year }: Props) {
+export function RegionCard({ region, world, count, highlight, year, game }: Props) {
   const shapes = useMemo(() => {
     if (!world) return []
     const path = geoPath(regionProjection(region.bounds))
@@ -79,14 +81,25 @@ export function RegionCard({ region, world, count, highlight, year }: Props) {
           </span>
         ) : (
           <>
-            <a className="region-row" href={routeHref({ page: 'catalog', category: region.category, year })}>
+            <a className="region-row" href={routeHref({ page: 'catalog', game, category: region.category, year })}>
               <span>{region.itemLabel}</span>
               <span className="region-stat">{count}</span>
             </a>
-            <a className="region-row" href={routeHref({ page: 'random', category: region.category, year, metric: 'population' })}>
-              <span>Play random</span>
-              <span className="region-stat region-play" aria-hidden="true" />
-            </a>
+            {!(game === 'capitals' && region.category === 'Continents') && (
+              <a
+                className="region-row"
+                href={routeHref({
+                  page: 'random',
+                  game,
+                  category: region.category,
+                  year,
+                  metric: game === 'capitals' ? 'capital' : 'population',
+                })}
+              >
+                <span>Play random</span>
+                <span className="region-stat region-play" aria-hidden="true" />
+              </a>
+            )}
           </>
         )}
       </div>

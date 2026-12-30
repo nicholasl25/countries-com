@@ -41,7 +41,16 @@ export type DensityGrid = {
   values: string
 }
 
-export type MetricId = 'population' | 'forest' | 'lights' | 'cows'
+export type MetricId = 'population' | 'forest' | 'lights' | 'cows' | 'capital'
+
+export type DailyKind = 'com' | 'capitals'
+
+export type CapitalPoint = LatLon & { name: string; population?: number | null }
+
+export type CapitalInfo = {
+  name: string
+  points: CapitalPoint[]
+}
 
 export type MetricInfo = {
   id: MetricId
@@ -77,6 +86,10 @@ export type GuessResult = {
   density: DensityGrid[]
   /** Present-day metric used for this guess (always population in time travel) */
   metric: MetricId
+  /** Closest official capital, when `metric` is capital */
+  capitalName?: string | null
+  /** Every official capital for this territory (South Africa / Bolivia have more than one) */
+  capitals?: CapitalPoint[] | null
 }
 
 export type CatalogEntry = {
@@ -122,6 +135,8 @@ export type CatalogDetail = {
    * Null while time traveling.
    */
   coms: Partial<Record<MetricId, MetricCom>> | null
+  /** Present-day capital pin(s). Null for continents and time travel. */
+  capital?: CapitalInfo | null
 }
 
 /** Daily round slots: Easy → State → Medium → Hard → Misc. */
@@ -211,9 +226,12 @@ export type ReelCatalogEntry = {
   id: string
   name: string
   modernName: string | null
+  region?: string
   years: number
   fromYear: number
   toYear: number
+  /** Present-day country has far overseas land the reel can drop. */
+  hasOverseas?: boolean
 }
 
 export type ReelTimeline = {
@@ -223,6 +241,167 @@ export type ReelTimeline = {
   toYear: number
   frames: ReelFrame[]
   note?: string
+  mainland?: boolean
+  hasOverseas?: boolean
+}
+
+export type ReelPresent = {
+  hasOverseas: boolean
+  mainland: boolean
+  metric: MetricId
+  coms: Partial<Record<MetricId, MetricCom>>
+  density: DensityGrid[]
+}
+
+export type ReelFormat = 'com' | 'change' | 'landuse' | 'urban' | 'tempchange' | 'precipchange' | 'carbonchange' | 'regions'
+export type ReelRegionScope = 'world' | 'us'
+export type ReelRegionMetric = 'income' | 'population'
+
+export type ReelRegionTimeline = {
+  id: string
+  name: string
+  scope: ReelRegionScope
+  metric: ReelRegionMetric
+  label: string
+  unit: string
+  note: string
+  fromYear: number
+  toYear: number
+  min: number
+  max: number
+  shapes: {
+    type: 'FeatureCollection'
+    features: {
+      type: 'Feature'
+      id: string
+      properties: { id: string; name: string }
+      geometry: TerritoryShape['geometry']
+    }[]
+  }
+  frames: { year: number; values: Record<string, number> }[]
+}
+
+export type ReelClimateKind = 'temp' | 'precip' | 'carbon'
+export type ReelChangeMode = 'cumulative' | 'step'
+export type ReelOverlayKind = 'elevation' | 'temp' | 'precip'
+
+export type ReelLanduseFrame = {
+  year: number
+  name: string
+  shape: TerritoryShape
+  density: DensityGrid[]
+  croplandKm2: number
+  pastureKm2: number
+  rangelandKm2: number
+  croplandPct: number
+  pasturePct: number
+  rangelandPct: number
+  otherPct: number
+}
+
+export type ReelUrbanFrame = {
+  year: number
+  name: string
+  shape: TerritoryShape
+  density: DensityGrid[]
+  urbanPopulation: number
+  ruralPopulation: number
+  urbanPct: number
+  ruralPct: number
+}
+
+export type ReelLayerTimeline<F> = {
+  id: string
+  name: string
+  fromYear: number
+  toYear: number
+  kind: 'landuse' | 'urban'
+  frames: F[]
+  note?: string
+}
+
+export type ReelLanduseTimeline = ReelLayerTimeline<ReelLanduseFrame>
+export type ReelUrbanTimeline = ReelLayerTimeline<ReelUrbanFrame>
+
+export type ReelOverlayPopMean = {
+  year: number
+  value: number
+}
+
+export type ReelOverlay = {
+  id: string
+  name: string
+  kind: ReelOverlayKind
+  label: string
+  unit: string
+  min: number
+  max: number
+  /** Unweighted mean of the overlay inside the territory. */
+  areaMean?: number | null
+  /** Population-weighted overlay value for each reel year. */
+  popMeans?: ReelOverlayPopMean[]
+  density: DensityGrid[]
+  note?: string
+}
+
+/** One comparison step in a population-change heatmap reel (green = growth, red = decline). */
+export type ReelChangeFrame = {
+  fromYear: number
+  toYear: number
+  name: string
+  fromPopulation: number
+  toPopulation: number
+  delta: number
+  deltaPct: number
+  /** Share of populated cells inside the border that grew (> 0.5 people/km²). */
+  grewPct: number
+  /** Share of populated cells inside the border that shrank (< -0.5 people/km²). */
+  shrankPct: number
+  shape: TerritoryShape
+  /** Diverging uint8 grids: 0 = unpopulated, 1–127 = decline, 128 = flat, 129–255 = growth. */
+  change: DensityGrid[]
+}
+
+export type ReelChangeTimeline = {
+  id: string
+  name: string
+  fromYear: number
+  toYear: number
+  mode: ReelChangeMode
+  /** Symmetric density-change ceiling (people/km²) mapped to palette extremes (1 and 255). */
+  scaleMax: number
+  /** True when the span crosses HYDE (pre-1975) and GHS-POP (1975+). */
+  mixedSources: boolean
+  frames: ReelChangeFrame[]
+}
+
+export type ReelClimateChangeFrame = {
+  fromYear: number
+  toYear: number
+  name: string
+  fromMean: number
+  toMean: number
+  delta: number
+  deltaPct: number
+  rosePct: number
+  fellPct: number
+  shape: TerritoryShape
+  change: DensityGrid[]
+}
+
+export type ReelClimateChangeTimeline = {
+  id: string
+  name: string
+  fromYear: number
+  toYear: number
+  mode: ReelChangeMode
+  kind: ReelClimateKind
+  unit: string
+  label: string
+  scaleMax: number
+  frames: ReelClimateChangeFrame[]
+  note?: string
+  years?: number[]
 }
 
 export interface GameApi {
@@ -256,18 +435,50 @@ export interface GameApi {
   /** Local reel catalog (disabled on Fly unless REEL_ENABLED). */
   listReels(minYears?: number): Promise<{ territories: ReelCatalogEntry[]; snapshotYears: number[] }>
   /** Multi-year CoM + heatmap timeline for one territory (local reel page). */
-  getReel(id: string): Promise<ReelTimeline>
+  getReel(id: string, mainland?: boolean): Promise<ReelTimeline>
+  /** Present-day CoMs + heat map for reel overlays (local reel page). */
+  getReelPresent(id: string, metric?: MetricId, mainland?: boolean): Promise<ReelPresent>
+  /** Diverging green/red population-change timeline for one territory (local reel page). */
+  getReelChange(
+    id: string,
+    opts?: { fromYear?: number | null; toYear?: number | null; mode?: ReelChangeMode; mainland?: boolean },
+  ): Promise<ReelChangeTimeline>
+  /** HYDE land-use timeline (local reel page). */
+  getReelLanduse(
+    id: string,
+    opts?: { fromYear?: number | null; toYear?: number | null; mainland?: boolean },
+  ): Promise<ReelLanduseTimeline>
+  /** HYDE urban/rural timeline (local reel page). */
+  getReelUrban(
+    id: string,
+    opts?: { fromYear?: number | null; toYear?: number | null; mainland?: boolean },
+  ): Promise<ReelUrbanTimeline>
+  /** Static elevation or climate overlay (local reel page). */
+  getReelOverlay(id: string, kind: ReelOverlayKind, mainland?: boolean): Promise<ReelOverlay>
+  /** Diverging temperature or precipitation change timeline (local reel page). */
+  getReelClimate(
+    id: string,
+    kind: Exclude<ReelClimateKind, 'carbon'>,
+    opts?: { fromYear?: number | null; toYear?: number | null; mode?: ReelChangeMode; mainland?: boolean },
+  ): Promise<ReelClimateChangeTimeline>
+  /** Diverging fossil CO2 change timeline (local reel page). */
+  getReelCarbon(
+    id: string,
+    opts?: { fromYear?: number | null; toYear?: number | null; mode?: ReelChangeMode; mainland?: boolean },
+  ): Promise<ReelClimateChangeTimeline>
+  /** Per-country or per-state choropleth timeline (local reel page). */
+  getReelRegions(scope: ReelRegionScope, metric: ReelRegionMetric): Promise<ReelRegionTimeline>
   /** The daily game for a local calendar date (YYYY-MM-DD). */
-  getDaily(date: string): Promise<DailyGame>
+  getDaily(date: string, game?: DailyKind): Promise<DailyGame>
   /** Record a finished daily total (anon and/or signed-in). Keeps the day's best. */
   submitDailyScore(
-    body: { date: string; total: number; rounds: number; anonId?: string },
+    body: { date: string; total: number; rounds: number; anonId?: string; game?: DailyKind },
     accessToken?: string | null,
   ): Promise<DailyScoreResult>
   /** Play count + score buckets for a date. */
-  getDailyStats(date: string): Promise<DailyStats>
+  getDailyStats(date: string, game?: DailyKind): Promise<DailyStats>
   /** Signed-in player's past daily totals. */
-  getMyScores(accessToken: string): Promise<MyScores>
+  getMyScores(accessToken: string, game?: DailyKind): Promise<MyScores>
 }
 
 export class ApiError extends Error {

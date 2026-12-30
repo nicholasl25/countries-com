@@ -63,6 +63,7 @@ Countries-CoM is a light, map-first **Operate** surface with editorial brand typ
 
 - Sticky black mast; centered stage (`max-width` ~920px for game, tighter for About).
 - One primary action per moment (guess → next / copy score).
+- Footer credit line, then the mydaily.games listed badge linking to https://mydaily.games/.
 
 ## Elevation & Depth
 
@@ -72,14 +73,16 @@ Countries-CoM is a light, map-first **Operate** surface with editorial brand typ
 ## Shapes
 
 - Rectilinear game chrome (maps, buttons, panels).
-- Pills only for mast nav items and the circular profile trigger.
+- Pills for mast nav items, the circular profile trigger, and daily-results actions.
 
 ## Components
 
-- **Map board**: 4:3 SVG with land fill, optional heat map, guess X, CoM pin, zoom stack.
-- **Auth modal**: sign-in / sign-up only (focus-trapped). Signed-in profile opens `/account`.
-- **Account page**: email, streak / high score / days played, year calendar of finishes, recent list.
+- **Map board**: 4:3 SVG with land fill, optional heat map, guess X, CoM pin, zoom stack. After a Capitals guess, an in-map card shows the capital name, photo, a short fact, score, distance, and population. Catalog capital pins still open the smaller city popup.
+- **Game context**: shared pages keep the active game in the path (`/catalog` or `/capitals/catalog`). The brand and Daily return to that game. Random ends with Open Catalog, which opens the territory on screen, and a white version button on one row. A catalog territory puts that version button on the same row as Play. Catalog lists end with the white version button. After a Daily finishes, the page offers the other game with the yellow button.
+- **Auth modal**: sign-in / sign-up only (focus-trapped). Signed-in profile opens the active game’s Account page.
+- **Account page**: email, CoM Daily / Capitals Daily tabs, today / avg / best like the finish popup, and a year calendar of finishes.
 - **Daily chips**: score-tinted fills after play; keyboard-reachable when reviewing.
+- **Daily results**: after the last guess, both dailies wait one second so the reveal stays visible, then the finish popup opens below the mast with copy/share under the score, histogram, round scores, sign-in to keep scores, and a yellow cross-game button (NEW Play Countries-Cap, or Play Countries-CoM). Popup actions are pill buttons. On Dec 24, 2026, a yellow pill above those buttons asks players to help Countries-CoM remain ad free by sharing with friends.
 - **About tabs**: tablist with arrow-key navigation and bullet panels.
 
 ## Do's and Don'ts

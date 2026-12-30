@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { api, type Catalog as CatalogData, type CatalogEntry, type WorldMap } from '../api'
+import { api, type Catalog as CatalogData, type CatalogEntry, type DailyKind, type WorldMap } from '../api'
 import { RegionCard } from '../components/RegionCard'
 import { TimeTravelPicker } from '../components/TimeTravel'
 import { REGIONS, SECTIONS, regionForCategory } from '../regions'
 import { routeHref } from '../router'
 
 type Props = {
+  /** Which game owns this catalog. Capitals stays in the present. */
+  game: DailyKind
   /** Show this category's territories; null shows the region cards. */
   category: string | null
   /** Time travel: the catalog as it was on 1 January of this year; null is the present. */
@@ -73,11 +75,11 @@ function FitName({ name }: { name: string }) {
   )
 }
 
-type CardProps = { territory: CatalogEntry; category: string | null; year: number | null }
+type CardProps = { territory: CatalogEntry; category: string | null; year: number | null; game: DailyKind }
 
-function TerritoryCard({ territory, category, year }: CardProps) {
+function TerritoryCard({ territory, category, year, game }: CardProps) {
   return (
-    <a className="catalog-card" href={routeHref({ page: 'territory', id: territory.id, category, year })}>
+    <a className="catalog-card" href={routeHref({ page: 'territory', game, id: territory.id, category, year })}>
       <FitName name={year ? `${territory.name} (${year})` : territory.name} />
       <span className="catalog-region">
         {territory.region}
@@ -96,7 +98,7 @@ function withPresentUnderlay(past: WorldMap, present: WorldMap | null): WorldMap
   }
 }
 
-export function Catalog({ category, year }: Props) {
+export function Catalog({ game, category, year }: Props) {
   const [catalog, setCatalog] = useState<CatalogData | null>(null)
   const [world, setWorld] = useState<WorldMap | null>(null)
   const [presentWorld, setPresentWorld] = useState<WorldMap | null>(null)
@@ -169,7 +171,7 @@ export function Catalog({ category, year }: Props) {
             autoComplete="off"
             spellCheck={false}
           />
-          {!year && <TimeTravelPicker year={null} label="Time Travel?" />}
+          {!year && game === 'com' && <TimeTravelPicker year={null} label="Time Travel?" />}
         </div>
         {results &&
           (results.length === 0 ? (
@@ -178,7 +180,7 @@ export function Catalog({ category, year }: Props) {
             <ul className="catalog-grid">
               {results.map((t) => (
                 <li key={t.id}>
-                  <TerritoryCard territory={t} category={t.categories[0] ?? null} year={year} />
+                  <TerritoryCard territory={t} category={t.categories[0] ?? null} year={year} game={game} />
                 </li>
               ))}
             </ul>
@@ -200,6 +202,7 @@ export function Catalog({ category, year }: Props) {
                       count={inCategory(r.category).length}
                       highlight={highlights.get(r.category) ?? new Set()}
                       year={year}
+                      game={game}
                     />
                   ))}
               </div>
@@ -215,12 +218,21 @@ export function Catalog({ category, year }: Props) {
   return (
     <div className="catalog rise">
       <div className="catalog-head">
-        <a className="back-link" href={routeHref({ page: 'catalog', category: null, year })}>
+        <a className="back-link" href={routeHref({ page: 'catalog', game, category: null, year })}>
           ← All regions
         </a>
         <h1 className="catalog-title">{year ? `${title} (${year})` : title}</h1>
-        {items.length > 0 && (
-          <a className="btn btn-primary" href={routeHref({ page: 'random', category, year, metric: 'population' })}>
+        {items.length > 0 && !(game === 'capitals' && category === 'Continents') && (
+          <a
+            className="btn btn-primary"
+            href={routeHref({
+              page: 'random',
+              game,
+              category,
+              year,
+              metric: game === 'capitals' ? 'capital' : 'population',
+            })}
+          >
             Play random
           </a>
         )}
@@ -232,10 +244,13 @@ export function Catalog({ category, year }: Props) {
         <ul className="catalog-grid">
           {items.map((t) => (
             <li key={t.id}>
-              <TerritoryCard territory={t} category={category} year={year} />
+              <TerritoryCard territory={t} category={category} year={year} game={game} />
             </li>
           ))}
         </ul>
+      )}
+      {game === 'capitals' && category === 'Continents' && (
+        <p className="source-note">No capital for continents.</p>
       )}
     </div>
   )
